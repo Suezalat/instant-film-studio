@@ -1413,7 +1413,7 @@ function renderDuplicates(){const box=$('#duplicateResults');if(!box)return;box.
 }
 const PROJECT_SERIAL_FIELDS=['digitalFormat','digitalTheme','digitalTemplate','digitalTitle','digitalSubtitle','digitalFont','digitalHideNumber','digitalDoodles','digitalStickers','date','number','archive','showNumber','numberReplacement','zoom','dx','dy','rotate','autoRotate','flipH','flipV','cardOrient','filmPreset','filmStrength','filmGrain','lutId','lutStrength','adjustments','captionMode','captionText','metaText','frameStyle','borderColor','fontStyle','takenAt','importOrder','fingerprint','exactHash','visualHash'];
 function projectSettings(){const v=id=>$('#'+id).value;return {filmKey,digitalResolution:Number($('#dResolution').value)||1,archiveDefault,archiveBadgeDefault,archiveReplacementDefault,outputPpi:outputPpi(),pdfEncoding:pdfEncoding(),paperType:v('paperType'),customW:v('customW'),customH:v('customH'),cardOrientMode:v('cardOrientMode'),maxSlots:v('maxSlots'),gapMm:v('gapMm'),safeMargin:safetyMargin(),cutGapTarget:reserveSettings().gap,skewReserve:reserveSettings().angle,feedReserve:reserveSettings().shift,printerBorder:reserveSettings().border,cropMarks:$('#cropMarks').checked,pageIndex,calibration:{...calibration},loadedLuts:loadedLuts.map(({id,name,size,data,domainMin,domainMax,favorite})=>({id,name,size,domainMin,domainMax,favorite:!!favorite,data:Array.from(data)}))};}
-function projectFileName(){const name=($('#projectName').value.trim()||'Instant_Film_Project').replace(/[\\/<>:"|?*\x00-\x1f]/g,'_').slice(0,60);return `${name}_V47.ifsproj`;}
+function projectFileName(){const name=($('#projectName').value.trim()||'Instant_Film_Project').replace(/[\\/<>:"|?*\x00-\x1f]/g,'_').slice(0,60);return `${name}_V48.ifsproj`;}
 async function exportProject(full){if(isProjectWorking||exportInProgress||isBatchImporting)return msg('请先完成当前操作。');
  isProjectWorking=true;const saveBtn=$('#saveProject');saveBtn.disabled=true;
  try{
@@ -1886,7 +1886,7 @@ async function draftRestore(){if(!draftReady||draftWorking||archiveBusy())return
 async function initDraft(){draftButtons();try{draftDB=await draftOpen();const snap=await draftOp('readonly',st=>st.get('latest'));draftReady=true;draftExisting=!!snap;draftPaused=!!snap;try{$('#draftEnabled').checked=localStorage.getItem('ifs_draft_enabled')==='1';}catch(e){}draftStatus(snap?`发现旧草稿：${snap.count} 张 · ${new Date(snap.time).toLocaleString()}。请恢复或删除后再保存新草稿。`:'暂无草稿。可开启自动保存，也可手动保存。');if(snap)$('#draftPanel').open=true;}catch(e){draftStatus('此浏览器无法使用草稿数据库；请使用完整项目保存。');}draftButtons();$('#draftEnabled').onchange=()=>{try{localStorage.setItem('ifs_draft_enabled',$('#draftEnabled').checked?'1':'0');}catch(e){}if($('#draftEnabled').checked){if(draftPaused)draftStatus('请先恢复或删除已有草稿。');else draftSave(true);}};$('#draftSave').onclick=()=>draftSave(true);$('#draftRestore').onclick=draftRestore;$('#draftDelete').onclick=async()=>{if(!draftReady||draftWorking||archiveBusy()||!confirm('删除本机草稿？不会删除相册原图或当前工作区。'))return;draftWorking=true;draftButtons();try{await draftOp('readwrite',st=>st.delete('latest'));draftExisting=false;draftPaused=false;draftLast='';$('#draftEnabled').checked=false;try{localStorage.setItem('ifs_draft_enabled','0');}catch(e){}draftStatus('草稿已删除；自动草稿已关闭。');}catch(e){draftStatus('删除失败：'+e.message);}finally{draftWorking=false;draftButtons();}};setInterval(()=>{if(!document.hidden)draftSave();},30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});}
 
 
-// V47: the same editable photo and frame preview are available before output-specific controls.
+// V48: the same editable photo and frame preview are available before output-specific controls.
 let sharedViewAuto=true,sharedViewAngle=0,sharedViewZoom=100,sharedLast=null,sharedLastDeg=null;
 function sharedFrameMode(r){const cap=getPageCapacity(),idx=records.indexOf(r);if(currentLayout&&cap&&idx>=0){const card=cardsForPage(Math.floor(idx/cap))[idx%cap];if(card?.mode)return card.mode;}const f=film();return r.cardOrient==='auto'?(r.autoRotate&&['portrait','landscape'].includes(sourcePhotoDirection(r))?sourcePhotoDirection(r):f.native):r.cardOrient;}
 function frameRotationForRecord(r){const f=film(),mode=sharedFrameMode(r),native=mode===f.native;return effectivePhotoRotation(r,native?f.imgW:f.imgH,native?f.imgH:f.imgW,mode);}
@@ -1922,11 +1922,11 @@ initEditorFirst();
 initMemoryTools();
 initDraft();
 initAppShell();
-// V47: persistent single-photo viewer and a single scrollable workflow. Move nodes, never clone controls.
+// V48: persistent single-photo viewer and a single scrollable workflow. Move nodes, never clone controls.
 function initWorkflow44(){
  const root=$('.container'),panel=$('.controls'),top=$('#sharedEditorFirst'),nav=$('#unifiedNav'),preview=$('.preview');
  const head=document.createElement('header');head.id='pinnedPreview';
- const bar=document.createElement('div');bar.className='workflowBar';bar.innerHTML='<strong>Film Studio <small>V47</small></strong><span id="workflowCount" role="status">尚未导入</span>';
+ const bar=document.createElement('div');bar.className='workflowBar';bar.innerHTML='<strong>Film Studio <small>V48</small></strong><span id="workflowCount" role="status">尚未导入</span>';
  const row=nav.querySelector('.drow'),importBtn=$('#frontImport');importBtn.textContent='＋ 添加照片';row.prepend(importBtn);row.classList.add('workflowSelect');
  const stage=$('#sharedPhotoStage'),tools=stage.nextElementSibling;
  const dStage=$('#dViewStage'),dTools=dStage.previousElementSibling,viewToggle=document.createElement('button');viewToggle.id='workflowViewToggle';viewToggle.type='button';viewToggle.className='minor';viewToggle.hidden=true;viewToggle.textContent='查看相框';bar.append(viewToggle,$('#appActivate'));head.append(bar,row,stage,tools,dStage,dTools);root.prepend(head);stage.classList.add('workflowFrameView');tools.classList.add('workflowFrameView');dStage.classList.add('workflowDigitalView');dTools.classList.add('workflowDigitalView');
@@ -1963,7 +1963,7 @@ function initWorkflow44(){
 }
 
 initWorkflow44();
-// V47: use native controls and the original paper canvas; compact choices retain their values.
+// V48: use native controls and the original paper canvas; compact choices retain their values.
 function initWorkflow46(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),edit=$('#flowEdit'),paper=$('#flowFilm'),batch=$('#flowBatch'),output=$('#flowOutput'),top=$('#sharedEditorFirst'),quick=$('#quickEditor'),slotHost=$('#photoSlots'),detail=$('#sharedDetail'),toggle=$('#workflowViewToggle');
  const filmPanel=$('#filmButtons').closest('section.box'),filmFold=filmPanel.querySelector('details'),paperPanel=$('#paperType').closest('section.box');
@@ -1990,7 +1990,14 @@ function initWorkflow46(){
  const labelFor=(id)=>$(`label[for="${id}"]`);const direction=make('orientation','方向与取景',()=>selectedLabel(orient)+' · '+selectedLabel(card),[labelFor('sharedOrientation'),orient,labelFor('sharedCardMode'),card,viewAuto,status,crop],false,true);detail.after(direction);const directionHome=document.createElement('div');direction.before(directionHome);directionHome.append(direction);
  const filmSummary=document.createElement('span');filmSummary.id='filmSummary46';filmSummary.style.cssText='font-size:12px;color:#bcb6ae;margin-left:auto';filmPanel.querySelector('.itemHead strong').textContent='01 / 相纸样式';filmPanel.querySelector('.itemHead').append(filmSummary);$('#filmButtons').addEventListener('click',e=>{if(e.target.closest('.formatBtn')&&!archiveBusy()){filmFold.open=false;filmSummary.textContent=film().name;} });
  const styleSlots=()=>{for(const slot of $$('#photoSlots>.slot')){const body=slot.querySelector('.slotFold>.foldBody');if(!body)continue;const find=k=>slot.querySelector('[data-'+k+']'),wrap=k=>find(k)?.closest('div'),line=k=>find(k)?.closest('.line2');const date=find('date'),num=find('number'),caption=find('captionmode'),captionText=find('captiontext'),frame=find('framestyle'),border=find('bordercolor'),font=find('fontstyle'),preset=find('filmpreset'),grain=find('filmgrain'),lut=find('lutid'),archive=find('archive'),shown=find('shownumber'),replacement=find('numberreplacement');const flipH=find('fliph'),flipV=find('flipv'),filmStrength=find('filmstrength'),lutStrength=find('lutstrength');const filmBox=slot.querySelector('.slotFilm'),exif=slot.querySelector('[data-exifinfo]'),picker=slot.querySelector('.picker');const zoom=find('zoom'),zLab=zoom.previousElementSibling,pan=line('dx'),flip=find('fliph').closest('.miniBtns'),flipHint=flip.nextElementSibling,clear=find('clear').closest('.miniBtns'),cardLine=line('cardmode'),rotateLine=line('rotate');
- const a=make('frame','边框版式',()=>selectedLabel(frame),[wrap('framestyle')],true),b=make('border','边框颜色',()=>selectedLabel(border),[wrap('bordercolor')],true),c=make('caption','时间戳与第二行',()=>`${date.value} · ${caption.value==='title'?(captionText.value||'自定义标题'):selectedLabel(caption)}`,[wrap('date'),wrap('captionmode'),wrap('captiontext'),exif],true,true),f=make('font','文字字体',()=>selectedLabel(font),[wrap('fontstyle')],true),g=make('crop','镜像与画面微调',()=>`${Math.round(Number(zoom.value))}% · ${flipH.checked||flipV.checked?'已镜像':'原方向'}`,[flip,flipHint,zLab,zoom,pan],false,true),fl=make('look','胶片滤镜',()=>selectedLabel(preset),[wrap('filmpreset')],true),strength=make('strength','滤镜强度与颗粒',()=>`${filmStrength.value}% · 颗粒 ${grain.value}%`,[wrap('filmstrength'),grain.previousElementSibling,grain],false,true),l=make('lut','LUT 与强度',()=>selectedLabel(lut)+' · '+lutStrength.value+'%',[wrap('lutid'),wrap('lutstrength')],false,true),ar=make('archive','单张归档与编号',()=>selectedLabel(archive)+' · '+(num.value||'无编号'),[wrap('number'),wrap('archive'),wrap('shownumber'),wrap('numberreplacement')],false,true),manage=make('photo-manage','替换或移除当前照片',()=>slot.querySelector('.statusBadge')?.textContent||'照片管理',[picker,clear],false,false);
+ const a=make('frame','边框版式',()=>selectedLabel(frame),[wrap('framestyle')],true),b=make('border','边框颜色',()=>selectedLabel(border),[wrap('bordercolor')],true),c=make('caption','时间戳与第二行',()=>`${date.value} · ${caption.value==='title'?(captionText.value||'自定义标题'):selectedLabel(caption)}`,[wrap('date'),wrap('captionmode'),wrap('captiontext'),exif],false,true),f=make('font','文字字体',()=>selectedLabel(font),[wrap('fontstyle')],true),g=make('crop','镜像与画面微调',()=>`${Math.round(Number(zoom.value))}% · ${flipH.checked||flipV.checked?'已镜像':'原方向'}`,[flip,flipHint,zLab,zoom,pan],false,true),fl=make('look','胶片滤镜',()=>selectedLabel(preset),[wrap('filmpreset')],true),strength=make('strength','滤镜强度与颗粒',()=>`${filmStrength.value}% · 颗粒 ${grain.value}%`,[wrap('filmstrength'),grain.previousElementSibling,grain],false,true),l=make('lut','LUT 与强度',()=>selectedLabel(lut)+' · '+lutStrength.value+'%',[wrap('lutid'),wrap('lutstrength')],false,true),ar=make('archive','单张归档与编号',()=>selectedLabel(archive)+' · '+(num.value||'无编号'),[wrap('number'),wrap('archive'),wrap('shownumber'),wrap('numberreplacement')],false,true),manage=make('photo-manage','替换或移除当前照片',()=>slot.querySelector('.statusBadge')?.textContent||'照片管理',[picker,clear],false,false);
+ // V48: one caption editor, with explicit batch scope. Keep individual dates and EXIF intact.
+ const captionBody=c.querySelector('.choiceBody46'),titleWrap=captionText.closest('div');
+ const apply=document.createElement('button');apply.type='button';apply.className='minor';apply.textContent='将第二行应用到全部照片';apply.style.cssText='width:100%;margin-top:8px;min-height:44px';
+ const hint=document.createElement('p');hint.className='filmNote';hint.textContent='默认仅编辑当前照片。批量应用仅复制第二行模式与自定义标题，不改变各张拍摄日期。';
+ const syncCaption=()=>{titleWrap.hidden=caption.value!=='title';exif.hidden=caption.value!=='meta';apply.disabled=!records[Number(slot.dataset.slot)]?.img||records.filter(r=>r.img).length<2;};
+ caption.addEventListener('change',syncCaption);syncCaption();captionBody.insertBefore(hint,captionBody.lastElementChild);captionBody.insertBefore(apply,captionBody.lastElementChild);
+ apply.onclick=()=>{if(archiveBusy())return;const src=records[Number(slot.dataset.slot)],loaded=records.filter(r=>r.img);if(!src?.img||loaded.length<2)return;const mode=src.captionMode,txt=src.captionText;if(!confirm(`将当前第二行设置应用至全部 ${loaded.length} 张照片？各张拍摄日期保持不变。`))return;for(const r of loaded){r.captionMode=mode;if(mode==='title')r.captionText=txt;}choices.set('caption',false);buildSlots();draw();msg(`已统一 ${loaded.length} 张照片的第二行设置。`);};
  // All existing data-bound inputs must stay in the slot. The shared direction controls above provide the same functions; keep the legacy selectors hidden for compatibility.
  const legacy=document.createElement('div');legacy.hidden=true;legacy.append(cardLine,rotateLine);body.replaceChildren(a,b,c,f,g,fl,strength,l,ar,manage,legacy);slot._archive46=ar;
  }};
@@ -2006,7 +2013,8 @@ function initWorkflow46(){
  compactGroup($('#archiveGlobal'),()=>archiveDefault?'归档':'非归档',['archiveAll','casualAll','resetArchiveMode']);
  compactGroup(paperPanel,()=>selectedLabel($('#paperType'))+' · '+(currentLayout?currentLayout.count+' 张/页':'待调整'),[],$('#paperType'));
  compactGroup($('#outputPpi').closest('section.box'),()=>$('#outputPpi').value+' PPI');
- compactGroup($('#captionSettings'),()=>loadedValues('captionMode',(x,r)=>x==='title'?r.captionText||'自定义标题':({meta:'拍摄参数',film:'胶片名称',none:'留空'})[x]||'默认'),['applyCaptionBatch']);
+ // Caption batch actions now live inside each current-photo caption editor.
+ $('#captionSettings').remove();
  compactGroup($('#frameStyleBox'),()=>loadedValues('frameStyle',x=>FRAME_STYLES[x]?.name||'经典')+' · '+loadedValues('borderColor',x=>BORDER_COLORS[x]?.name||'纯白'),['applyAppearanceBatch','resetAppearanceBatch','applyFrameStyleBatch','resetFrameStyleBatch']);
  compactGroup($('#filmBox'),()=>loadedValues('filmPreset',x=>FILM_LOOKS[x]?.name||'原图'),['applyFilmBatch','resetFilmBatch']);
  const prevRender=renderSharedEditor;renderSharedEditor=function(){prevRender();summaries.forEach(fn=>fn());};
@@ -2021,7 +2029,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 47.0 · 本机照片处理';maintenance.prepend(appInfo);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 48.0 · 本机照片处理';maintenance.prepend(appInfo);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2051,6 +2059,11 @@ function initWorkflow47(){
  scroll.addEventListener('click',e=>{const summary=e.target.closest('.choice46>summary');if(!summary||summary.parentElement.open)return;for(const d of $$('.currentPhotoSlot .choice46[open]'))if(d!==summary.parentElement)d.open=false;});
  // Digital decorations remain optional; drawing surface and existing handlers are untouched.
  $('#dSharedEdit').onclick=()=>go('appearance');$('#dockEdit').onclick=()=>go('appearance');$('#uExport').onclick=$('#dockExport').onclick=()=>go('output');
+ // V48: a single import entry; preserve the same multiple file input and its change handler.
+ const input=$('#batchInput'),importLabel=input.closest('label'),batchBox=importLabel.closest('section.box');
+ input.hidden=true;input.style.display='none';head.append(input);importLabel.remove();
+ batchBox.querySelector('.itemHead strong').textContent='批次与编号管理';const batchFold=batchBox.querySelector('details.foldGroup');if(batchFold)batchFold.open=false;
+ $('#uBatch').onclick=()=>quickJump(batchBox);
  go('appearance');
 }
 
