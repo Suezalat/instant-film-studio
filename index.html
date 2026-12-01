@@ -2029,7 +2029,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 60.0 · 本机照片处理';maintenance.prepend(appInfo);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 61.0 · 本机照片处理';maintenance.prepend(appInfo);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2241,53 +2241,7 @@ else if(k==='heart'){x.strokeStyle='#c97979';x.lineWidth=9;x.beginPath();x.moveT
 function initDecor57(){const stick=$('#dStickerPanel'),group=document.createElement('details');group.className='dmore';group.innerHTML='<summary>手账装饰 · 胶带、纸片、票据和印章</summary><div id="decor57" class="dbank"></div><p class="filmNote">点击添加为独立贴纸；在画布上移动、缩放、旋转，可复制和调整层级。</p>';stick.prepend(group);for(const [name,k] of decorations57){const b=document.createElement('button'),img=document.createElement('img'),label=document.createElement('span');b.type='button';b.title=name;b.dataset.decor57=k;b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;min-height:62px';img.src=decor57(k,null);img.alt='';img.style.cssText='width:100%;height:44px;object-fit:contain';label.textContent=name;b.append(img,label);b.onclick=()=>{const r=dCurrent();if(r&&!archiveBusy())dAddSticker({type:'image',src:decor57(k,r),text:name});};$('#decor57').append(b);}}
 initDecor57();
 
-// V60: stock geometry, three-layer transparency simulation; isolated from print and project data.
-const LB_STOCK60={
- '135-full':{family:'35',w:36,h:24,strip:35,holes:8,label:'135 FULL'},
- '135-half':{family:'35',w:17,h:24,strip:35,holes:4,label:'135 HALF'},
- '135-xpan':{family:'35',w:65,h:24,strip:35,holes:14,label:'135 PANORAMA'},
- '120-645':{family:'120',w:41.5,h:56,strip:61.5,label:'120 645'},
- '120-66':{family:'120',w:56,h:56,strip:61.5,label:'120 6x6'},
- '120-67':{family:'120',w:70,h:56,strip:61.5,label:'120 6x7'},
- '120-69':{family:'120',w:84,h:56,strip:61.5,label:'120 6x9'},
- '120-612':{family:'120',w:112,h:56,strip:61.5,label:'120 6x12'},
- '120-617':{family:'120',w:168,h:56,strip:61.5,label:'120 6x17'},
- 'slide':{family:'slide',w:36,h:24,strip:50.8,label:'2x2 SLIDE'},
- 'clear':{family:'clear',w:36,h:24,strip:0,label:'UNMOUNTED POSITIVE'}
-};
-function lbSpec60(key,source,crop,orientation,custom){
- const s=LB_STOCK60[key]||LB_STOCK60['135-full'];
- if(!Number.isFinite(source)||source<.02||source>50)throw Error('原图比例超出 1:50 至 50:1 的安全范围');
- let pw=s.w,ph=s.h,railSide=false,holes=s.holes||0,fw,fh;
- if(crop==='stock'){
-  const vertical=orientation==='vertical'||(orientation==='auto'&&source<.98);
-  const horizontal=orientation==='horizontal'||(orientation==='auto'&&source>=.98);
-  if((vertical&&pw>ph)||(horizontal&&pw<ph)){[pw,ph]=[ph,pw];railSide=true;}
-  if(s.family==='35'||s.family==='120'){const end=s.family==='35'?1.2:1.5;fw=railSide?s.strip:pw+2*end;fh=railSide?ph+2*end:s.strip;}
-  else if(s.family==='slide'){fw=fh=s.strip;}
-  else{const border=Math.min(pw,ph)*.045;fw=pw+2*border;fh=ph+2*border;}
- }else{
-  let ratio=crop==='source'?source:custom;
-  if(!Number.isFinite(ratio)||ratio<.02||ratio>50)throw Error('自定义比例无效');
-  if(crop!=='source'&&((orientation==='vertical'&&ratio>1)||(orientation==='horizontal'&&ratio<1)))ratio=1/ratio;
-  railSide=ratio<1;
-  if(s.family==='slide'){pw=36*Math.min(1,ratio);ph=36*Math.min(1,1/ratio);fw=fh=50.8;}
-  else {
-   const across=s.family==='35'?24:s.family==='120'?56:24,edge=s.family==='35'?1.2:s.family==='120'?1.5:across*.045;
-   pw=railSide?across:across*ratio;ph=railSide?across/ratio:across;
-   const outer=s.family==='clear'?across+2*edge:s.strip;
-   fw=railSide?outer:pw+2*edge;fh=railSide?ph+2*edge:outer;
-   holes=s.family==='35'?Math.max(2,Math.min(64,Math.round((railSide?ph:pw)/4.75))):0;
-  }
- }
- return {...s,pw,ph,fw,fh,railSide,holes,ratio:pw/ph};
-}
-function lbGeometry60(w,h,s,size=88,center=57,relative=false){
- const fit=Math.min(w*.96/s.fw,h*.65/s.fh,relative?w*.96/86:Infinity);
- const sc=fit*Math.max(44,Math.min(96,size))/96;
- const fw=s.fw*sc,fh=s.fh*sc,pw=s.pw*sc,ph=s.ph*sc,x=(w-fw)/2,y=Math.max(h*.20,Math.min(h*.94-fh,h*center/100-fh/2));
- return {x,y,fw,fh,px:x+(fw-pw)/2,py:y+(fh-ph)/2,pw,ph,railSide:s.railSide,holes:s.holes,scale:sc};
-}
+// V61: effect-only lightbox, reuses the digital composition and all existing editing tools.
 function lbLinear60(v){const s=v/255;return s<=.04045?s/12.92:Math.pow((s+.055)/1.055,2.4);}
 function lbSrgb60(v){v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055));}
 const LB_MATERIAL60={
@@ -2320,105 +2274,111 @@ function lbTables60(power,level,material='neutral',profile='standard'){
  }
  return out;
 }
-function initLightbox58(){
- const launch=document.createElement('button');launch.type='button';launch.id='lightboxLaunch58';launch.className='minor';launch.textContent='胶片灯箱';
- const mode=$('#modeDigital').parentElement;mode.append(launch);
- const dialog=document.createElement('dialog');dialog.id='lightbox58';dialog.setAttribute('aria-labelledby','lbTitle58');
- dialog.innerHTML='<div class="lbHead58"><div><strong id="lbTitle58">Film Lightbox</strong><small>彩色反转片 · OLED 壁纸</small></div><button type="button" class="minor" id="lbClose58">关闭</button></div><div class="lbPreview58"><canvas id="lbCanvas58" width="360" height="780" aria-label="胶片壁纸效果预览"></canvas></div><div class="lbBody58"><div class="lbRow58"><button type="button" class="minor" id="lbDim58" aria-pressed="false">暗态预览</button><button type="button" class="minor" id="lbLit58" aria-pressed="true">亮态预览</button></div><label for="lbFormat58">胶片规格</label><select id="lbFormat58" class="select"><optgroup label="135 胶片 · 35mm 片基"><option value="135-full">135 全格 · 36×24mm</option><option value="135-half">135 半格 · 17×24mm</option><option value="135-xpan">XPan 宽幅 · 65×24mm</option></optgroup><optgroup label="120 胶片 · 约61.5mm 片基"><option value="120-645">645 · 41.5×56mm</option><option value="120-66">6×6 · 56×56mm</option><option value="120-67">6×7 · 70×56mm</option><option value="120-69">6×9 · 84×56mm</option><option value="120-612">6×12 · 112×56mm</option><option value="120-617">6×17 · 168×56mm</option></optgroup><optgroup label="展示方式"><option value="slide">2×2 幻灯片 · 50.8mm 装裱</option><option value="clear">无装裱反转片</option></optgroup></select><p id="lbStockInfo58" class="filmNote"></p><label for="lbLook58">正片色彩（风格模拟）</label><select id="lbLook58" class="select"><option value="original" selected>原图色彩 · 透射正片</option><option value="natural">自然通透 · E100 风格</option><option value="vivid">高饱和高反差 · Velvia 风格</option><option value="balanced">均衡柔和 · Provia 风格</option></select><label for="lbMaterial58">片基材质</label><select id="lbMaterial58" class="select"><option value="neutral">中性透明</option><option value="warm">暖调琥珀</option><option value="cool">冷调通透</option><option value="dense">深色染料片基</option></select><label for="lbProfile58">背光方式</label><select id="lbProfile58" class="select"><option value="standard">标准透射灯箱</option><option value="strong">强背光 · 高光透射</option><option value="projection">幻灯投影 · 深邃色彩</option><option value="aod">AOD 暗态层次优化（模拟）</option></select><details class="lbDetails59" open><summary>画幅与锁屏构图</summary><label for="lbCrop58">画幅来源</label><select id="lbCrop58" class="select"><option value="stock">真实胶片规格</option><option value="source">原始画幅 · 保留整张照片</option><option value="custom">自定义画幅比例</option></select><label for="lbOrient58">画幅方向</label><select id="lbOrient58" class="select"><option value="auto">自动识别</option><option value="horizontal">横向</option><option value="vertical">竖向</option></select><div id="lbCustom58" hidden><label>自定义宽高比</label><div class="lbRow58"><input aria-label="宽度比例" type="number" id="lbRatioW58" min="1" max="50" step="any" value="3"><input aria-label="高度比例" type="number" id="lbRatioH58" min="1" max="50" step="any" value="2"></div></div><label for="lbScale58">显示尺寸</label><select id="lbScale58" class="select"><option value="fit">自动适配壁纸</option><option value="relative">相对实物大小（统一比例，超界自动缩小）</option></select><label for="lbPreset58">构图大小</label><select id="lbPreset58" class="select"><option value="56">小胶片陈列</option><option value="76">标准大小</option><option value="88" selected>大胶片展示</option><option value="96">最大安全展示</option><option value="custom">自定义缩放</option></select><label for="lbSize58">胶片大小 <output id="lbSizeValue58">88%</output></label><input type="range" id="lbSize58" min="44" max="96" value="88"><label for="lbCenter58">垂直位置 <output id="lbCenterValue58">57%</output></label><input type="range" id="lbCenter58" min="34" max="77" value="57"><label for="lbPower58">暗态透光强度 <output id="lbPowerValue58">30%</output></label><input type="range" id="lbPower58" min="8" max="45" value="30"><button type="button" class="minor" id="lbReset58">恢复构图默认值</button></details><label for="lbLight58">模拟背光 <output id="lbLightValue58">100%</output></label><input type="range" id="lbLight58" min="0" max="100" value="100"><button type="button" class="minor" id="lbPlay58">播放显影预览</button><label for="lbResolution58">壁纸分辨率</label><select id="lbResolution58" class="select"><option value="1080">1080 × 2340</option><option value="1200">1200 × 2600</option><option value="1440">1440 × 3120</option></select><p class="filmNote">OLED 纯黑背景，顶部预留锁屏空间。真实规格为常见近似曝光尺寸（各机型略有差异），不是屏幕实物1:1。原始画幅保留旋转、镜像但取消裁切及缩放，支持 1:50 至 50:1。标准与自定义画幅按比例裁切。亮态模拟染料透射与高光散射，暗态保留低照度色彩；属于视觉近似模拟，不代表 iOS 真实亮度响应。</p><div class="lbRow58"><button type="button" class="primary" id="lbSave58">清晰壁纸 PNG</button><button type="button" class="minor" id="lbSaveDim58">暗态壁纸 PNG</button></div><button type="button" class="primary" id="lbVideo58">生成 3 秒显影视频</button><button type="button" class="minor" id="lbCancel58" hidden>取消生成</button><button type="button" class="minor" id="lbShare58" hidden>分享 / 保存至照片</button><p id="lbStatus58" role="status" aria-live="polite"></p><p class="filmNote">视频格式由当前浏览器决定（MP4 或 WebM），不是 Live Photo。静态壁纸不能在 iOS AOD 与亮屏之间主动切换图片；动态锁屏需另行转换为 Live Photo 并进行实机验证。</p></div>';
- document.body.append(dialog);
- const css=document.createElement('style');css.textContent='#lightboxLaunch58{display:none!important}body[data-output=digital] #lightboxLaunch58{display:block!important;white-space:nowrap}#lightbox58{width:min(100%,520px);max-width:100%;max-height:94dvh;margin:auto;border:1px solid #403a35;border-radius:16px;padding:0;background:#14161b;color:#f2eee8;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}#lightbox58::backdrop{background:#000c}#lightbox58 [hidden]{display:none!important}#lightbox58 .lbHead58{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#14161b;border-bottom:1px solid #403a35}#lightbox58 .lbHead58 small{display:block;color:#b6a99b;font-size:11px;margin-top:3px}#lightbox58 .lbPreview58{background:#000;display:flex;justify-content:center;padding:8px}#lbCanvas58{display:block;width:auto;max-width:100%;height:min(40dvh,440px);object-fit:contain}#lightbox58 .lbBody58{padding:12px;display:grid;gap:10px}#lightbox58 label{font-size:13px;color:#dac8b5}#lightbox58 input[type=range]{width:100%}#lightbox58 button{min-height:44px;white-space:normal}#lightbox58 select{max-width:100%;font-size:16px}#lightbox58 .lbRow58{display:flex;gap:6px}#lightbox58 .lbRow58>*{flex:1 1 0;min-width:0}#lightbox58 [aria-pressed=true]{background:#e0c3a6;color:#211b16}#lbStatus58{font-size:12px;color:#ddc1a5;overflow-wrap:anywhere;margin:0}';
- css.textContent+='#lightbox58 .lbDetails59{display:grid;gap:8px;padding:10px;border:1px solid #51483e;border-radius:9px}#lightbox58 .lbDetails59>*:not(summary){margin-top:6px}#lightbox58 .lbDetails59 label{display:block}#lightbox58 .lbDetails59 select,#lightbox58 .lbDetails59 button{width:100%}#lightbox58 .lbDetails59 summary{cursor:pointer;color:#dfc9b1;min-height:36px}#lbLight58{accent-color:#e0c3a6}';css.textContent+='#lightbox58 input[type=number]{width:100%;min-width:0;background:#1d2025;color:#f2eee8;border:1px solid #51483e;border-radius:7px;padding:10px;font-size:16px}#lbStockInfo58{font-size:12px;margin:0;color:#c5ad92}';document.head.append(css);
- const q=id=>dialog.querySelector('#lb'+id+'58'),preview=q('Canvas'),status=q('Status');
- let selected=null,dim=false,busy=false,cancelled=false,lastFile=null,previewPair=null,raf=0,recorder=null,stream=null,deadline=0,lightLevel=1,playRaf=0;
- const say=t=>status.textContent=t;
- function clearPair(pair){if(pair)for(const c of pair)c.width=c.height=1;}
- function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
- function palette(){return {original:{sat:1,contrast:1,warm:1,blue:1},natural:{sat:1.08,contrast:1.06,warm:1.025,blue:1.01},vivid:{sat:1.28,contrast:1.16,warm:1.035,blue:1.04},balanced:{sat:1.02,contrast:1.025,warm:1,blue:1.015}}[q('Look').value];}
- function film58(r,w,h,multi=false){
-  const d=edit54(r),rot=((Number(d.rotate)||0)%360+360)%360,quarter=rot===90||rot===270,ratio=(quarter?r.img.naturalHeight:r.img.naturalWidth)/(quarter?r.img.naturalWidth:r.img.naturalHeight),crop=q('Crop').value;
-  const custom=Number(q('RatioW').value)/Number(q('RatioH').value),spec=lbSpec60(q('Format').value,ratio,crop,q('Orient').value,custom),format=spec.family,g=lbGeometry60(w,h,spec,Number(q('Size').value),Number(q('Center').value),q('Scale').value==='relative'&&crop==='stock');
-  q('StockInfo').textContent=spec.label+' · '+(crop==='stock'?'画幅 '+spec.pw+'×'+spec.ph+' mm':'画幅比例 '+spec.ratio.toFixed(3)+':1 · 拟真外框')+(crop==='source'?' · 整张保留':'');
-  const p=makeCanvas(Math.max(1,Math.round(g.pw)),Math.max(1,Math.round(g.ph))),pc=p.getContext('2d',{alpha:false,willReadFrequently:true}),frames=[];
-  try{
-   if(crop==='source'){const rr=digitalRecord54(r,{zoom:1,dx:0,dy:0});const ow=quarter?r.img.naturalHeight:r.img.naturalWidth,oh=quarter?r.img.naturalWidth:r.img.naturalHeight,scale=Math.min(p.width/ow,p.height/oh);pc.fillStyle='#000';pc.fillRect(0,0,p.width,p.height);pc.save();pc.translate(p.width/2,p.height/2);pc.scale(rr.flipH?-1:1,rr.flipV?-1:1);pc.rotate(rot*Math.PI/180);pc.imageSmoothingEnabled=true;pc.imageSmoothingQuality='high';pc.drawImage(r.img,-r.img.naturalWidth*scale/2,-r.img.naturalHeight*scale/2,r.img.naturalWidth*scale,r.img.naturalHeight*scale);pc.restore();}else renderPhoto54(pc,digitalRecord54(r,{filmPreset:'original',filmStrength:0,filmGrain:0,lutId:'',adjustments:cleanGrade()}),{x:0,y:0,w:p.width,h:p.height});
-   const source=pc.getImageData(0,0,p.width,p.height),a=source.data,look=palette();
-   if(q('Look').value!=='original')for(let i=0;i<a.length;i+=4){const l=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];a[i]=((l+(a[i]-l)*look.sat-128)*look.contrast+128)*look.warm;a[i+1]=(l+(a[i+1]-l)*look.sat-128)*look.contrast+128;a[i+2]=((l+(a[i+2]-l)*look.sat-128)*look.contrast+128)*look.blue;}
-   const output=pc.createImageData(p.width,p.height),data=output.data,{x,y,fw,fh,px,py,pw,ph,railSide:portrait,holes}=g,band=portrait?(fw-pw)/2:(fh-ph)/2;
-   const power=Number(q('Power').value)/100,material=q('Material').value,profile=q('Profile').value,mat=LB_MATERIAL60[material]||LB_MATERIAL60.neutral,pr=LB_LIGHT60[profile]||LB_LIGHT60.standard;
-   const scatter=makeCanvas(Math.max(1,Math.ceil(p.width/18)),Math.max(1,Math.ceil(p.height/18))),sc=scatter.getContext('2d',{alpha:false}),sm=sc.createImageData(scatter.width,scatter.height);
-   const rgb=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')';
-   const dates=r.date&&r.date!=='----.--.--'?String(r.date).slice(0,18):'MEMORY';
-   function rounded(t,x,y,w,h,rad){rad=Math.max(0,Math.min(rad,w/2,h/2));t.beginPath();t.moveTo(x+rad,y);t.lineTo(x+w-rad,y);t.quadraticCurveTo(x+w,y,x+w,y+rad);t.lineTo(x+w,y+h-rad);t.quadraticCurveTo(x+w,y+h,x+w-rad,y+h);t.lineTo(x+rad,y+h);t.quadraticCurveTo(x,y+h,x,y+h-rad);t.lineTo(x,y+rad);t.quadraticCurveTo(x,y,x+rad,y);t.closePath();}
-   function render(level){
-    const c=makeCanvas(w,h),t=c.getContext('2d',{alpha:false});frames.push(c);
-    const map=lbTables60(power,level,material,profile);for(let i=0;i<a.length;i+=4){data[i]=map[0][a[i]];data[i+1]=map[1][a[i+1]];data[i+2]=map[2][a[i+2]];data[i+3]=255;}pc.putImageData(output,0,0);
-    t.fillStyle='#000';t.fillRect(0,0,w,h);
-    const slide=format==='slide',grad=t.createLinearGradient(x,y,x+fw,y+fh),rail=mat.rail;
-    // Layer 1: reflective film base, lit transparent rails and localized edge glints.
-    const baseDark=rail.map(v=>v*.38),baseLight=rail.map(v=>Math.min(255,v*1.43));
-    grad.addColorStop(0,slide?rgb([64,61,56],[212,209,199],level):rgb(baseDark,baseLight,level));
-    grad.addColorStop(.18,slide?rgb([55,53,49],[198,196,186],level):rgb(rail.map(v=>v*.55),rail.map(v=>v*1.65),level));
-    grad.addColorStop(.50,slide?rgb([47,46,42],[184,182,174],level):rgb(rail.map(v=>v*.28),rail.map(v=>v*.82),level));
-    grad.addColorStop(.86,slide?rgb([50,49,43],[192,188,179],level):rgb(rail.map(v=>v*.48),rail.map(v=>v*1.48),level));
-    grad.addColorStop(1,slide?rgb([35,34,30],[138,137,130],level):rgb(rail.map(v=>v*.32),rail.map(v=>v*1.03),level));
-    rounded(t,x,y,fw,fh,Math.min(fw,fh)*(slide?.025:.006));t.fillStyle=grad;t.fill();
-    const edge=Math.max(.7,w*.0013);t.lineWidth=edge;t.strokeStyle=slide?rgb([89,84,76],[231,227,215],level):rgb([74,64,54],[111,100,81],level);t.stroke();
-    // Layers 2 and 3: dye transmittance plus a small local highlight-scattering term.
-    t.drawImage(p,px,py,pw,ph);
-    if(level>.04){const sw=scatter.width,sh=scatter.height,sd=sm.data;for(let yy=0;yy<sh;yy++)for(let xx=0;xx<sw;xx++){let rr=0,gg=0,bb=0;for(const oy of [.25,.75])for(const ox of [.25,.75]){const ix=Math.min(p.width-1,Math.floor((xx+ox)*p.width/sw)),iy=Math.min(p.height-1,Math.floor((yy+oy)*p.height/sh)),j=(iy*p.width+ix)*4;rr+=data[j];gg+=data[j+1];bb+=data[j+2];}rr/=4;gg/=4;bb/=4;const l=(.2126*rr+.7152*gg+.0722*bb)/255,k=Math.pow(Math.max(0,(l-.48)/.52),1.6),j=(yy*sw+xx)*4;sd[j]=rr*k;sd[j+1]=gg*k;sd[j+2]=bb*k;sd[j+3]=255;}sc.putImageData(sm,0,0);t.save();t.beginPath();t.rect(px,py,pw,ph);t.clip();t.globalCompositeOperation='screen';t.globalAlpha=pr.glow*level;t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(scatter,px,py,pw,ph);t.restore();}
-    const ap=Math.max(.5,w*.0007);t.strokeStyle=rgb([13,14,12],[54,57,50],level);t.lineWidth=ap;t.strokeRect(px-ap/2,py-ap/2,pw+ap,ph+ap);
-    if(format==='35'){
-      const len=portrait?fh:fw,spacing=len/Math.max(1,holes),holeL=spacing*.59,holeB=band*.47;
-      for(let i=0;i<holes;i++){const a=(i+.5)*spacing-holeL/2;for(const second of [false,true]){
-        const hx=portrait?(second?x+fw-band*.71:x+band*.24):x+a,hy=portrait?y+a:(second?y+fh-band*.71:y+band*.24);
-        rounded(t,hx,hy,portrait?holeB:holeL,portrait?holeL:holeB,Math.min(holeL,holeB)*.18);t.fillStyle='#000';t.fill();t.lineWidth=Math.max(.5,edge*.6);t.strokeStyle=rgb([58,50,41],[93,81,65],level);t.stroke();
-      }}
-    }
-    function railText(label,second){
-      t.save();let rx,ry,rw,rh;
-      if(portrait){rx=second?px+pw:x;ry=y;rw=second?x+fw-px-pw:px-x;rh=fh;}else{rx=x;ry=second?py+ph:y;rw=fw;rh=second?y+fh-py-ph:py-y;}
-      const railWidth=portrait?rw:rh;if(railWidth<2){t.restore();return;}t.beginPath();t.rect(rx,ry,rw,rh);t.clip();
-      t.fillStyle=slide?rgb([142,133,117],[63,57,48],level):rgb([134,109,77],[203,171,114],level);
-      t.font='500 '+Math.max(4,Math.min(w*.011,railWidth*(slide?.32:.18)))+'px monospace';t.textBaseline='middle';t.textAlign='center';
-      const off=format==='35'?(second?.12:.88):.5;
-      if(portrait){t.translate(rx+rw*off,ry+rh/2);t.rotate(-Math.PI/2);t.fillText(label,0,0,rh*.9);}else t.fillText(label,rx+rw/2,ry+rh*off,rw*.9);t.restore();
-    }
-    railText('COLOR REVERSAL  /  '+spec.label,false);railText('FRAME '+String(records.indexOf(r)+1).padStart(3,'0')+'  /  '+dates,true);
-    return c;
-   }
-   try{render(0);render(1);if(multi){render(.25);render(.5);render(.75);}return frames;}finally{scatter.width=scatter.height=1;}
-  }catch(e){clearPair(frames);throw e;}finally{p.width=p.height=1;}
- }
- function paint(pair,target,f){
-  if(!pair)return;f=Math.max(0,Math.min(1,f));const c=target.getContext('2d',{alpha:false}),ordered=pair.length===5?[pair[0],pair[2],pair[3],pair[4],pair[1]]:pair;
-  const pos=f*(ordered.length-1),i=Math.min(ordered.length-1,Math.floor(pos)),a=pos-i;c.globalAlpha=1;c.drawImage(ordered[i],0,0);if(a>0&&i+1<ordered.length){c.globalAlpha=a;c.drawImage(ordered[i+1],0,0);c.globalAlpha=1;}
- }
- function showLight59(v){lightLevel=Math.max(0,Math.min(1,v));dim=lightLevel===0;paint(previewPair,preview,lightLevel);q('Light').value=Math.round(lightLevel*100);q('LightValue').textContent=q('Light').value+'%';q('Dim').setAttribute('aria-pressed',String(lightLevel===0));q('Lit').setAttribute('aria-pressed',String(lightLevel===1));}
- function stopPlay59(){if(playRaf)cancelAnimationFrame(playRaf);playRaf=0;}
- function play59(){if(busy||!previewPair)return;stopPlay59();const start=performance.now();function tick(now){if(!dialog.open||busy){stopPlay59();return;}const elapsed=now-start,v=Math.max(0,Math.min(1,(elapsed-350)/1750));showLight59(v);if(elapsed<3000)playRaf=requestAnimationFrame(tick);else{playRaf=0;showLight59(1);}}playRaf=requestAnimationFrame(tick);}
- function refresh(){if(!dialog.open||busy||!selected?.img)return;try{q('Custom').hidden=q('Crop').value!=='custom';q('Orient').disabled=q('Crop').value==='source';q('Scale').disabled=q('Crop').value!=='stock';if(q('Crop').value!=='stock')q('Scale').value='fit';const next=film58(selected,preview.width,preview.height,true);clearPair(previewPair);previewPair=next;showLight59(lightLevel);for(const id of ['Power','Size','Center'])q(id+'Value').textContent=q(id).value+'%';say('预览已更新。');}catch(e){say('预览失败：'+e.message);}}
- function showDim(on){stopPlay59();showLight59(on?0:1);}
- function clearShare(){lastFile=null;q('Share').hidden=true;}
- function readyShare(blob,name){lastFile=new File([blob],name,{type:blob.type});let can=false;try{can=typeof navigator.share==='function'&&!!navigator.canShare?.({files:[lastFile]});}catch{}q('Share').hidden=!can;}
- function lock(on){if(on)stopPlay59();busy=on;for(const el of dialog.querySelectorAll('button,select,input'))if(el!==q('Cancel'))el.disabled=on;q('Cancel').hidden=!on;if(!on){q('Close').disabled=false;q('Orient').disabled=q('Crop').value==='source';q('Scale').disabled=q('Crop').value!=='stock';}}
- const blobOf=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('图像编码失败')),'image/png'));
- async function save(dark){if(busy||!selected?.img||archiveBusy())return;clearShare();lock(true);q('Cancel').hidden=true;let pair=null;try{const w=Number(q('Resolution').value),h=Math.round(w*13/6);say('正在生成 '+w+' × '+h+' 壁纸…');await new Promise(r=>setTimeout(r,30));pair=film58(selected,w,h);const b=await blobOf(pair[dark?0:1]),name='film_lightbox_'+(dark?'dim':'clear')+'_'+Date.now()+'.png';downloadBlob(b,name);readyShare(b,name);say('壁纸已生成。可使用系统分享保存到照片。');}catch(e){say('壁纸生成失败：'+e.message);}finally{clearPair(pair);lock(false);}}
- function supportedVideo(){if(typeof MediaRecorder==='undefined'||typeof HTMLCanvasElement.prototype.captureStream!=='function')return null;for(const type of ['video/mp4;codecs=avc1.42001E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']){try{if(MediaRecorder.isTypeSupported(type))return type;}catch{}}return '';}
- function stopVideo(){cancelled=true;if(raf)cancelAnimationFrame(raf);raf=0;if(recorder?.state==='recording')try{recorder.stop();}catch{}}
- async function video(){if(busy||!selected?.img||archiveBusy())return;const type=supportedVideo();if(type===null){say('此浏览器不支持 Canvas 视频录制。请使用桌面 Chromium 或其他支持浏览器，静态壁纸仍可导出。');return;}clearShare();cancelled=false;lock(true);let pair=null,out=null,timeout=0;try{say('正在准备显影视频（720 × 1560）…');await new Promise(r=>setTimeout(r,30));if(cancelled){say('已取消视频生成。');return;}pair=film58(selected,720,1560,true);out=makeCanvas(720,1560);paint(pair,out,0);stream=out.captureStream(24);recorder=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5000000}:{videoBitsPerSecond:5000000});const chunks=[];
-   const b=await new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};recorder.onerror=e=>reject(e.error||Error('视频编码错误'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||'video/webm'}));recorder.start();const start=performance.now();deadline=start+3000;function step(now){if(cancelled)return;let t=Math.max(0,Math.min(1,(now-start-450)/1600)),e=t*t*(3-2*t);paint(pair,out,e);if(now>=deadline){if(recorder.state==='recording')recorder.stop();return;}raf=requestAnimationFrame(step);}raf=requestAnimationFrame(step);timeout=setTimeout(()=>{cancelled=true;if(recorder?.state==='recording')recorder.stop();reject(Error('视频录制超时，请保持应用在前台'));},11000);});
-   if(cancelled){say('已取消视频生成。');return;}if(!b.size||!/^video\/(mp4|webm)/i.test(b.type))throw Error('浏览器没有生成可用视频');const ext=b.type.includes('mp4')?'mp4':'webm',name='film_reveal_'+Date.now()+'.'+ext;downloadBlob(b,name);readyShare(b,name);say('显影视频已生成（'+ext.toUpperCase()+'）。需要另行转换为 Live Photo 才能尝试动态锁屏。');
-  }catch(e){say('视频生成失败：'+e.message);}finally{clearTimeout(timeout);if(raf)cancelAnimationFrame(raf);raf=0;if(recorder?.state==='recording')try{recorder.stop();}catch{}stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;clearPair(pair);if(out)out.width=out.height=1;lock(false);}}
- launch.onclick=()=>{if(archiveBusy()||!digitalMode)return;const r=dCurrent();if(!r){alert('请先导入并选择照片，再打开胶片灯箱。');return;}selected=r;dim=false;lightLevel=1;clearShare();if(typeof dialog.showModal!=='function'){dStatus('此浏览器不支持灯箱弹窗，请更新系统。');return;}dialog.showModal();refresh();};
- q('Close').onclick=()=>{if(!busy)dialog.close();};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>{stopPlay59();clearPair(previewPair);previewPair=null;selected=null;clearShare();});
- q('Dim').onclick=()=>showDim(true);q('Lit').onclick=()=>showDim(false);
- for(const k of ['Format','Look','Crop','Orient','RatioW','RatioH','Scale','Material','Profile'])q(k).onchange=()=>{stopPlay59();clearShare();refresh();};q('Preset').onchange=()=>{if(q('Preset').value!=='custom'){q('Size').value=q('Preset').value;stopPlay59();clearShare();refresh();}};
- let powerRaf=0;for(const id of ['Power','Size','Center']){q(id).oninput=()=>{stopPlay59();clearShare();q(id+'Value').textContent=q(id).value+'%';if(id==='Power')lightLevel=0;if(id==='Size')q('Preset').value='custom';if(!powerRaf)powerRaf=requestAnimationFrame(()=>{powerRaf=0;refresh();});};q(id).onchange=()=>{clearShare();refresh();};}q('Light').oninput=()=>{stopPlay59();showLight59(Number(q('Light').value)/100);};q('Play').onclick=play59;q('Resolution').onchange=clearShare;q('Reset').onclick=()=>{stopPlay59();for(const [k,v] of [['Crop','stock'],['Orient','auto'],['RatioW','3'],['RatioH','2'],['Scale','fit'],['Preset','88'],['Size','88'],['Center','57'],['Power','30'],['Material','neutral'],['Profile','standard']])q(k).value=v;lightLevel=1;clearShare();refresh();};
- q('Save').onclick=()=>save(false);q('SaveDim').onclick=()=>save(true);q('Video').onclick=video;q('Cancel').onclick=stopVideo;
- q('Share').onclick=()=>{if(lastFile&&!busy)navigator.share({files:[lastFile]}).catch(e=>{if(e.name!=='AbortError')say('分享失败，请使用已下载的文件。');});};
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPlay59();if(recorder)stopVideo();}});
+
+function lbFit61(w,h,bw,bh,size=88,center=57){
+ const k=Math.min(w*.96/bw,h*.72/bh)*size/100,fw=bw*k,fh=bh*k;
+ return {x:(w-fw)/2,y:Math.max(h*.20,Math.min(h*.94-fh,h*center/100-fh/2)),w:fw,h:fh};
 }
-initLightbox58();
+function lbVideoSize61(w,h){
+ const k=Math.min(1,720/Math.min(w,h),1560/Math.max(w,h));
+ return [Math.max(2,Math.floor(w*k/2)*2),Math.max(2,Math.floor(h*k/2)*2)];
+}
+function initLightbox61(){
+ const launch=document.createElement('button');launch.type='button';launch.id='lightboxLaunch61';launch.className='minor';launch.textContent='灯箱效果';$('#modeDigital').parentElement.append(launch);
+ const dialog=document.createElement('dialog');dialog.id='lightbox61';dialog.setAttribute('aria-labelledby','lbTitle61');
+ dialog.innerHTML='<div class="lbHead61"><div><strong id="lbTitle61">Film Lightbox</strong><small>胶片透射效果 · 沿用数字纪念照编辑</small></div><button type="button" class="minor" id="lbClose61">关闭</button></div><div class="lbPreview61"><canvas id="lbCanvas61" width="360" height="450" aria-label="当前成品的灯箱效果预览"></canvas></div><div class="lbBody61"><p class="filmNote">沿用当前数字成品的画幅、相纸、边框、文字、滤镜及创意装饰。不添加胶卷、齿孔或额外相框。效果作用于照片与底图，手写、贴纸与独立文字层保持原样。</p><div class="lbRow61"><button type="button" class="minor" id="lbDim61" aria-pressed="false">暗态</button><button type="button" class="minor" id="lbLit61" aria-pressed="true">亮态</button></div><label for="lbLight61">模拟背光 <output id="lbLightValue61">100%</output></label><input type="range" id="lbLight61" min="0" max="100" value="100"><button type="button" class="minor" id="lbPlay61">播放显影预览</button><label for="lbMaterial61">透射材质</label><select id="lbMaterial61" class="select"><option value="neutral">中性通透</option><option value="warm">暖调</option><option value="cool">冷调</option><option value="dense">深色染料</option></select><label for="lbProfile61">背光风格</label><select id="lbProfile61" class="select"><option value="standard">标准透射</option><option value="strong">强背光</option><option value="projection">幻灯投影</option><option value="aod">AOD 暗态优化（模拟）</option></select><label for="lbPower61">暗态透光 <output id="lbPowerValue61">30%</output></label><input type="range" id="lbPower61" min="8" max="45" value="30"><button type="button" class="primary" id="lbEdit61">返回照片编辑 · 保留灯箱预览</button><button type="button" class="minor" id="lbOff61">关闭灯箱效果 · 返回普通编辑</button><details class="lbDetails61"><summary>输出尺寸与壁纸</summary><label for="lbOutput61">输出画布</label><select id="lbOutput61" class="select"><option value="design">跟随数字成品（默认）</option><option value="wallpaper">OLED 锁屏壁纸</option></select><div id="lbWall61" hidden><label for="lbResolution61">壁纸尺寸</label><select id="lbResolution61" class="select"><option value="1080">1080 × 2340</option><option value="1200">1200 × 2600</option><option value="1440">1440 × 3120</option></select><label for="lbSize61">成品大小 <output id="lbSizeValue61">88%</output></label><input type="range" id="lbSize61" min="44" max="100" value="88"><label for="lbCenter61">垂直位置 <output id="lbCenterValue61">57%</output></label><input type="range" id="lbCenter61" min="34" max="77" value="57"></div><p class="filmNote">默认输出沿用数字版分辨率设置与画幅；壁纸仅将完整成品置于纯黑背景，不裁切、不增加相框。</p></details><div class="lbRow61"><button type="button" class="primary" id="lbSave61">亮态 PNG</button><button type="button" class="minor" id="lbSaveDim61">暗态 PNG</button></div><button type="button" class="primary" id="lbVideo61">生成 3 秒显影视频</button><button type="button" class="minor" id="lbCancel61" hidden>取消生成</button><button type="button" class="minor" id="lbShare61" hidden>系统分享 / 保存</button><p id="lbStatus61" role="status" aria-live="polite"></p><p class="filmNote">普通数字导出不附加灯箱效果。视频为浏览器支持的 MP4 或 WebM，不是原生 Live Photo；静态壁纸无法主动感知 AOD 与亮屏切换。</p></div>';
+ document.body.append(dialog);
+ const css=document.createElement('style');css.textContent='#lightboxLaunch61{display:none!important}body[data-output=digital] #lightboxLaunch61{display:block!important;white-space:nowrap}#lightboxLaunch61[aria-pressed=true]{background:#e0c3a6;color:#211b16}#lightbox61{width:min(100%,520px);max-width:100%;max-height:94dvh;margin:auto;border:1px solid #403a35;border-radius:16px;padding:0;background:#14161b;color:#f2eee8;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}#lightbox61::backdrop{background:#000c}#lightbox61 [hidden]{display:none!important}#lightbox61 .lbHead61{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#14161b;border-bottom:1px solid #403a35}#lightbox61 .lbHead61 small{display:block;color:#b6a99b;font-size:11px;margin-top:3px}#lightbox61 .lbPreview61{position:sticky;top:65px;z-index:1;background:#101216;display:flex;justify-content:center;padding:6px;border-bottom:1px solid #403a35}#lbCanvas61{display:block;width:auto;max-width:100%;height:auto;max-height:min(34dvh,390px);object-fit:contain}#lightbox61 .lbBody61{padding:12px;display:grid;gap:10px}#lightbox61 label{font-size:13px;color:#dac8b5;display:block}#lightbox61 input[type=range]{width:100%}#lightbox61 button{min-height:44px;white-space:normal}#lightbox61 select{max-width:100%;width:100%;font-size:16px}#lightbox61 .lbRow61{display:flex;gap:6px}#lightbox61 .lbRow61>*{flex:1 1 0;min-width:0}#lightbox61 [aria-pressed=true]{background:#e0c3a6;color:#211b16}#lbStatus61{font-size:12px;color:#ddc1a5;overflow-wrap:anywhere;margin:0}#lightbox61 .lbDetails61{padding:10px;border:1px solid #51483e;border-radius:9px}#lightbox61 .lbDetails61>*:not(summary),#lbWall61>*{margin-top:8px}#lightbox61 .lbDetails61 summary{cursor:pointer;color:#dfc9b1;min-height:30px}@media(max-height:540px){#lightbox61 .lbPreview61{position:static}#lbCanvas61{max-height:30dvh}}';document.head.append(css);
+ const q=id=>dialog.querySelector('#lb'+id+'61'),preview=q('Canvas'),say=t=>q('Status').textContent=t;
+ let selected=null,active=false,busy=false,level=1,pair=null,lastFile=null,generation=0,playRaf=0,refreshRaf=0,recorder=null,stream=null,videoRaf=0,cancelled=false;
+ const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+ function release(c){if(c)c.width=c.height=1;}
+ function releasePair(p){if(p)for(const c of p)release(c);}
+ const settings=()=>({material:q('Material').value,profile:q('Profile').value,power:Number(q('Power').value)/100});
+ function apply(c,v,opt=settings()){
+  const t=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,im=t.getImageData(0,0,w,h),a=im.data,map=lbTables60(opt.power,v,opt.material,opt.profile);
+  for(let i=0;i<a.length;i+=4){a[i]=map[0][a[i]];a[i+1]=map[1][a[i+1]];a[i+2]=map[2][a[i+2]];}
+  t.putImageData(im,0,0);
+  // Small spatial highlight scatter; no new frame, edge marks, text or crop.
+  const glow=(LB_LIGHT60[opt.profile]||LB_LIGHT60.standard).glow*v;
+  if(glow>.004){
+   const sm=canvas(Math.max(1,Math.ceil(w/20)),Math.max(1,Math.ceil(h/20))),sc=sm.getContext('2d',{willReadFrequently:true});
+   try{sc.drawImage(c,0,0,sm.width,sm.height);const b=sc.getImageData(0,0,sm.width,sm.height),d=b.data;for(let i=0;i<d.length;i+=4){const l=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,k=Math.pow(Math.max(0,(l-.48)/.52),1.6);d[i]*=k;d[i+1]*=k;d[i+2]*=k;}sc.putImageData(b,0,0);t.save();t.globalCompositeOperation='screen';t.globalAlpha=glow;t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(sm,0,0,w,h);t.restore();}finally{release(sm);}
+  }
+ }
+ // Only the visible base canvas is altered. No project fields or normal export functions are changed.
+ const originalRender=dRender;
+ dRender=function(...args){const result=originalRender.apply(this,args);if(active&&digitalMode&&dCurrent()?.img){try{apply($('#dBase'),level);}catch(e){active=false;syncLaunch();originalRender.apply(this,args);dStatus('灯箱预览失败，已恢复普通预览：'+e.message);}}return result;};
+ function syncLaunch(){launch.setAttribute('aria-pressed',String(active));launch.textContent=active?'灯箱 · 已开启':'灯箱效果';}
+ function setActive(on){active=!!on;syncLaunch();if(digitalMode)dRender();}
+ function nativeSize(r){return dimensions54(r,$('#dResolution').value);}
+ function outputSize(r,kind){
+  const wall=q('Output').value==='wallpaper';let [w,h]=wall?[Number(q('Resolution').value),Math.round(Number(q('Resolution').value)*13/6)]:nativeSize(r);
+  if(kind==='preview'){const k=Math.min(1,360/w,720/h);w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));}
+  if(kind==='video')[w,h]=lbVideoSize61(w,h);
+  if(w*h>pixelLimit())throw Error('当前输出超过设备像素限制，请降低数字版或壁纸分辨率。');
+  return [w,h];
+ }
+ function makeFrame(r,w,h,v,opt){
+  const wall=q('Output').value==='wallpaper',[bw,bh]=ratio54(r),g=wall?lbFit61(w,h,bw,bh,Number(q('Size').value),Number(q('Center').value)):{x:0,y:0,w,h};
+  const pw=Math.max(1,Math.round(g.w)),ph=Math.max(1,Math.round(g.h)),base=canvas(pw,ph);
+  let out=null;
+  try{
+   dBaseRender(base,r,pw,ph);apply(base,v,opt);dOverlay(base.getContext('2d'),r,pw,ph,-1);
+   if(!wall)return base;
+   out=canvas(w,h);const c=out.getContext('2d',{alpha:false});c.fillStyle='#000';c.fillRect(0,0,w,h);c.drawImage(base,g.x,g.y,g.w,g.h);release(base);return out;
+  }catch(e){release(base);release(out);throw e;}
+ }
+ function makePair(r,w,h){const frames=[],opt=settings();try{for(const v of [0,.25,.5,.75,1])frames.push(makeFrame(r,w,h,v,opt));return frames;}catch(e){releasePair(frames);throw e;}}
+ function paint(frames,target,v){if(!frames?.length)return;const x=Math.max(0,Math.min(1,v))*(frames.length-1),i=Math.floor(x),f=x-i,t=target.getContext('2d');t.globalAlpha=1;t.drawImage(frames[i],0,0);if(f&&i+1<frames.length){t.globalAlpha=f;t.drawImage(frames[i+1],0,0);t.globalAlpha=1;}}
+ function stopPlay(){if(playRaf)cancelAnimationFrame(playRaf);playRaf=0;}
+ function show(v){level=Math.max(0,Math.min(1,v));paint(pair,preview,level);q('Light').value=Math.round(level*100);q('LightValue').textContent=q('Light').value+'%';q('Dim').setAttribute('aria-pressed',String(level===0));q('Lit').setAttribute('aria-pressed',String(level===1));}
+ function play(){if(busy||!pair)return;stopPlay();const start=performance.now();show(0);function tick(now){if(!dialog.open||busy){stopPlay();return;}let v=Math.max(0,Math.min(1,(now-start-350)/1750));show(v*v*(3-2*v));if(now-start<3000)playRaf=requestAnimationFrame(tick);else{playRaf=0;show(1);}}playRaf=requestAnimationFrame(tick);}
+ function clearShare(){lastFile=null;q('Share').hidden=true;}
+ function readyShare(b,name){lastFile=new File([b],name,{type:b.type});try{q('Share').hidden=!(typeof navigator.share==='function'&&navigator.canShare?.({files:[lastFile]}));}catch{q('Share').hidden=true;}}
+ async function refresh(){
+  if(!dialog.open||busy||!selected?.img)return;
+  const token=++generation,r=selected;
+  q('Wall').hidden=q('Output').value!=='wallpaper';
+  for(const id of ['Power','Size','Center'])q(id+'Value').textContent=q(id).value+'%';
+  try{await dPrepare(r);if(token!==generation||!dialog.open||busy||r!==selected)return;const [w,h]=outputSize(r,'preview'),next=makePair(r,w,h);releasePair(pair);pair=next;preview.width=w;preview.height=h;show(level);say('已沿用当前数字成品。');}
+  catch(e){if(token===generation)say('预览失败：'+e.message);}
+ }
+ function schedule(){stopPlay();clearShare();generation++;if(!refreshRaf)refreshRaf=requestAnimationFrame(()=>{refreshRaf=0;refresh();});}
+ function lock(on){busy=on;generation++;stopPlay();for(const el of dialog.querySelectorAll('button,select,input'))if(el!==q('Cancel'))el.disabled=on;q('Cancel').hidden=!on;}
+ const png=c=>new Promise((resolve,reject)=>c.toBlob(b=>b&&b.type==='image/png'?resolve(b):reject(Error('PNG 编码失败')),'image/png'));
+ async function save(v){
+  if(busy||!selected?.img||archiveBusy())return;
+  clearShare();lock(true);q('Cancel').hidden=true;let c=null;
+  try{const r=selected,[w,h]=outputSize(r,'image');say('正在生成 '+w+' × '+h+' PNG…');await dPrepare(r);await new Promise(resolve=>setTimeout(resolve,20));c=makeFrame(r,w,h,v,settings());const b=await png(c),name='film_lightbox_'+(v?'bright':'dim')+'_'+Date.now()+'.png';downloadBlob(b,name);readyShare(b,name);say('图像已生成。');}
+  catch(e){say('导出失败：'+e.message);}finally{release(c);lock(false);}
+ }
+ function videoType(){if(typeof MediaRecorder==='undefined'||typeof HTMLCanvasElement.prototype.captureStream!=='function')return null;for(const type of ['video/mp4;codecs=avc1.42001E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])try{if(MediaRecorder.isTypeSupported(type))return type;}catch{}return '';}
+ function stopVideo(){cancelled=true;if(videoRaf)cancelAnimationFrame(videoRaf);videoRaf=0;if(recorder?.state==='recording')try{recorder.stop();}catch{}}
+ async function video(){
+  if(busy||!selected?.img||archiveBusy())return;const type=videoType();if(type===null){say('当前浏览器不支持 Canvas 视频录制，仍可导出 PNG。');return;}
+  clearShare();cancelled=false;lock(true);let frames=null,out=null,timeout=0;
+  try{const r=selected,[w,h]=outputSize(r,'video');say('正在生成 '+w+' × '+h+' 显影视频…');await dPrepare(r);await new Promise(resolve=>setTimeout(resolve,20));if(cancelled){say('已取消。');return;}frames=makePair(r,w,h);out=canvas(w,h);paint(frames,out,0);stream=out.captureStream(24);recorder=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5000000}:{videoBitsPerSecond:5000000});const chunks=[];
+   const b=await new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};recorder.onerror=e=>reject(e.error||Error('视频编码失败'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||'video/webm'}));recorder.start();const start=performance.now();function step(now){if(cancelled)return;let t=Math.max(0,Math.min(1,(now-start-450)/1600));paint(frames,out,t*t*(3-2*t));if(now-start>=3000){if(recorder.state==='recording')recorder.stop();return;}videoRaf=requestAnimationFrame(step);}videoRaf=requestAnimationFrame(step);timeout=setTimeout(()=>{cancelled=true;if(recorder?.state==='recording')recorder.stop();reject(Error('录制超时，请保持应用在前台'));},11000);});
+   if(cancelled){say('已取消。');return;}if(!b.size||!/^video\/(mp4|webm)/i.test(b.type))throw Error('浏览器未生成可用视频');const name='film_reveal_'+Date.now()+'.'+(b.type.includes('mp4')?'mp4':'webm');downloadBlob(b,name);readyShare(b,name);say('显影视频已生成。不是原生 Live Photo。');
+  }catch(e){say('视频生成失败：'+e.message);}finally{clearTimeout(timeout);if(videoRaf)cancelAnimationFrame(videoRaf);videoRaf=0;if(recorder?.state==='recording')try{recorder.stop();}catch{}stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;releasePair(frames);release(out);lock(false);}
+ }
+ launch.onclick=()=>{if(archiveBusy()||!digitalMode)return;const r=dCurrent();if(!r){alert('请先导入并选择照片。');return;}if(typeof dialog.showModal!=='function'){dStatus('当前浏览器不支持灯箱窗口。');return;}selected=r;clearShare();dialog.showModal();refresh();};
+ q('Close').onclick=()=>{if(!busy)dialog.close();};
+ q('Edit').onclick=()=>{if(!busy){dialog.close();setActive(true);}};
+ q('Off').onclick=()=>{if(!busy){dialog.close();setActive(false);}};
+ dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+ dialog.addEventListener('close',()=>{generation++;stopPlay();if(refreshRaf)cancelAnimationFrame(refreshRaf);refreshRaf=0;releasePair(pair);pair=null;selected=null;clearShare();if(active&&digitalMode)dRender();});
+ q('Dim').onclick=()=>{stopPlay();show(0);};q('Lit').onclick=()=>{stopPlay();show(1);};q('Light').oninput=()=>{stopPlay();show(Number(q('Light').value)/100);};q('Play').onclick=play;
+ for(const k of ['Material','Profile','Output','Resolution'])q(k).onchange=schedule;
+ for(const k of ['Power','Size','Center']){q(k).oninput=()=>{q(k+'Value').textContent=q(k).value+'%';if(k==='Power')level=0;schedule();};q(k).onchange=schedule;}
+ q('Save').onclick=()=>save(1);q('SaveDim').onclick=()=>save(0);q('Video').onclick=video;q('Cancel').onclick=stopVideo;
+ q('Share').onclick=()=>{if(lastFile&&!busy)try{Promise.resolve(navigator.share({files:[lastFile]})).catch(e=>{if(e.name!=='AbortError')say('分享失败，请使用下载文件。');});}catch(e){say('无法打开系统分享。');}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPlay();if(recorder)stopVideo();}});
+ syncLaunch();
+}
+initLightbox61();
+
 
 
 
