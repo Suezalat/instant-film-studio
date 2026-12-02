@@ -2166,7 +2166,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 75.0 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 76.0 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2606,6 +2606,109 @@ function initGuide75(){
  `;document.head.append(css);refresh();
 }
 initGuide75();
+// V76: canvas-first editor, one active tool at a time, existing data/renderer retained.
+function initCanvasEditor76(){
+ const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),root=$('.container'),bar=head?.querySelector('.workflowBar');
+ if(!head||!scroll||!nav||!root||!bar)return;
+ const stageLabels={appearance:'相纸与外观',color:'胶片与色彩',decorate:'数字纪念装饰',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
+ const stageButtons=Object.fromEntries(Object.entries(stageLabels).map(([k,v])=>[k,nav.querySelector('button[aria-label="'+v+'"]')]));
+ if(Object.values(stageButtons).some(x=>!x))return;
+ const create=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
+ const btn=(name,cls,fn)=>{const n=create('button',cls,name);n.type='button';n.onclick=fn;return n;};
+ const top=create('div','canvasActions76'),save=btn('保存','primary canvasSave76',()=>open('output')),undo=btn('撤销','minor',()=>{if(digitalMode)$('#dUndo54').click();}),redo=btn('重做','minor',()=>{if(digitalMode)$('#dRedo54').click();});
+ top.append(undo,redo,save);bar.append(top);
+ const strip=create('div','photoStrip76');strip.setAttribute('aria-label','照片缩略图，左右滑动切换');strip.setAttribute('role','group');head.append(strip);
+ const dock=create('nav','canvasDock76');dock.setAttribute('aria-label','照片编辑工具');root.insertBefore(dock,nav);
+ const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor',()=>open('idle'));
+ context.append(contextName,scope,close);scroll.prepend(context);
+ const toolNames={crop:'构图',frame:'相框',filter:'滤镜',text:'文字',stamp:'印戳',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'保存与输出',all:'全部工具'};
+ const icons={crop:'<path d="M7 3v14h14M3 7h14v14"/>',frame:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="10"/><path d="M8 18h8"/>',filter:'<circle cx="12" cy="7" r="4"/><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/>',text:'<path d="M5 5h14M12 5v14M8 19h8"/>',stamp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m5 16 4-6 4 6m2-5h4m-4 4h4"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-8 0v10"/>',pen:'<path d="m5 19 3-8L18 2l4 4-10 10-7 3Zm3-8 4 5M15 5l4 4"/>',sticker:'<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm8 18v-7h7"/><path d="M8 9h.01M15 9h.01M8 13q3 4 6 0"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
+ const toolButtons=new Map();
+ for(const key of Object.keys(icons)){const b=btn('', 'canvasTool76',()=>open(active===key?'idle':key));b.dataset.tool76=key;b.setAttribute('aria-label',toolNames[key]);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg><span>'+toolNames[key]+'</span>';dock.append(b);toolButtons.set(key,b);}
+ let active='idle',lastMode=null,lastLoaded=false,lastSelection=null,stripSignature='',thumbCache=new WeakMap();
+ function stageFor(key,dig){return key==='filter'?'color':key==='output'?'output':key==='more'?'project':dig&&['layout','text','pen','sticker'].includes(key)?'decorate':'appearance';}
+ function open(key){
+  if(archiveBusy())return;
+  if(key==='stamp'&&digitalMode&&dCurrent()&&plain54(dCurrent()))key='layout';
+  active=key;scroll.dataset.tool76=key;head.dataset.tool76=key;
+  if(key==='idle'){if(digitalMode){stageButtons.decorate.click();dSelectTab('Style');}else if(head.dataset.view==='paper')$('#workflowViewToggle').click();}
+  else{
+   const stage=stageFor(key,digitalMode);stageButtons[stage]?.click();
+   if(digitalMode){const tab={layout:'Style',text:'Text',pen:'Pen',sticker:'Sticker'}[key];if(tab)dSelectTab(tab);if(['crop','frame','stamp'].includes(key)&&dTab!=='Style')dSelectTab('Style');}
+   else if(key==='output'&&head.dataset.view!=='paper'||!digitalMode&&key!=='output'&&head.dataset.view==='paper')$('#workflowViewToggle').click();
+   if(key==='batch')$('#batchFold75').open=true;
+  }
+  contextName.textContent=toolNames[key]||'照片编辑';scope.textContent=key==='batch'?'多张照片':key==='output'||key==='more'?'':'当前照片';
+  context.hidden=key==='idle';close.textContent=key==='output'||key==='more'?'返回编辑':'完成';
+  for(const [k,b] of toolButtons)b.setAttribute('aria-pressed',String(k===key));
+  scroll.scrollTop=0;sync76();requestAnimationFrame(()=>{openGroups();resize76();});
+ }
+ function openGroups(){
+  if(!['crop','frame','text','stamp','batch'].includes(active))return;
+  const keys={crop:['orientation','crop'],frame:['frame','border'],text:['caption','font'],stamp:['stamp']}[active]||[];
+  if(digitalMode&&active!=='stamp')return;
+  for(const k of keys){const d=k==='orientation'?$('.choice46[data-choice46=orientation]'):$('.currentPhotoSlot .choice46[data-choice46="'+k+'"]');if(d)d.open=true;}
+  if(active==='frame'){$('#filmPriority46 details')?.setAttribute('open','');}
+ }
+ function resize76(){if(!head.classList.contains('hasPhoto76'))return;if(digitalMode)dViewSizing();else if(head.dataset.view==='paper')previewSizing();else sharedViewSizing();}
+ function thumbnail(r){let uri=thumbCache.get(r.img);if(uri)return uri;try{const c=document.createElement('canvas');c.width=c.height=84;const t=c.getContext('2d'),w=r.img.naturalWidth,h=r.img.naturalHeight,k=Math.max(84/w,84/h);t.drawImage(r.img,(84-w*k)/2,(84-h*k)/2,w*k,h*k);uri=c.toDataURL('image/jpeg',.78);c.width=c.height=1;thumbCache.set(r.img,uri);return uri;}catch(e){return r.url||'';}}
+ function sync76(){
+  const list=records.filter(r=>r.img),has=list.length>0,dig=digitalMode,selection=selectedPreviewRecord;
+  head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=!dig;save.textContent=dig?'保存':'打印';
+  if(!has){if(lastLoaded){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;}lastLoaded=false;lastMode=dig;return;}
+  if(lastMode!==dig||!lastLoaded){lastMode=dig;lastLoaded=true;if(active!=='idle'){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;root.classList.add('idle76');root.classList.remove('editing76');}if(!dig&&head.dataset.view==='paper')requestAnimationFrame(()=>{if(active==='idle'&&head.dataset.view==='paper'&&!digitalMode)$('#workflowViewToggle').click();});if(dig)requestAnimationFrame(()=>{if(active==='idle'&&digitalMode)dSelectTab('Style');});}
+  for(const [k,b] of toolButtons){b.hidden=!dig&&['layout','pen','sticker'].includes(k);b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(active===k));}
+  save.disabled=archiveBusy();undo.disabled=$('#dUndo54').disabled||archiveBusy();redo.disabled=$('#dRedo54').disabled||archiveBusy();
+  const sig=list.map(r=>records.indexOf(r)+':'+(r.url||r.file?.name||'')).join('|');
+  if(sig!==stripSignature){stripSignature=sig;strip.replaceChildren();for(const [i,r] of list.entries()){const b=btn('','photoThumb76',()=>{if(archiveBusy())return;choosePreviewPhoto(r);requestAnimationFrame(openGroups);});b._record76=r;b.setAttribute('aria-label','选择第 '+(i+1)+' 张照片');const im=create('img');im.src=thumbnail(r);im.alt='';im.draggable=false;b.append(im,create('span','thumbIndex76',String(i+1)));strip.append(b);}const add=btn('＋','thumbAdd76',()=>$('#frontImport').click());add.setAttribute('aria-label','添加照片');strip.append(add);}
+  for(const b of strip.querySelectorAll('.photoThumb76')){b.setAttribute('aria-pressed',String(b._record76===selection));b.disabled=archiveBusy();}
+  if(lastSelection!==selection){lastSelection=selection;const b=[...strip.querySelectorAll('.photoThumb76')].find(x=>x._record76===selection);if(b){const left=b.offsetLeft-strip.offsetLeft,right=left+b.offsetWidth;if(left<strip.scrollLeft||right>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,left-strip.clientWidth/2+b.offsetWidth/2);}requestAnimationFrame(openGroups);}
+ }
+ // A click in the physical metadata band is a direct editing shortcut. Inverse preview rotation accounts for landscape photos.
+ $('#sharedPhotoCanvas').addEventListener('click',e=>{
+  if(digitalMode||archiveBusy()||!selectedPreviewRecord?.img||head.dataset.view!=='frame')return;
+  const c=e.currentTarget,b=c.getBoundingClientRect(),q=sharedViewAngle*Math.PI/180,w=c.clientWidth,h=c.clientHeight;
+  if(!w||!h)return;const dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2),nx=(dx*Math.cos(q)+dy*Math.sin(q))/w+.5,ny=(-dx*Math.sin(q)+dy*Math.cos(q))/h+.5;
+  const f=film(),native=sharedFrameMode(selectedPreviewRecord)===f.native,fx=native?nx*f.w:(1-ny)*f.w,fy=native?ny*f.h:nx*f.h;
+  if(f.photoY+f.imgH>=f.h-.05||fx<0||fx>f.w||fy<0||fy>f.h)return;
+  if(fy>=f.photoY+f.imgH)open(fx>f.w*.60?'stamp':'text');else if(active==='idle')open('crop');
+ });
+ const oldSync=syncUnified;syncUnified=function(){oldSync();sync76();};
+ const oldRefresh=refresh54;refresh54=function(){oldRefresh();if(digitalMode)sync76();};
+ new MutationObserver(()=>{sync76();requestAnimationFrame(resize76);}).observe(document.body,{attributes:true,attributeFilter:['data-output']});
+ // Old shortcut navigation remains reachable under More; open a full view for legacy jumps.
+ const oldJump=quickJump;quickJump=function(el){if(el&&root.classList.contains('hasPhoto76')&&active==='idle'){active='all';head.dataset.tool76=scroll.dataset.tool76='all';contextName.textContent='全部工具';context.hidden=false;sync76();}oldJump(el);};
+ const css=create('style');css.textContent=`
+ .canvasDock76[hidden],.photoStrip76[hidden],.canvasActions76[hidden],.context76[hidden],.canvasTool76[hidden],.canvasActions76 button[hidden]{display:none!important}
+ .container.hasPhoto76 .workflowShortcuts{display:none!important}.container:not(.hasPhoto76) .canvasDock76{display:none!important}
+ .container.hasPhoto76 #pinnedPreview .workflowSelect{display:none!important}.container.hasPhoto76 #pinnedPreview .creativeAccess56{display:none!important}
+ .container.hasPhoto76 #pinnedPreview .workflowBar{min-height:44px;gap:6px}.container.hasPhoto76 #pinnedPreview .releaseBrand{font-size:12px}.container.hasPhoto76 #workflowCount{font-size:11px}
+ .canvasActions76{display:flex;gap:4px;flex:none;align-items:center}.canvasActions76 button{min-height:40px;padding:5px 8px;font-size:12px}.canvasSave76{min-width:52px}
+ .photoStrip76{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:5px 2px;position:relative;min-width:0;overscroll-behavior-x:contain}
+ .photoThumb76,.thumbAdd76{flex:0 0 49px;width:49px;height:53px;min-height:49px;position:relative;padding:2px;border:1px solid #4b4b50;border-radius:7px;background:#24262c;color:#ddd}.photoThumb76 img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}.photoThumb76[aria-pressed=true]{border:2px solid #e0c3a6}.thumbIndex76{position:absolute;bottom:3px;right:4px;background:#161616c9;color:white;border-radius:3px;padding:1px 4px;font-size:10px}.thumbAdd76{font-size:23px}
+ .canvasDock76{display:flex;flex:none;overflow-x:auto;overscroll-behavior-x:contain;gap:3px;padding:5px 2px max(5px,env(safe-area-inset-bottom,0px));background:#191a1f;border-top:1px solid #45434a;scrollbar-width:thin}
+ .canvasTool76{flex:1 0 54px;min-width:54px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 3px;border:1px solid transparent;background:transparent;color:#bcb9b2;border-radius:9px;font-size:11px;white-space:nowrap}.canvasTool76 svg{width:23px;height:23px}.canvasTool76[aria-pressed=true]{background:#493a30;color:#f0d4b9;border-color:#8f7158}
+ .context76{position:sticky;top:0;z-index:4;background:#1b1d22;display:flex;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid #45434a;margin-bottom:7px}.context76 strong{font-size:16px;color:#eee2d5}.scope76{font-size:11px;color:#bcb5ad;flex:1}.context76 button{min-height:44px;color:#f0d0af}
+ .container.hasPhoto76 #workflowScroll:not([data-tool76=more]):not([data-tool76=output]):not([data-tool76=all]) .guideHub75{display:none!important}
+ .container.idle76 #workflowScroll{display:none!important}.container.idle76 #pinnedPreview{flex:1;min-height:0;display:flex;flex-direction:column}.container.idle76 #pinnedPreview #sharedPhotoStage,.container.idle76 #pinnedPreview #dViewStage{flex:1;min-height:80px;height:auto;max-height:none}
+ .container.editing76 #pinnedPreview #sharedPhotoStage,.container.editing76 #pinnedPreview #dViewStage{height:clamp(100px,31dvh,340px)}
+ .container.hasPhoto76 #pinnedPreview .previewTools button{min-height:36px}
+ #workflowScroll[data-tool76=crop] :is(#filmPriority46,#batchAppearance62),#workflowScroll[data-tool76=text] :is(#filmPriority46,#batchAppearance62),#workflowScroll[data-tool76=stamp] :is(#filmPriority46,#batchAppearance62),#workflowScroll[data-tool76=frame] #batchAppearance62,#workflowScroll[data-tool76=batch] :is(#filmPriority46,#flowEdit){display:none!important}
+ #workflowScroll[data-tool76=crop] .choice46:not(:is([data-choice46=crop],[data-choice46=orientation])),#workflowScroll[data-tool76=frame] .choice46:not(:is([data-choice46=frame],[data-choice46=border])),#workflowScroll[data-tool76=text] .choice46:not(:is([data-choice46=caption],[data-choice46=font])),#workflowScroll[data-tool76=stamp] .choice46:not([data-choice46=stamp]){display:none!important}
+ body[data-output=digital] #workflowScroll[data-tool76=crop] #dFrameWrap54{display:none!important}
+ body[data-output=digital] #workflowScroll[data-tool76=frame] #dCrop54>:not(#dFrameWrap54){display:none!important}
+ body[data-output=digital] #workflowScroll[data-step47=appearance][data-tool76=stamp] #flowEdit>#sharedEditorFirst{display:block!important}
+ body[data-output=digital] #workflowScroll[data-step47=appearance][data-tool76=stamp] #dCrop54{display:none!important}
+ body[data-output=digital] #workflowScroll[data-tool76=stamp] #sharedEditorFirst #sharedDetail{display:block!important}
+ #workflowScroll:is([data-tool76=layout],[data-tool76=text],[data-tool76=pen],[data-tool76=sticker]) #digitalStudio .dtools{display:none!important}
+ #workflowScroll:is([data-tool76=crop],[data-tool76=frame],[data-tool76=filter],[data-tool76=text],[data-tool76=stamp],[data-tool76=layout],[data-tool76=pen],[data-tool76=sticker]) #flowEdit>h2,#workflowScroll:is([data-tool76=layout],[data-tool76=text],[data-tool76=pen],[data-tool76=sticker]) #flowOutput>h2{display:none}
+ @media(max-width:420px){.container.hasPhoto76 #pinnedPreview .releaseBrand{display:none}.canvasActions76 button{font-size:11px;padding:4px 6px}.canvasTool76{flex-basis:48px;min-width:48px}}
+ @media(max-height:520px) and (orientation:landscape){.container.hasPhoto76 #pinnedPreview{display:flex!important;flex-direction:column;gap:2px}.container.editing76 #pinnedPreview #sharedPhotoStage,.container.editing76 #pinnedPreview #dViewStage{height:clamp(50px,19dvh,100px)}.container.hasPhoto76 #pinnedPreview .mode46{margin:1px 0}.photoThumb76,.thumbAdd76{height:38px;width:38px;min-height:38px;flex-basis:38px}.canvasTool76{min-height:40px}.canvasTool76 svg{height:18px;width:18px}}
+ `;document.head.append(css);
+ head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;sync76();window.addEventListener('resize',resize76);
+}
+initCanvasEditor76();
+
 
 
 
