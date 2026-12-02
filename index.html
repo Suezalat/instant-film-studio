@@ -545,7 +545,7 @@ function keyFor68(v){return Object.keys(TRAVEL_STAMPS64).find(k=>TRAVEL_STAMPS64
 function normalizePick68(key,raw){const cfg=cleanStamp66(raw);if(MERGED68[key]&&!cfg.icon)cfg.icon=key;return {key:family68(key),cfg};}
 Object.assign(NUMBER_REPLACEMENTS,TRAVEL_STAMPS64);
 function cleanStamp66(raw){const v=raw&&typeof raw==='object'?raw:{};const str=(x,n)=>typeof x==='string'?x.replace(/[\r\n\t]/g,' ').slice(0,n):'';return {title:str(v.title,24),subtitle:str(v.subtitle,40),layout:v.layout==='simple'?'simple':'standard',font:['mono','sans','serif'].includes(v.font)?v.font:'mono',icon:str(v.icon,64)};}
-function stampValue66(v,raw){const x=cleanStamp66(raw),key=keyFor68(v),icons=iconOptions68(key),icon=icons.find(([id])=>id===x.icon)?.[1]||v;return {...v,path:icon.path,title:fixed68(v)?v.name:(x.title||v.name),subtitle:x.subtitle||v.en||'',layout:x.layout,font:x.font};}
+function stampValue66(v,raw,frame=false){const x=cleanStamp66(raw),key=keyFor68(v),icons=iconOptions68(key),icon=icons.find(([id])=>id===x.icon)?.[1]||v,fixed=fixed68(v);return {...v,path:icon.path,title:fixed?v.name:(x.title.trim()||(frame?'':v.name)),subtitle:x.subtitle.trim()||((!frame||fixed)?v.en||'':''),layout:x.layout,font:x.font};}
 let batchStamp66=cleanStamp66(null);
 let pendingStamp66=cleanStamp66(null);
 function stampOptions64(selected){
@@ -553,14 +553,22 @@ function stampOptions64(selected){
  return [...groups].map(([g,opts])=>'<optgroup label="'+safe(g)+'">'+opts.join('')+'</optgroup>').join('');
 }
 // V66: a compact graphic plus name, optionally a second text line.
-function drawTravelStamp64(c,v,x,y,w,h,color,raw){
- if(!v?.path||w<=0||h<=0)return;const a=stampValue66(v,raw),two=a.layout==='standard'&&!!a.subtitle;
- c.save();c.translate(x,y);c.scale(w/240,h/76);c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=2.5;c.strokeRect(2,2,236,72);
- c.save();c.translate(9,13);c.scale(3,3);c.lineWidth=.95;c.stroke(new Path2D(a.path));c.restore();
+// V69: only user-entered text on generic frame stamps; named landmarks stay intact.
+function drawTravelStamp64(c,v,x,y,w,h,color,raw,frame=true){
+ if(!v?.path||w<=0||h<=0)return;
+ const a=stampValue66(v,raw,frame),title=a.title,subtitle=a.layout==='standard'?a.subtitle:'',hasText=!!(title||subtitle),two=!!(title&&subtitle);
+ c.save();c.translate(x,y);c.scale(w/240,h/76);c.strokeStyle=color;c.fillStyle=color;c.lineJoin='round';c.lineCap='round';c.lineWidth=2.5;
+ if(!hasText){
+  // Draw an undivided, right-aligned compact icon when both visible text fields are empty.
+  c.restore();c.save();c.translate(x,y);const scale=Math.min(w/84,h/76),cx=w-84*scale,cy=h-76*scale;c.translate(cx,cy);c.scale(scale,scale);
+  c.strokeStyle=color;c.lineCap='round';c.lineJoin='round';c.lineWidth=2.5;
+  c.strokeRect(2,2,80,72);c.save();c.translate(6,13);c.scale(3,3);c.lineWidth=.95;c.stroke(new Path2D(a.path));c.restore();c.restore();return;
+ }
+ c.strokeRect(2,2,236,72);c.save();c.translate(9,13);c.scale(3,3);c.lineWidth=.95;c.stroke(new Path2D(a.path));c.restore();
  c.beginPath();c.moveTo(87,9);c.lineTo(87,67);c.stroke();
  c.textAlign='center';c.textBaseline='middle';const family=a.font==='serif'?'Georgia,"Songti SC",serif':a.font==='sans'?'Arial,"PingFang SC",sans-serif':'"Courier New","PingFang SC","Microsoft YaHei",monospace';
- c.font='600 25px '+family;c.fillText(a.title,162,two?25:38,140);
- if(two){c.font='500 15px '+family;c.fillText(a.subtitle,162,52,140);}c.restore();
+ if(title){c.font='600 25px '+family;c.fillText(title,162,two?25:38,140);}
+ if(subtitle){c.font=(two?'500 15px ':'600 21px ')+family;c.fillText(subtitle,162,two?52:38,140);}c.restore();
 }
 function travelSticker64(v,color='#9a4138',raw){
  const a=stampValue66(v,raw),c=document.createElement('canvas');c.width=480;c.height=300;const p=c.getContext('2d');p.strokeStyle=color;p.fillStyle=color;p.lineJoin='round';p.lineCap='round';p.lineWidth=5;
@@ -2080,7 +2088,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 68.0 · 本机照片处理';maintenance.prepend(appInfo);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 69.0 · 本机照片处理';maintenance.prepend(appInfo);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2383,7 +2391,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  const note=document.createElement('p');note.className='filmNote';
  const query=document.createElement('input');query.type='search';query.className='textInput travelSearch65';query.placeholder='搜索景点、城市、交通或场景';query.setAttribute('aria-label','搜索旅行印戳');
  const categories=document.createElement('div');categories.className='travelCategories65';
- const editor=document.createElement('details');editor.className='travelGroup65';editor.innerHTML='<summary>印戳文字与样式</summary><div class="stampEdit66"><canvas width="360" height="114" aria-label="印戳预览"></canvas><label class="fieldlabel">主标题（留空使用原名）</label><input class="textInput" maxlength="24"><label class="fieldlabel">副标题（留空使用默认）</label><input class="textInput" maxlength="40"><label class="fieldlabel">显示方式</label><select class="select"><option value="standard">标准 · 图案 + 双行文字</option><option value="simple">简洁 · 图案 + 主标题</option></select><label class="fieldlabel">字体</label><select class="select"><option value="mono">旅行打字机</option><option value="sans">现代无衬线</option><option value="serif">复古衬线</option></select><p class="filmNote stampHint66"></p></div>';
+ const editor=document.createElement('details');editor.className='travelGroup65';editor.innerHTML='<summary>印戳文字与样式</summary><div class="stampEdit66"><canvas width="360" height="114" aria-label="印戳预览"></canvas><label class="fieldlabel">主标题</label><input class="textInput" maxlength="24"><label class="fieldlabel">副标题</label><input class="textInput" maxlength="40"><label class="fieldlabel">显示方式</label><select class="select"><option value="standard">标准 · 图案 + 双行文字</option><option value="simple">简洁 · 图案 + 主标题</option></select><label class="fieldlabel">字体</label><select class="select"><option value="mono">旅行打字机</option><option value="sans">现代无衬线</option><option value="serif">复古衬线</option></select><p class="filmNote stampHint66"></p></div>';
  const [title,subtitle]=editor.querySelectorAll('input'),[layout,font]=editor.querySelectorAll('select'),preview=editor.querySelector('canvas'),hint=editor.querySelector('.stampHint66');
  const iconTitle=document.createElement('p');iconTitle.className='fieldlabel';iconTitle.textContent='选择图标';const iconBank=document.createElement('div');iconBank.className='stampIcons68';editor.querySelector('.stampEdit66').insertBefore(iconTitle,editor.querySelector('.stampEdit66').children[1]);iconTitle.after(iconBank);
  const add=document.createElement('button');add.type='button';add.className='primary';add.textContent='添加此印戳贴纸';if(forSticker)editor.querySelector('.stampEdit66').append(add);
@@ -2392,9 +2400,9 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  const groupNodes=[];
  function currentRecord(){return single?records[+select.dataset.numberreplacement]:null;}
  function status(){const v=TRAVEL_STAMPS64[chosen];note.textContent=v?'当前选择：'+(fixed68(v)?v.name:(cfg.title||v.name))+(mode==='batch'?' · 设置后套用全部及后续照片':''):(forSticker?'选择印戳，编辑文字后添加至画布。':'当前不使用印戳。');editor.hidden=!v;none.setAttribute('aria-pressed',String(!v));}
- function drawPreview(){const c=preview.getContext('2d');c.clearRect(0,0,preview.width,preview.height);const v=TRAVEL_STAMPS64[chosen];if(v)drawTravelStamp64(c,v,0,0,preview.width,preview.height,'#e4c8a8',cfg);}
+ function drawPreview(){const c=preview.getContext('2d');c.clearRect(0,0,preview.width,preview.height);const v=TRAVEL_STAMPS64[chosen];if(v)drawTravelStamp64(c,v,0,0,preview.width,preview.height,'#e4c8a8',cfg,!forSticker);}
  function syncIcons(){const options=iconOptions68(chosen);iconBank.replaceChildren();iconTitle.hidden=options.length<2;iconBank.hidden=options.length<2;for(const [id,v] of options){const b=document.createElement('button'),c=document.createElement('canvas'),label=document.createElement('span');b.type='button';b.className='minor';b.setAttribute('aria-pressed',String(id===(cfg.icon||chosen)));b.setAttribute('aria-label',v.name);c.width=72;c.height=48;const p=c.getContext('2d');p.scale(2.5,2.5);p.translate(2,1.5);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineCap='round';p.lineJoin='round';p.stroke(new Path2D(v.path));label.textContent=v.name;b.append(c,label);b.onclick=()=>{if(archiveBusy())return;cfg.icon=id;syncIcons();drawPreview();commit();};iconBank.append(b);}}
- function syncEditor(){const v=TRAVEL_STAMPS64[chosen];title.disabled=fixed68(v);title.value=fixed68(v)?v.name:cfg.title;subtitle.value=cfg.subtitle;layout.value=cfg.layout;font.value=cfg.font;title.placeholder=v?.name||'';subtitle.placeholder=v?.en||'可填写日期、坐标、路线等';hint.textContent=v?.template?({place:'主标题填地点；副标题填城市、日期或英文。',coords:'主标题填地点；副标题手动填真实经纬度，如 N26.00 E117.00。',route:'主标题填出发地 → 目的地；副标题填交通方式或日期。',memory:'主标题填旅行标题；副标题填日期或第几天。',weather:'主标题填地点；副标题填真实天气、温度或日期。'})[v.template]:fixed68(v)?'真实地点名称固定；副标题、字体和显示方式仍可调整。':'名称可自定义；简洁模式仅显示主标题。';status();syncIcons();drawPreview();}
+ function syncEditor(){const v=TRAVEL_STAMPS64[chosen];title.disabled=fixed68(v);title.value=fixed68(v)?v.name:cfg.title;subtitle.value=cfg.subtitle;layout.value=cfg.layout;font.value=cfg.font;title.placeholder=fixed68(v)||forSticker?v?.name||'':'填写想显示的文字（可留空）';subtitle.placeholder=fixed68(v)||forSticker?v?.en||'可填写日期、坐标、路线等':'自定义副标题（可留空）';hint.textContent=v?.template?({place:'主标题填地点；副标题填城市、日期或英文。',coords:'主标题填地点；副标题手动填真实经纬度，如 N26.00 E117.00。',route:'主标题填出发地 → 目的地；副标题填交通方式或日期。',memory:'主标题填旅行标题；副标题填日期或第几天。',weather:'主标题填地点；副标题填真实天气、温度或日期。'})[v.template]:fixed68(v)?'真实地点名称固定；副标题、字体和显示方式仍可调整。':(forSticker?'名称可自定义；简洁模式仅显示主标题。':'相框仅显示自行填写的文字；留空不显示模板名称。');status();syncIcons();drawPreview();}
  function mark(){for(const b of categories.querySelectorAll('[data-stamp65]'))b.setAttribute('aria-pressed',String(b.dataset.stamp65===chosen));status();}
  function commit(){if(single){const r=currentRecord();if(!r)return;r.stamp66=cleanStamp66(cfg);r.numberReplacement=chosen;if(chosen!=='none')r.digitalHideNumber=false;draw();}else if(!forSticker)pendingStamp66=cleanStamp66(cfg);}
  function choose(key){if(archiveBusy())return;const changed=chosen!==key;chosen=key;if(changed){const style=cleanStamp66(cfg);cfg=cleanStamp66({layout:style.layout,font:style.font});}if(select)select.value=key;syncEditor();mark();commit();if(key!=='none')editor.open=true;}
@@ -2403,7 +2411,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  title.addEventListener('input',update);subtitle.addEventListener('input',update);layout.addEventListener('change',update);font.addEventListener('change',update);
  add.onclick=()=>{if(archiveBusy())return;const r=dCurrent(),v=TRAVEL_STAMPS64[chosen];if(!r||!v)return dStatus('请先选择照片和印戳。');checkpoint54(r);dAddSticker({type:'image',src:travelSticker64(v,'#9a4138',cfg),text:fixed68(v)?v.name:(cfg.title||v.name)});};
  function matches(v,q){return !q||[v.name,v.en,v.group,v.subgroup,v.aliases].join(' ').toLowerCase().includes(q);}
- function renderGroup(entry){const q=query.value.trim().toLowerCase();entry.grid.replaceChildren();for(const [key,v] of entry.items){if(!matches(v,q))continue;const b=document.createElement('button'),c=document.createElement('canvas'),label=document.createElement('span');b.type='button';b.className='minor';b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);c.width=240;c.height=76;drawTravelStamp64(c.getContext('2d'),v,0,0,240,76,'#e4c8a8',{layout:'simple'});label.textContent=v.name;b.append(c,label);b.onclick=()=>choose(key);entry.grid.append(b);}mark();}
+ function renderGroup(entry){const q=query.value.trim().toLowerCase();entry.grid.replaceChildren();for(const [key,v] of entry.items){if(!matches(v,q))continue;const b=document.createElement('button'),c=document.createElement('canvas'),label=document.createElement('span');b.type='button';b.className='minor';b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);c.width=240;c.height=76;drawTravelStamp64(c.getContext('2d'),v,0,0,240,76,'#e4c8a8',{layout:'simple'},false);label.textContent=v.name;b.append(c,label);b.onclick=()=>choose(key);entry.grid.append(b);}mark();}
  function detailsGroup(host,name,items){const d=document.createElement('details'),summary=document.createElement('summary'),grid=document.createElement('div');d.className='travelGroup65';grid.className='travelGrid65';summary.textContent=name+' · '+items.length+' 款';d.append(summary,grid);host.append(d);const entry={d,summary,grid,items,name};groupNodes.push(entry);d.addEventListener('toggle',()=>{if(d.open)renderGroup(entry);else grid.replaceChildren();});}
  const parents=[];
  for(const section of STAMP_SECTIONS67){
@@ -2420,7 +2428,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
 }
 function initTravelStamps64(){
  const batch=$('#stampBatch63'),select=$('#batchNumberReplacement'),apply=$('#applyNumberBadgeBatch'),note=$('#numberBadgeStatus');
- const root=attachTravelPicker65(batch,{select,mode:'batch'});apply.closest('.miniBtns').before(root);note.textContent='图案与名称将显示在相框留白区。自定义文字随项目保存。';
+ const root=attachTravelPicker65(batch,{select,mode:'batch'});apply.closest('.miniBtns').before(root);note.textContent='固定地标保留名称；通用印戳只显示自定义文字，留空仅显示图案。';
  foldContainer(batch,'travel-batch65',false);
  const panel=$('#dStickerPanel'),group=document.createElement('details');group.className='dmore';group.innerHTML='<summary>旅行印戳库 · '+Object.keys(TRAVEL_STAMPS64).filter(k=>!MERGED68[k]).length+' 款</summary>';panel.append(group);attachTravelPicker65(group,{mode:'sticker'});
  const css=document.createElement('style');css.textContent='.travelBank65{margin:6px 0;min-width:0}.travelBank65 .filmNote{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.travelSearch65{width:100%;min-height:44px;font-size:16px;margin:4px 0 8px}.travelNone65{width:100%;min-height:44px}.travelGroup65{border:1px solid #464249;border-radius:9px;margin:6px 0;padding:0 8px}.travelGroup65[hidden]{display:none!important}.travelTop67>summary{font-weight:650}.travelTop67 .travelGroup65>summary{font-weight:400}.travelGroup65>summary{cursor:pointer;padding:12px 3px;min-height:44px;font-size:13px;color:#e7d2ba;box-sizing:border-box}.travelGrid65{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:6px;padding:0 0 8px}.travelGrid65 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;min-height:75px;min-width:0;font-size:12px;white-space:normal;overflow-wrap:anywhere}.travelGrid65 canvas{display:block;width:100%;max-width:150px;height:auto;object-fit:contain}.stampIcons68{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr));gap:6px;margin:6px 0 12px}.stampIcons68[hidden]{display:none!important}.stampIcons68 button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px;font-size:11px;white-space:normal;overflow-wrap:anywhere;min-height:62px}.stampIcons68 button canvas{width:54px;height:36px;max-width:100%;margin:0}.stampIcons68 button[aria-pressed=true]{border-color:#e0c3a6;background:#46362a}.stampEdit66{padding-bottom:10px}.stampEdit66 canvas{width:100%;max-width:360px;display:block;margin:6px auto}.stampEdit66 input,.stampEdit66 select{min-height:44px;font-size:16px}.travelBank65 details[hidden]{display:none!important}.travelGrid65 button[aria-pressed=true]{border-color:#e0c3a6;background:#46362a}';document.head.append(css);
