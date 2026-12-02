@@ -1,6 +1,6 @@
-// Instant Film Studio V73: scoped, versioned offline application shell. No user photos cached.
+// Instant Film Studio V74: scoped, versioned offline application shell. No user photos cached.
 const PREFIX='ifs-shell:'+self.registration.scope+':';
-const CACHE=PREFIX+'v73.0.0';
+const CACHE=PREFIX+'v74.0.0';
 const ROOT=new URL('./',self.registration.scope).href;
 const ASSETS=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
 const INDEX=ASSETS[0];
