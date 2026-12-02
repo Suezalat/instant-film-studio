@@ -636,12 +636,13 @@ function drawFrameStamp73(c,a,G,t,unit,mainInk,subInk){
   else fitFrameText73(c,G.title||G.subtitle,center,Y+H/2+G.mainPx*.32,maxW,G.mainPx,t,'main',mainInk,'center');
  }c.restore();
 }
-function travelSticker64(v,color='#9a4138',raw){
- const a=stampValue66(v,raw),c=document.createElement('canvas');c.width=480;c.height=300;const p=c.getContext('2d');p.strokeStyle=color;p.fillStyle=color;p.lineJoin='round';p.lineCap='round';p.lineWidth=5;
+function renderTravelSticker83(c,v,color='#9a4138',raw){
+ const a=stampValue66(v,raw);c.width=480;c.height=300;const p=c.getContext('2d');p.strokeStyle=color;p.fillStyle=color;p.lineJoin='round';p.lineCap='round';p.lineWidth=5;
  p.beginPath();p.roundRect(10,10,460,280,18);p.stroke();p.strokeRect(24,24,432,252);
  p.save();p.translate(120,30);p.scale(10,10);p.lineWidth=.65;p.stroke(new Path2D(a.path));p.restore();
- p.textAlign='center';p.textBaseline='middle';const family=stampFont70(a);p.font=a.fontWeight+' '+(31*a.fontScale)+'px '+family;p.fillText(a.title,240,a.layout==='simple'?235:216,410);if(a.layout!=='simple'&&a.subtitle){p.font=Math.max(400,a.fontWeight-100)+' '+(18*a.fontScale)+'px '+family;p.fillText(a.subtitle,240,253,410);}return c.toDataURL('image/png');
+ p.textAlign='center';p.textBaseline='middle';const family=stampFont70(a);p.font=a.fontWeight+' '+(31*a.fontScale)+'px '+family;p.fillText(a.title,240,a.layout==='simple'?235:216,410);if(a.layout!=='simple'&&a.subtitle){p.font=Math.max(400,a.fontWeight-100)+' '+(18*a.fontScale)+'px '+family;p.fillText(a.subtitle,240,253,410);}return c;
 }
+function travelSticker64(v,color='#9a4138',raw){return renderTravelSticker83(document.createElement('canvas'),v,color,raw).toDataURL('image/png');}
 let loadedLuts=[];
 let archiveDefault=false, archiveBadgeDefault=false, archiveReplacementDefault='none'; // Session-scoped; never restore old localStorage mode on startup.
 let lutRevision=0;
@@ -2166,7 +2167,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 82.0 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 83.0 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2453,8 +2454,8 @@ function initStamp63(){
  stampSelect.innerHTML=stampOptions64(archiveReplacementDefault);
  stampSelect.closest('div').querySelector('label').textContent='印戳样式';stampSelect.value=archiveReplacementDefault;
  stampBox.append(stampLine,stampButtons,stampNote);$('#batchAppearance62').append(stampBox);
- stampNote.textContent='默认不使用印戳；按类别选择图案和文字。';$('#applyNumberBadgeBatch').textContent='套用全部及后续照片';
- $('#applyNumberBadgeBatch').onclick=()=>{if(archiveBusy())return;archiveDefault=false;archiveBadgeDefault=false;archiveReplacementDefault=NUMBER_REPLACEMENTS[stampSelect.value]?stampSelect.value:'none';batchStamp66=cleanStamp66(pendingStamp66);for(const r of records){r.archive=false;r.showNumber=false;r.numberReplacement=archiveReplacementDefault;r.stamp66=cleanStamp66(batchStamp66);if(digitalMode)r.digitalHideNumber=false;}buildSlots();draw();stampNote.textContent='已应用当前批次及后续导入照片。';msg(stampNote.textContent);};
+ stampNote.textContent='默认不使用印戳；按类别选择图案和文字。';$('#applyNumberBadgeBatch').textContent='确认应用到全部及后续照片';
+ $('#applyNumberBadgeBatch').onclick=()=>{if(archiveBusy())return;const loaded=records.filter(r=>r.img);if(!confirm('将此印戳应用到 '+loaded.length+' 张已导入照片，并作为后续导入默认设置？'+(digitalMode?' 印戳内容与打印版共用。':'')))return;for(const r of loaded)if(digitalMode)checkpoint54(r);archiveDefault=false;archiveBadgeDefault=false;archiveReplacementDefault=NUMBER_REPLACEMENTS[stampSelect.value]?stampSelect.value:'none';batchStamp66=cleanStamp66(pendingStamp66);for(const r of records){r.archive=false;r.showNumber=false;r.numberReplacement=archiveReplacementDefault;r.stamp66=cleanStamp66(batchStamp66);if(digitalMode)r.digitalHideNumber=false;}buildSlots();draw();stampNote.textContent='已应用当前批次及后续导入照片。';$('#batchNumberReplacement').dispatchEvent(new Event('stamprestore66'));msg(stampNote.textContent);};
  $('#captionSettings').querySelector('.itemHead strong').textContent='第二行内容';$('#captionSettings').querySelector('.filmNote').textContent='统一拍摄参数、短标题、胶片风格或留空；保留每张照片独立拍摄日期。';
  const mode=$('#batchCaptionMode'),txt=$('#batchCaptionText');const toggle=()=>{txt.closest('div').hidden=mode.value!=='title';};mode.addEventListener('change',toggle);toggle();
  $('#applyCaptionBatch').textContent='应用到全部已导入照片';
@@ -2462,60 +2463,161 @@ function initStamp63(){
 }
 initStamp63();
 // V65: one collapsible library for single-photo, batch and creative editing.
+
+ // V83: one library state, one editor state. Keep custom content when changing graphics.
+function switchStamp83(oldKey,newKey,raw){
+ const cfg=cleanStamp66(raw),key=TRAVEL_STAMPS64[family68(newKey)]?family68(newKey):'none';
+ if(key===family68(oldKey))return {key,cfg};
+ // A named landmark always uses its actual Chinese name. Do not copy a hidden custom title into it.
+ const next=cleanStamp66({...cfg,title:fixed68(TRAVEL_STAMPS64[key])||fixed68(TRAVEL_STAMPS64[oldKey])?'':cfg.title,icon:''});
+ return {key,cfg:next};
+}
 function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
- const forSticker=mode==='sticker',single=mode==='single',root=document.createElement('div');root.className='travelBank65';
+ const forSticker=mode==='sticker',single=mode==='single',root=document.createElement('div');root.className='travelBank65 stampFlow83';root.dataset.mode83=mode;
  if(select)select.closest('div').classList.add('retired63');
- let {key:chosen,cfg}=normalizePick68(select?.value||'none',single?records[+select.dataset.numberreplacement]?.stamp66:forSticker?null:pendingStamp66);if(select)select.value=chosen;
- const note=document.createElement('p');note.className='filmNote';
- const query=document.createElement('input');query.type='search';query.className='textInput travelSearch65';query.placeholder='搜索景点、城市、交通或场景';query.setAttribute('aria-label','搜索旅行印戳');
- const categories=document.createElement('div');categories.className='travelCategories65';
- const editor=document.createElement('details');editor.className='travelGroup65';editor.innerHTML='<summary>印戳文字与样式</summary><div class="stampEdit66"><canvas width="360" height="114" aria-label="印戳预览"></canvas><label class="fieldlabel">主标题</label><input class="textInput" maxlength="24"><label class="fieldlabel">副标题</label><input class="textInput" maxlength="40"><label class="fieldlabel">显示方式</label><select class="select"><option value="standard">标准 · 图案 + 双行文字</option><option value="simple">简洁 · 图案 + 主标题</option></select><label class="fieldlabel stampSourceLabel71">字体来源</label><select class="select stampSource71"><option value="follow">跟随左侧水印（默认）</option><option value="independent">单独设置印戳字体</option></select><label class="fieldlabel stampFontLabel71">印戳字体</label><select class="select stampFont71"></select><label class="fieldlabel">文字字号 <span class="stampSizeValue71"></span></label><input class="stampSize71" type="range" min="80" max="125" step="5" aria-label="印戳文字字号"><label class="fieldlabel">文字粗细</label><select class="select stampWeight71"><option value="400">常规</option><option value="500">中等</option><option value="600">半粗（默认）</option><option value="700">粗体</option></select><p class="filmNote stampHint66"></p></div>';
- const [title,subtitle]=editor.querySelectorAll('input.textInput'),layout=editor.querySelector('select'),source=editor.querySelector('.stampSource71'),font=editor.querySelector('.stampFont71'),fontLabel=editor.querySelector('.stampFontLabel71'),size=editor.querySelector('.stampSize71'),sizeValue=editor.querySelector('.stampSizeValue71'),weight=editor.querySelector('.stampWeight71'),preview=editor.querySelector('canvas'),hint=editor.querySelector('.stampHint66');
- font.replaceChildren(...Object.entries(FONT_STYLES).map(([k,v])=>new Option(v.name,k)));source.hidden=true;editor.querySelector('.stampSourceLabel71').hidden=true;if(!forSticker){const p=document.createElement('p');p.className='filmNote';p.textContent='相框左右共用字体、字重和颜色。手写体优先使用马善政楷书（中英文同一字体），首次联网加载；长文字自动适配。';fontLabel.before(p);}
- const iconTitle=document.createElement('p');iconTitle.className='fieldlabel';iconTitle.textContent='选择图标';const iconBank=document.createElement('div');iconBank.className='stampIcons68';editor.querySelector('.stampEdit66').insertBefore(iconTitle,editor.querySelector('.stampEdit66').children[1]);iconTitle.after(iconBank);
- const add=document.createElement('button');add.type='button';add.className='primary';add.textContent='添加此印戳贴纸';if(forSticker)editor.querySelector('.stampEdit66').append(add);
- const none=document.createElement('button');none.className='minor travelNone65';none.type='button';none.textContent='不使用印戳';if(!forSticker)root.append(none);
- root.append(note,editor,query,categories);
- const groupNodes=[];
- function currentRecord(){return single?records[+select.dataset.numberreplacement]:null;}
- function status(){const v=TRAVEL_STAMPS64[chosen];note.textContent=v?'当前选择：'+(fixed68(v)?v.name:(cfg.title||v.name))+(mode==='batch'?' · 设置后套用全部及后续照片':''):(forSticker?'选择印戳，编辑文字后添加至画布。':'当前不使用印戳。');editor.hidden=!v;none.setAttribute('aria-pressed',String(!v));}
- function previewRecord71(){const r=single?currentRecord():null;return r?(digitalMode&&r.img?digitalRecord54(r):r):{fontStyle:$('#batchFontStyle')?.value||'auto',frameStyle:$('#batchFrameStyle')?.value||'classic'};}
- function drawPreview(){const c=preview.getContext('2d');c.clearRect(0,0,preview.width,preview.height);const v=TRAVEL_STAMPS64[chosen];if(!v)return;const rr=previewRecord71(),a=stampValue66(v,cfg,!forSticker,rr),render=()=>{c.clearRect(0,0,preview.width,preview.height);const now=TRAVEL_STAMPS64[chosen];if(now)drawTravelStamp64(c,now,0,0,preview.width,preview.height,'#e4c8a8',cfg,!forSticker,previewRecord71());};render();const jobs=fontTasks72(a.font,[a.title,a.subtitle].join(' '));if(jobs.length)Promise.all(jobs).then(()=>{if(root.isConnected)render();},()=>{});}
- function syncFont71(){source.value='follow';font.value=cfg.font;size.value=String(Math.round(cfg.fontScale*100));sizeValue.textContent=size.value+'%';weight.value=String(cfg.fontWeight);const independent=forSticker;font.hidden=!independent;fontLabel.hidden=!independent;weight.hidden=!independent;weight.previousElementSibling.hidden=!independent;}
- function syncIcons(){const options=iconOptions68(chosen);iconBank.replaceChildren();iconTitle.hidden=options.length<2;iconBank.hidden=options.length<2;for(const [id,v] of options){const b=document.createElement('button'),c=document.createElement('canvas'),label=document.createElement('span');b.type='button';b.className='minor';b.setAttribute('aria-pressed',String(id===(cfg.icon||chosen)));b.setAttribute('aria-label',v.name);c.width=72;c.height=48;const p=c.getContext('2d');p.scale(2.5,2.5);p.translate(2,1.5);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineCap='round';p.lineJoin='round';p.stroke(new Path2D(v.path));label.textContent=v.name;b.append(c,label);b.onclick=()=>{if(archiveBusy())return;cfg.icon=id;syncIcons();drawPreview();commit();};iconBank.append(b);}}
- function syncEditor(){const v=TRAVEL_STAMPS64[chosen];title.disabled=fixed68(v);title.value=fixed68(v)?v.name:cfg.title;subtitle.value=cfg.subtitle;layout.value=cfg.layout;syncFont71();title.placeholder=fixed68(v)||forSticker?v?.name||'':'填写想显示的文字（可留空）';subtitle.placeholder=forSticker?v?.en||'可填写日期、坐标、路线等':'自定义副标题（留空不显示）';hint.textContent=v?.template?({place:'主标题填地点；副标题填城市、日期或英文。',coords:'主标题填地点；副标题手动填真实经纬度，如 N26.00 E117.00。',route:'主标题填出发地 → 目的地；副标题填交通方式或日期。',memory:'主标题填旅行标题；副标题填日期或第几天。',weather:'主标题填地点；副标题填真实天气、温度或日期。'})[v.template]:fixed68(v)?'固定中文地名；相框不自动显示英文，副标题可自行填写。':(forSticker?'名称可自定义；简洁模式仅显示主标题。':'相框仅显示自行填写的文字；留空不显示模板名称。');status();syncIcons();drawPreview();}
- function mark(){for(const b of categories.querySelectorAll('[data-stamp65]'))b.setAttribute('aria-pressed',String(b.dataset.stamp65===chosen));status();}
- function commit(){if(single){const r=currentRecord();if(!r)return;if(digitalMode)checkpoint54(r);r.stamp66=cleanStamp66(cfg);r.numberReplacement=chosen;if(chosen!=='none')r.digitalHideNumber=false;draw();}else if(!forSticker)pendingStamp66=cleanStamp66(cfg);}
- function choose(key){if(archiveBusy())return;const changed=chosen!==key;chosen=key;if(changed){const style=cleanStamp66(cfg);cfg=cleanStamp66({layout:style.layout,font:style.font,fontSource:style.fontSource,fontScale:style.fontScale,fontWeight:style.fontWeight});}if(select)select.value=key;syncEditor();mark();commit();if(key!=='none')editor.open=true;}
- none.onclick=()=>choose('none');
- const update=()=>{if(archiveBusy())return;cfg=cleanStamp66({title:fixed68(TRAVEL_STAMPS64[chosen])?'':title.value,subtitle:subtitle.value,layout:layout.value,font:font.value,fontSource:forSticker?'independent':'follow',fontScale:Number(size.value)/100,fontWeight:Number(weight.value),icon:cfg.icon});syncFont71();status();drawPreview();commit();};
- title.addEventListener('input',update);subtitle.addEventListener('input',update);layout.addEventListener('change',update);font.addEventListener('change',update);source.addEventListener('change',update);size.addEventListener('input',update);weight.addEventListener('change',update);
- if(single){outer?.closest('.slot')?.addEventListener('change',e=>{if(e.target.matches('[data-fontstyle],[data-framestyle]'))drawPreview();});}else if(!forSticker){root.addEventListener('stampfontrefresh71',drawPreview);}
- add.onclick=async()=>{if(archiveBusy())return;const r=dCurrent(),v=TRAVEL_STAMPS64[chosen];if(!r||!v)return dStatus('请先选择照片和印戳。');const snap=cleanStamp66(cfg),a=stampValue66(v,snap,false);add.disabled=true;try{await Promise.all(fontTasks72(a.font,[a.title,a.subtitle].join(' ')));}catch(e){dStatus('在线字体未加载，请选择系统字体或刷新重试。');return;}finally{add.disabled=false;}if(r!==dCurrent()||archiveBusy())return;checkpoint54(r);dAddSticker({type:'image',src:travelSticker64(v,'#9a4138',snap),text:fixed68(v)?v.name:(snap.title||v.name)});};
- function matches(v,q){return !q||[v.name,v.en,v.group,v.subgroup,v.aliases].join(' ').toLowerCase().includes(q);}
- function renderGroup(entry){const q=query.value.trim().toLowerCase();entry.grid.replaceChildren();for(const [key,v] of entry.items){if(!matches(v,q))continue;const b=document.createElement('button'),c=document.createElement('canvas'),label=document.createElement('span');b.type='button';b.className='minor';b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);c.width=240;c.height=76;drawTravelStamp64(c.getContext('2d'),v,0,0,240,76,'#e4c8a8',{layout:'simple'},false);label.textContent=v.name;b.append(c,label);b.onclick=()=>choose(key);entry.grid.append(b);}mark();}
- function detailsGroup(host,name,items){const d=document.createElement('details'),summary=document.createElement('summary'),grid=document.createElement('div');d.className='travelGroup65';grid.className='travelGrid65';summary.textContent=name+' · '+items.length+' 款';d.append(summary,grid);host.append(d);const entry={d,summary,grid,items,name};groupNodes.push(entry);d.addEventListener('toggle',()=>{if(d.open)renderGroup(entry);else grid.replaceChildren();});}
- const parents=[];
- for(const section of STAMP_SECTIONS67){
-  const d=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');d.className='travelGroup65 travelTop67';
-  const entries=Object.entries(TRAVEL_STAMPS64).filter(([k,v])=>section.match(k,v)&&!MERGED68[k]);
-  summary.textContent=section.name+' · '+entries.length+' 款';d.append(summary,body);categories.append(d);parents.push({d,entries});
-  if(section.groups.length){for(const name of section.groups){const items=entries.filter(([,v])=>section.group(v)===name);if(items.length)detailsGroup(body,name,items);}}
-  else{const grid=document.createElement('div');grid.className='travelGrid65';body.append(grid);const e={d,summary,grid,items:entries,name:section.name};groupNodes.push(e);d.addEventListener('toggle',()=>{if(d.open)renderGroup(e);else grid.replaceChildren();});}
+ const bound=single?records[+select.dataset.numberreplacement]:null;
+ const currentRecord=()=>bound&&records.includes(bound)?bound:null;
+ const initial=normalizePick68(select?.value||'none',single?bound?.stamp66:forSticker?null:pendingStamp66);
+ let chosen=TRAVEL_STAMPS64[initial.key]?initial.key:'none',cfg=initial.cfg,view=chosen==='none'?'library':'edit',sectionIndex=0,subgroup=STAMP_SECTIONS67[0].groups[0]||'',previewSeq=0;
+ if(select)select.value=chosen;
+ const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
+ const btn=(txt,fn,cls='minor')=>{const n=el('button',cls,txt);n.type='button';n.onclick=fn;return n;};
+ const lab=(txt,input)=>{const wrap=el('label','stampField83');wrap.append(el('span','fieldlabel',txt),input);return wrap;};
+ const input=(limit,placeholder)=>{const n=el('input','textInput');n.type='text';n.maxLength=limit;n.placeholder=placeholder;return n;};
+ const status=el('p','stampStatus83');status.setAttribute('role','status');
+ const note=el('p','filmNote stampScope83',single?'修改即时应用于当前照片。数字相框和打印相框共用印戳内容。':forSticker?'先编辑图案与文字，再添加为独立贴纸。':'此处仅编辑批量草稿，点击底部应用按钮后才修改照片。');
+ const warning=el('div','stampWarning83');warning.hidden=true;const warningText=el('p','filmNote');const frameLink=btn('选择有边框的相框',()=>{if(typeof canvasOpen82==='function')canvasOpen82('frame');});warning.append(warningText,frameLink);
+ const library=el('section','stampLibrary83'),editor=el('section','stampEditor83'),libBar=el('div','stampRow83'),libTitle=el('strong','','选择印戳'),back=btn('返回编辑',()=>show('edit'));libBar.append(libTitle,back);
+ const query=el('input','textInput travelSearch65');query.type='search';query.placeholder='搜索地点、城市或图案';query.setAttribute('aria-label','搜索旅行印戳');
+ const sections=el('div','stampTabs83');sections.setAttribute('role','group');sections.setAttribute('aria-label','印戳大类');
+ const sub=el('select','select');sub.setAttribute('aria-label','印戳子类');
+ const results=el('div','travelGrid65 stampResults83'),resultNote=el('p','filmNote');
+ const noStamp=btn('不使用印戳',()=>choose('none'));noStamp.classList.add('travelNone65');noStamp.hidden=forSticker;
+ library.append(libBar,query,sections,sub,resultNote,results,noStamp);
+ const editorBar=el('div','stampRow83'),editName=el('strong'),change=btn('更换印戳',()=>show('library',true)),remove=btn('移除',()=>choose('none'));remove.hidden=forSticker;editorBar.append(editName,change,remove);
+ const preview=el('canvas','stampActual83');preview.width=360;preview.height=100;preview.setAttribute('aria-label',forSticker?'贴纸效果预览':'实际相框文字区域预览');
+ const previewLabel=el('p','filmNote',forSticker?'贴纸成品预览':'相框底部效果（与实际排版一致）');
+ const title=input(24,'填写想显示的文字，可留空'),subtitle=input(40,'可填写日期、路线或纪念文字');
+ const titleField=lab('印戳文字',title),subtitleField=lab('第二行文字（选填）',subtitle);
+ const fixedLabel=el('p','filmNote stampFixed83');fixedLabel.hidden=true;
+ const showInDigital=btn('在数字照片显示此印戳',()=>{const r=currentRecord();if(!r||archiveBusy())return;checkpoint54(r);r.digitalHideNumber=false;draw();syncEditor();});showInDigital.hidden=true;
+ const advanced=el('details','stampAdvanced83'),advSummary=el('summary','','图案变体与更多样式');advanced.append(advSummary);
+ const iconTitle=el('p','fieldlabel','更换同类图案'),iconBank=el('div','stampIcons68');
+ const size=el('input','stampSize71');size.type='range';size.min='80';size.max='125';size.step='5';size.setAttribute('aria-label','印戳文字大小');
+ const sizeLabel=el('span','fieldlabel');const sizeField=el('label','stampField83');sizeField.append(sizeLabel,size);
+ const layout=el('select','select');layout.add(new Option('自动显示已填写的两行文字','standard'));layout.add(new Option('仅显示主标题','simple'));
+ const font=el('select','select');for(const [k,v] of Object.entries(FONT_STYLES))font.add(new Option(v.name,k));
+ const weight=el('select','select');for(const [k,v] of [[400,'常规'],[500,'中等'],[600,'半粗'],[700,'粗体']])weight.add(new Option(v,String(k)));
+ const fontField=lab('贴纸字体',font),weightField=lab('文字粗细',weight);
+ fontField.hidden=weightField.hidden=!forSticker;
+ const layoutField=lab('文字布局',layout);
+ const fontNote=el('p','filmNote','相框印戳自动跟随左侧水印字体、字重和颜色。');
+ fontNote.hidden=forSticker;advanced.append(iconTitle,iconBank,sizeField,layoutField,fontField,weightField,fontNote);
+ const add=btn('添加到照片',addSticker,'primary');add.hidden=!forSticker;
+ editor.append(editorBar,previewLabel,preview,fixedLabel,titleField,subtitleField,showInDigital,advanced,add);
+ root.append(note,status,warning,library,editor);host.append(root);
+ function recordForPreview(){
+  if(single){const r=currentRecord();if(r)return digitalMode&&r.img?digitalRecord54(r):r;}
+  if(forSticker)return null;
+  const r=selectedPreviewRecord;
+  return {...(r||{}),date:r?.date||'----.--.--',captionMode:$('#batchCaptionMode')?.value||r?.captionMode||'meta',captionText:$('#batchCaptionText')?.value||r?.captionText||'',fontStyle:$('#batchFontStyle')?.value||'auto',frameStyle:$('#batchFrameStyle')?.value||'classic',borderColor:$('#batchBorderColor')?.value||r?.borderColor||'white'};
  }
- query.addEventListener('input',()=>{const q=query.value.trim().toLowerCase();for(const p of parents){const has=p.entries.some(([,v])=>matches(v,q));p.d.hidden=!has;p.d.open=!!q&&has;}for(const e of groupNodes){const count=e.items.filter(([,v])=>matches(v,q)).length;e.d.hidden=!count;e.summary.textContent=e.name+' · '+count+' 款';e.d.open=!!q&&count>0;if(e.d.open)renderGroup(e);else e.grid.replaceChildren();}});
- if(select)select.addEventListener('stamprestore66',()=>{const n=normalizePick68(select.value||'none',single?currentRecord()?.stamp66:pendingStamp66);chosen=n.key;cfg=n.cfg;select.value=chosen;if(mode==='batch')pendingStamp66=cleanStamp66(cfg);syncEditor();mark();});
- if(outer)outer.addEventListener('toggle',()=>{if(outer.open){mark();drawPreview();}});
- syncEditor();host.append(root);return root;
+ function filmForPreview(){const r=currentRecord();return single&&digitalMode&&r?.img?FILMS[edit54(r).filmKey]||film():film();}
+ function updateStatus(){
+  const v=TRAVEL_STAMPS64[chosen],r=currentRecord(),hidden=single&&digitalMode&&r?.digitalHideNumber&&!!v;
+  status.textContent=v?(forSticker?'待添加：':single?'当前印戳：':'待应用：')+(fixed68(v)?v.name:(cfg.title.trim()||v.name))+(hidden?'（数字版已隐藏）':''):(forSticker?'选择一个印戳开始编辑。':'未使用印戳');
+  showInDigital.hidden=!hidden;back.hidden=!v;remove.hidden=forSticker;
+  const f=forSticker?null:filmForPreview(),borderless=f&&f.photoY+f.imgH>=f.h-.05;
+  warning.hidden=!(borderless&&single);
+  warningText.textContent='当前相框无底部留白，印戳无法显示。可先选择有边框的相框。';
+  for(const b of results.querySelectorAll('[data-stamp65]'))b.setAttribute('aria-pressed',String(b.dataset.stamp65===chosen));
+ }
+ function drawPreview(){
+  if(view!=='edit'||!TRAVEL_STAMPS64[chosen])return;
+  const v=TRAVEL_STAMPS64[chosen],rr=recordForPreview(),seq=++previewSeq;
+  const render=()=>{
+   if(seq!==previewSeq||view!=='edit'||!TRAVEL_STAMPS64[chosen])return;
+   if(forSticker){renderTravelSticker83(preview,TRAVEL_STAMPS64[chosen],'#9a4138',cfg);return;}
+   const f=filmForPreview(),base=f.photoY+f.imgH,unit=360/f.w;
+   if(f.h-base<.05){preview.width=360;preview.height=65;const p=preview.getContext('2d');p.fillStyle='#26282e';p.fillRect(0,0,360,65);p.fillStyle='#e4c8a8';p.font='14px sans-serif';p.textAlign='center';p.fillText('当前相框没有印戳区域',180,37);return;}
+   preview.width=360;preview.height=Math.max(1,Math.round((f.h-base)*unit));const p=preview.getContext('2d');
+   const rec={...rr,img:null,numberReplacement:chosen,stamp66:cleanStamp66(cfg)},pal=borderPalette(rec),style=rec.frameStyle||'classic';p.fillStyle=pal.fill;p.fillRect(0,0,preview.width,preview.height);
+   const previous=[ctx,renderPpi,calibration];ctx=p;renderPpi=unit*25.4;calibration={scale:1,dx:0,dy:0,angle:0};try{drawBottomStyleNative(f,rec,style,0,-base,true);}finally{[ctx,renderPpi,calibration]=previous;}
+  };
+  render();const a=stampValue66(v,cfg,!forSticker,rr),text=[a.title,a.subtitle,rr?.date,rr?styleSecondLine(rr,rr.frameStyle):'',rr?styleHeaderText(rr,rr.frameStyle):''].filter(Boolean).join(' '),jobs=fontTasks72(a.font,text);if(jobs.length)Promise.all(jobs).then(()=>{if(root.isConnected&&seq===previewSeq)render();},()=>{});
+ }
+ function syncIcons(){
+  const options=iconOptions68(chosen);iconBank.replaceChildren();iconTitle.hidden=iconBank.hidden=options.length<2;
+  for(const [id,v] of options){const b=btn('',()=>{if(archiveBusy())return;cfg.icon=id;markIcons();commit();drawPreview();},'minor');b.dataset.icon83=id;b.setAttribute('aria-label',v.name);const c=el('canvas');c.width=72;c.height=48;const p=c.getContext('2d');p.scale(2.5,2.5);p.translate(2,1.5);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineCap='round';p.lineJoin='round';p.stroke(new Path2D(v.path));b.append(c,el('span','',v.name));iconBank.append(b);}
+  markIcons();
+ }
+ function markIcons(){for(const b of iconBank.children)b.setAttribute('aria-pressed',String(b.dataset.icon83===(cfg.icon||chosen)));}
+ function syncFields(){
+  const v=TRAVEL_STAMPS64[chosen],fixed=fixed68(v);
+  editName.textContent=v?.name||'编辑印戳';titleField.hidden=fixed;fixedLabel.hidden=!fixed;fixedLabel.textContent=fixed?'地点名称：'+v.name+'（固定中文名称）':'';
+  title.value=cfg.title;subtitle.value=cfg.subtitle;size.value=String(Math.round(cfg.fontScale*100));sizeLabel.textContent='文字大小 · '+size.value+'%';layout.value=cfg.layout;font.value=cfg.font;weight.value=String(cfg.fontWeight);
+  subtitleField.hidden=cfg.layout==='simple';updateStatus();
+ }
+ function syncEditor(){syncFields();if(view==='edit'){syncIcons();drawPreview();}}
+ function show(next,locate=false){
+  if(next==='edit'&&!TRAVEL_STAMPS64[chosen])next='library';view=next;library.hidden=view!=='library';editor.hidden=view!=='edit';root.dataset.view83=view;
+  if(view==='library'){if(locate){query.value='';const i=STAMP_SECTIONS67.findIndex(x=>x.match(chosen,TRAVEL_STAMPS64[chosen]));if(i>=0){sectionIndex=i;const section=STAMP_SECTIONS67[i];subgroup=section.groups.length?section.group(TRAVEL_STAMPS64[chosen]):'';}}renderLibrary();}
+  else{syncEditor();}
+  updateStatus();
+ }
+ function commit(){
+  cfg=cleanStamp66(cfg);if(select)select.value=chosen;
+  if(single){const r=currentRecord();if(!r||archiveBusy())return;const old=cleanStamp66(r.stamp66),nextHide=chosen==='none'?r.digitalHideNumber:false;
+   if(r.numberReplacement===chosen&&JSON.stringify(old)===JSON.stringify(cfg)&&r.digitalHideNumber===nextHide)return;
+   if(digitalMode)checkpoint54(r);r.stamp66=cleanStamp66(cfg);r.numberReplacement=chosen;r.digitalHideNumber=nextHide;draw();
+  }else if(!forSticker)pendingStamp66=cleanStamp66(cfg);
+ }
+ function choose(key){
+  if(archiveBusy())return;const next=switchStamp83(chosen,key,cfg);chosen=next.key;cfg=next.cfg;advanced.open=false;commit();show(chosen==='none'?'library':'edit');
+  // Stay at the editing section, not at the former location of a long library list.
+  if(root.isConnected&&outer?.open&&$('#workflowScroll')?.dataset.tool76==='stamp')requestAnimationFrame(()=>{if(root.isConnected)root.scrollIntoView({block:'start',behavior:'auto'});});
+ }
+ function update(){
+  if(archiveBusy()||!TRAVEL_STAMPS64[chosen])return;
+  cfg=cleanStamp66({...cfg,title:fixed68(TRAVEL_STAMPS64[chosen])?'':title.value,subtitle:subtitle.value,layout:layout.value,font:font.value,fontSource:forSticker?'independent':'follow',fontScale:Number(size.value)/100,fontWeight:Number(weight.value)});
+  sizeLabel.textContent='文字大小 · '+size.value+'%';subtitleField.hidden=cfg.layout==='simple';commit();updateStatus();drawPreview();
+ }
+ title.addEventListener('input',update);subtitle.addEventListener('input',update);size.addEventListener('input',update);layout.addEventListener('change',update);font.addEventListener('change',update);weight.addEventListener('change',update);
+ async function addSticker(){
+  if(archiveBusy()||digitalExporting||add.disabled)return;const r=dCurrent(),v=TRAVEL_STAMPS64[chosen];if(!r||!v)return dStatus('请先选择照片和印戳。');if(r.digitalStickers.length>=48)return dStatus('单张最多48个贴纸。');
+  const snap=cleanStamp66(cfg),a=stampValue66(v,snap,false);add.disabled=true;add.textContent='正在生成…';
+  try{await Promise.all(fontTasks72(a.font,[a.title,a.subtitle].join(' ')));if(r!==dCurrent()||archiveBusy()||!root.isConnected)return;checkpoint54(r);dAddSticker({type:'image',src:travelSticker64(v,'#9a4138',snap),text:fixed68(v)?v.name:(snap.title||v.name)});shareClear();refresh54();dStatus('已添加印戳；可在画布中移动、缩放和旋转。');status.textContent='已添加：'+(fixed68(v)?v.name:(snap.title||v.name));}
+  catch(e){dStatus('字体或贴纸生成失败，请检查网络后重试。');}
+  finally{add.disabled=false;add.textContent='添加到照片';}
+ }
+ const allEntries=Object.entries(TRAVEL_STAMPS64).filter(([k])=>!MERGED68[k]);
+ const tabButtons=STAMP_SECTIONS67.map((section,i)=>{const b=btn(section.name,()=>{sectionIndex=i;subgroup=section.groups[0]||'';query.value='';renderLibrary();});sections.append(b);return b;});
+ function renderLibrary(){
+  if(view!=='library')return;const q=query.value.trim().toLowerCase(),section=STAMP_SECTIONS67[sectionIndex];
+  sections.hidden=!!q;sub.hidden=!!q||!section.groups.length;
+  for(let i=0;i<tabButtons.length;i++)tabButtons[i].setAttribute('aria-pressed',String(i===sectionIndex));
+  if(!q&&section.groups.length){const groups=['',...section.groups];if(!groups.includes(subgroup))subgroup='';sub.replaceChildren(...groups.map(k=>new Option(k||'全部'+section.name,k)));sub.value=subgroup;}
+  const entries=allEntries.filter(([k,v])=>q?[v.name,v.en,v.group,v.subgroup,v.aliases].join(' ').toLowerCase().includes(q):section.match(k,v)&&(!subgroup||section.group(v)===subgroup));
+  resultNote.textContent=entries.length?(q?'搜索结果 · ':'')+entries.length+' 款，点击选择':'没有找到相关印戳，请尝试其他关键词。';
+  results.replaceChildren();for(const [key,v] of entries){const b=btn('',()=>choose(key),'minor');b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(key===chosen));const c=el('canvas');c.width=108;c.height=60;const p=c.getContext('2d');p.save();p.translate(18,6);p.scale(3,3);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineJoin='round';p.lineCap='round';p.stroke(new Path2D(v.path));p.restore();b.append(c,el('span','',v.name));results.append(b);}
+ }
+ query.addEventListener('input',renderLibrary);sub.addEventListener('change',()=>{subgroup=sub.value;renderLibrary();});
+ if(select)select.addEventListener('stamprestore66',()=>{const n=normalizePick68(select.value||'none',single?currentRecord()?.stamp66:batchStamp66);chosen=TRAVEL_STAMPS64[n.key]?n.key:'none';cfg=n.cfg;select.value=chosen;if(mode==='batch')pendingStamp66=cleanStamp66(cfg);show(chosen==='none'?'library':'edit');});
+ root.addEventListener('stampfontrefresh71',()=>{updateStatus();drawPreview();});
+ if(outer)outer.addEventListener('toggle',()=>{if(outer.open){if(view==='library'&&!results.childElementCount)renderLibrary();if(view==='edit'&&!iconBank.childElementCount)syncIcons();updateStatus();drawPreview();}});
+ // Inactive per-photo editors stay lightweight until their actual tool is opened.
+ if(single&&!outer?.open){library.hidden=view!=='library';editor.hidden=view!=='edit';root.dataset.view83=view;syncFields();}else show(view);
+ return root;
 }
 function initTravelStamps64(){
  const batch=$('#stampBatch63'),select=$('#batchNumberReplacement'),apply=$('#applyNumberBadgeBatch'),note=$('#numberBadgeStatus');
  const root=attachTravelPicker65(batch,{select,mode:'batch'});apply.closest('.miniBtns').before(root);for(const id of ['batchFontStyle','batchFrameStyle'])$('#'+id)?.addEventListener('change',()=>root.dispatchEvent(new Event('stampfontrefresh71')));note.textContent='固定地标仅保留中文名称；其他文字由用户填写。';
  foldContainer(batch,'travel-batch65',false);
- const panel=$('#dStickerPanel'),group=document.createElement('details');group.className='dmore';group.innerHTML='<summary>旅行印戳库 · '+Object.keys(TRAVEL_STAMPS64).filter(k=>!MERGED68[k]).length+' 款</summary>';panel.append(group);attachTravelPicker65(group,{mode:'sticker'});
+ const panel=$('#dStickerPanel'),group=document.createElement('details');group.className='dmore';group.id='travelSticker83';group.innerHTML='<summary>旅行印戳库 · '+Object.keys(TRAVEL_STAMPS64).filter(k=>!MERGED68[k]).length+' 款</summary>';panel.append(group);attachTravelPicker65(group,{mode:'sticker'});
  const css=document.createElement('style');css.textContent='.travelBank65{margin:6px 0;min-width:0}.travelBank65 .filmNote{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.travelSearch65{width:100%;min-height:44px;font-size:16px;margin:4px 0 8px}.travelNone65{width:100%;min-height:44px}.travelGroup65{border:1px solid #464249;border-radius:9px;margin:6px 0;padding:0 8px}.travelGroup65[hidden]{display:none!important}.travelTop67>summary{font-weight:650}.travelTop67 .travelGroup65>summary{font-weight:400}.travelGroup65>summary{cursor:pointer;padding:12px 3px;min-height:44px;font-size:13px;color:#e7d2ba;box-sizing:border-box}.travelGrid65{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:6px;padding:0 0 8px}.travelGrid65 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;min-height:75px;min-width:0;font-size:12px;white-space:normal;overflow-wrap:anywhere}.travelGrid65 canvas{display:block;width:100%;max-width:150px;height:auto;object-fit:contain}.stampIcons68{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr));gap:6px;margin:6px 0 12px}.stampIcons68[hidden]{display:none!important}.stampIcons68 button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px;font-size:11px;white-space:normal;overflow-wrap:anywhere;min-height:62px}.stampIcons68 button canvas{width:54px;height:36px;max-width:100%;margin:0}.stampIcons68 button[aria-pressed=true]{border-color:#e0c3a6;background:#46362a}.stampEdit66 [hidden]{display:none!important}.stampEdit66 .stampSize71{width:100%;min-height:32px;accent-color:#e0c3a6}.stampEdit66{padding-bottom:10px}.stampEdit66 canvas{width:100%;max-width:360px;display:block;margin:6px auto}.stampEdit66 input,.stampEdit66 select{min-height:44px;font-size:16px}.travelBank65 details[hidden]{display:none!important}.travelGrid65 button[aria-pressed=true]{border-color:#e0c3a6;background:#46362a}';document.head.append(css);
 }
 initTravelStamps64();
+{const css83=document.createElement('style');css83.textContent="\n .stampFlow83 [hidden]{display:none!important}.stampFlow83{padding:3px 0;min-width:0}.stampScope83{margin:3px 0 8px}.stampStatus83{font-size:12px;color:#e6c7a8;margin:5px 0 8px;overflow-wrap:anywhere}.stampRow83{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px}.stampRow83 strong{flex:1 1 100px;min-width:0;overflow-wrap:anywhere;font-size:14px}.stampRow83 button{min-height:44px;padding:7px 10px;font-size:12px}\n .stampTabs83{display:flex;gap:5px;margin:5px 0;flex-wrap:wrap}.stampTabs83 button{flex:1 1 80px;min-height:44px;padding:7px 4px;font-size:13px;white-space:normal}.stampTabs83 button[aria-pressed=true]{color:#fff1de;background:#4c3a2f;border-color:#dfc0a1}.stampLibrary83>select{width:100%;min-height:44px;font-size:16px;margin:5px 0}.stampResults83{grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr))}.stampResults83 button canvas{max-width:90px}.stampResults83 button{min-height:76px}\n .stampActual83{width:100%;height:auto;max-width:360px;display:block;margin:4px auto 10px;border:1px solid #48474b;border-radius:4px}.stampField83{display:block;margin:8px 0}.stampField83 .textInput,.stampField83 .select{width:100%;min-height:44px;font-size:16px}.stampField83 input[type=range]{width:100%;min-height:36px;accent-color:#dfc0a1}.stampAdvanced83{border:1px solid #48474b;border-radius:8px;padding:0 9px;margin:10px 0}.stampAdvanced83 summary{min-height:44px;box-sizing:border-box;padding:12px 0;cursor:pointer;color:#dfc7ad;font-size:13px}.stampEditor83>button{width:100%;min-height:44px;margin:6px 0}.stampWarning83{border:1px solid #766049;padding:8px;border-radius:7px;margin:8px 0}.stampWarning83 button{min-height:44px;width:100%}\n #workflowScroll[data-tool76=stamp] .currentPhotoSlot .choice46[data-choice46=stamp]>summary{display:none!important}#workflowScroll[data-tool76=stamp] .currentPhotoSlot .choice46[data-choice46=stamp]{border:0;background:transparent}#workflowScroll[data-tool76=stamp] .currentPhotoSlot .choice46[data-choice46=stamp]>.choiceBody46{border:0;padding:0 4px}\n #workflowScroll[data-tool76=stampSticker] #digitalStudio .dtools,#workflowScroll[data-tool76=stampSticker] #dStickerPanel>:not(#travelSticker83),#workflowScroll[data-tool76=stampSticker] #travelSticker83>summary{display:none!important}\n #workflowScroll[data-tool76=stampSticker] #travelSticker83{border:0;padding:0;background:transparent}#workflowScroll[data-tool76=stampSticker] #flowOutput>h2{display:none}\n @media(max-width:360px){.stampResults83{grid-template-columns:repeat(3,minmax(0,1fr))}.stampRow83 button{padding:6px 7px}.stampTabs83 button{font-size:12px}}\n";document.head.append(css83);}
 // V75: task-oriented navigation with progressive disclosure. Existing renderers and data remain unchanged.
 function initGuide75(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts');
@@ -2636,7 +2738,7 @@ function initCanvasUX82(){
  // V77: task-specific tools and direct entry to frame text. Only common actions on primary dock.
  const extras=node('div','contextExtras82');const frameText=button('相框日期与文字',()=>open('frameText'));const help=button('使用提示',()=>{const on=!hint.hidden;hint.hidden=on;help.setAttribute('aria-expanded',String(!on));});help.setAttribute('aria-expanded','false');
  const hint=node('p','hint82');hint.hidden=true;extras.append(frameText,help);$('.context76').after(extras,hint);
- const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'输入纪念文字。相框文字可通过上方入口修改。',frameText:'相框日期和第二行文字与打印版共用。字体在相框工具修改。',stamp:'选择图案，再编辑文字；字体自动跟随相框。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
+ const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'输入纪念文字。相框文字可通过上方入口修改。',frameText:'相框日期和第二行文字与打印版共用。字体在相框工具修改。',stamp:'选择图案，再编辑文字；字体自动跟随相框。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
  function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=k==='idle'||!root.classList.contains('hasPhoto76');frameText.hidden=!digitalMode||k!=='text';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
  // V78: real font samples + frame samples drawn through the actual frame metadata renderer.
  const previewed=new WeakSet();
@@ -2709,26 +2811,26 @@ function initCanvasEditor76(){
  const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor',()=>open('idle'));
  context.append(contextName,scope,close);scroll.prepend(context);
  const moreTools=create('div','moreTools76');moreTools.hidden=true;const batchEntry=btn('批量修改照片','minor',()=>open(digitalMode?'layout':'batch')),allEntry=btn('完整编辑工具','minor',()=>open('all'));moreTools.append(batchEntry,allEntry);context.after(moreTools);
- const toolNames={crop:'构图',frame:'相框',filter:'滤镜',text:'文字',frameText:'相框日期与文字',stamp:'印戳',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'保存与输出',all:'全部工具'};
+ const toolNames={crop:'构图',frame:'相框',filter:'滤镜',text:'文字',frameText:'相框日期与文字',stamp:'印戳',stampSticker:'旅行印戳贴纸',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'保存与输出',all:'全部工具'};
  const icons={crop:'<path d="M7 3v14h14M3 7h14v14"/>',frame:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="10"/><path d="M8 18h8"/>',filter:'<circle cx="12" cy="7" r="4"/><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/>',text:'<path d="M5 5h14M12 5v14M8 19h8"/>',stamp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m5 16 4-6 4 6m2-5h4m-4 4h4"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-8 0v10"/>',pen:'<path d="m5 19 3-8L18 2l4 4-10 10-7 3Zm3-8 4 5M15 5l4 4"/>',sticker:'<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm8 18v-7h7"/><path d="M8 9h.01M15 9h.01M8 13q3 4 6 0"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
  const toolButtons=new Map();
  for(const key of Object.keys(icons)){const b=btn('', 'canvasTool76',()=>open(active===key?'idle':key));b.dataset.tool76=key;b.setAttribute('aria-label',toolNames[key]);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg><span>'+toolNames[key]+'</span>';dock.append(b);toolButtons.set(key,b);}
  let active='idle',lastMode=null,lastLoaded=false,lastSelection=null,stripSignature='',thumbCache=new WeakMap();
- function stageFor(key,dig){return key==='filter'?'color':key==='output'?'output':key==='more'?'project':dig&&['layout','text','pen','sticker'].includes(key)?'decorate':'appearance';}
+ function stageFor(key,dig){return key==='filter'?'color':key==='output'?'output':key==='more'?'project':dig&&['layout','text','pen','sticker','stampSticker'].includes(key)?'decorate':'appearance';}
  function open(key){
   if(archiveBusy())return;
-  if(key==='stamp'&&digitalMode&&dCurrent()&&plain54(dCurrent()))key='layout';
+  if(key==='stamp'&&digitalMode&&dCurrent()){const r=dCurrent(),f=FILMS[edit54(r).filmKey]||film();if(plain54(r)||f.photoY+f.imgH>=f.h-.05)key='stampSticker';}
   active=key;scroll.dataset.tool76=key;head.dataset.tool76=key;
   if(key==='idle'){if(digitalMode){stageButtons.decorate.click();dSelectTab('Style');}else if(head.dataset.view==='paper')$('#workflowViewToggle').click();}
   else{
    const stage=stageFor(key,digitalMode);stageButtons[stage]?.click();
-   if(digitalMode){const tab={layout:'Style',text:'Text',pen:'Pen',sticker:'Sticker'}[key];if(tab)dSelectTab(tab);if(['crop','frame','stamp','frameText'].includes(key)&&dTab!=='Style')dSelectTab('Style');}
+   if(digitalMode){const tab={layout:'Style',text:'Text',pen:'Pen',sticker:'Sticker',stampSticker:'Sticker'}[key];if(tab)dSelectTab(tab);if(['crop','frame','stamp','frameText'].includes(key)&&dTab!=='Style')dSelectTab('Style');}
    else if(key==='output'&&head.dataset.view!=='paper'||!digitalMode&&key!=='output'&&head.dataset.view==='paper')$('#workflowViewToggle').click();
-   if(key==='batch')$('#batchFold75').open=true;
+   if(key==='batch')$('#batchFold75').open=true;if(key==='stampSticker')$('#travelSticker83')?.setAttribute('open','');
   }
   contextName.textContent=toolNames[key]||'照片编辑';scope.textContent=key==='batch'?'多张照片':key==='output'||key==='more'?'':digitalMode&&['stamp','frameText'].includes(key)?'与打印版共用':'当前照片';
   context.hidden=key==='idle';moreTools.hidden=key!=='more';close.textContent=key==='output'||key==='more'?'返回编辑':'完成';
-  for(const [k,b] of toolButtons)b.setAttribute('aria-pressed',String(k===key));
+  for(const [k,b] of toolButtons)b.setAttribute('aria-pressed',String(k===key||(k==='stamp'&&key==='stampSticker')));
   scroll.scrollTop=0;sync76();requestAnimationFrame(()=>{openGroups();resize76();});
  }
  function openGroups(){
@@ -2745,7 +2847,7 @@ function initCanvasEditor76(){
   head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');moreTools.hidden=!has||active!=='more';dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=false;save.textContent=dig?'保存':'打印';
   if(!has){if(lastLoaded){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;}lastLoaded=false;lastMode=dig;return;}
   if(lastMode!==dig||!lastLoaded){lastMode=dig;lastLoaded=true;if(active!=='idle'){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;root.classList.add('idle76');root.classList.remove('editing76');}if(!dig&&head.dataset.view==='paper')requestAnimationFrame(()=>{if(active==='idle'&&head.dataset.view==='paper'&&!digitalMode)$('#workflowViewToggle').click();});if(dig)requestAnimationFrame(()=>{if(active==='idle'&&digitalMode)dSelectTab('Style');});}
-  for(const [k,b] of toolButtons){b.hidden=!dig&&['layout','pen','sticker'].includes(k);b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(active===k));}
+  for(const [k,b] of toolButtons){b.hidden=!dig&&['layout','pen','sticker'].includes(k);b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(active===k||(k==='stamp'&&active==='stampSticker')));}
   save.disabled=archiveBusy();undo.disabled=archiveBusy()||(dig?$('#dUndo54').disabled:!canPrint82(false));redo.disabled=archiveBusy()||(dig?$('#dRedo54').disabled:!canPrint82(true));
   const sig=list.map(r=>records.indexOf(r)+':'+(r.url||r.file?.name||'')).join('|');
   if(sig!==stripSignature){stripSignature=sig;strip.replaceChildren();for(const [i,r] of list.entries()){const b=btn('','photoThumb76',()=>{if(archiveBusy())return;choosePreviewPhoto(r);requestAnimationFrame(openGroups);});b._record76=r;b.setAttribute('aria-label','选择第 '+(i+1)+' 张照片');const im=create('img');im.src=thumbnail(r);im.alt='';im.draggable=false;b.append(im,create('span','thumbIndex76',String(i+1)));strip.append(b);}const add=btn('＋','thumbAdd76',()=>$('#frontImport').click());add.setAttribute('aria-label','添加照片');strip.append(add);}
