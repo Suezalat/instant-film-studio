@@ -2621,6 +2621,7 @@ function initCanvasEditor76(){
  const dock=create('nav','canvasDock76');dock.setAttribute('aria-label','照片编辑工具');root.insertBefore(dock,nav);
  const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor',()=>open('idle'));
  context.append(contextName,scope,close);scroll.prepend(context);
+ const moreTools=create('div','moreTools76');moreTools.hidden=true;const batchEntry=btn('批量修改照片','minor',()=>open(digitalMode?'layout':'batch')),allEntry=btn('完整编辑工具','minor',()=>open('all'));moreTools.append(batchEntry,allEntry);context.after(moreTools);
  const toolNames={crop:'构图',frame:'相框',filter:'滤镜',text:'文字',stamp:'印戳',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'保存与输出',all:'全部工具'};
  const icons={crop:'<path d="M7 3v14h14M3 7h14v14"/>',frame:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="10"/><path d="M8 18h8"/>',filter:'<circle cx="12" cy="7" r="4"/><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/>',text:'<path d="M5 5h14M12 5v14M8 19h8"/>',stamp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m5 16 4-6 4 6m2-5h4m-4 4h4"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-8 0v10"/>',pen:'<path d="m5 19 3-8L18 2l4 4-10 10-7 3Zm3-8 4 5M15 5l4 4"/>',sticker:'<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm8 18v-7h7"/><path d="M8 9h.01M15 9h.01M8 13q3 4 6 0"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
  const toolButtons=new Map();
@@ -2639,7 +2640,7 @@ function initCanvasEditor76(){
    if(key==='batch')$('#batchFold75').open=true;
   }
   contextName.textContent=toolNames[key]||'照片编辑';scope.textContent=key==='batch'?'多张照片':key==='output'||key==='more'?'':'当前照片';
-  context.hidden=key==='idle';close.textContent=key==='output'||key==='more'?'返回编辑':'完成';
+  context.hidden=key==='idle';moreTools.hidden=key!=='more';close.textContent=key==='output'||key==='more'?'返回编辑':'完成';
   for(const [k,b] of toolButtons)b.setAttribute('aria-pressed',String(k===key));
   scroll.scrollTop=0;sync76();requestAnimationFrame(()=>{openGroups();resize76();});
  }
@@ -2654,9 +2655,9 @@ function initCanvasEditor76(){
  function thumbnail(r){let uri=thumbCache.get(r.img);if(uri)return uri;try{const c=document.createElement('canvas');c.width=c.height=84;const t=c.getContext('2d'),w=r.img.naturalWidth,h=r.img.naturalHeight,k=Math.max(84/w,84/h);t.drawImage(r.img,(84-w*k)/2,(84-h*k)/2,w*k,h*k);uri=c.toDataURL('image/jpeg',.78);c.width=c.height=1;thumbCache.set(r.img,uri);return uri;}catch(e){return r.url||'';}}
  function sync76(){
   const list=records.filter(r=>r.img),has=list.length>0,dig=digitalMode,selection=selectedPreviewRecord;
-  head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=!dig;save.textContent=dig?'保存':'打印';
-  if(!has){if(lastLoaded){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;}lastLoaded=false;lastMode=dig;return;}
-  if(lastMode!==dig||!lastLoaded){lastMode=dig;lastLoaded=true;if(active!=='idle'){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;root.classList.add('idle76');root.classList.remove('editing76');}if(!dig&&head.dataset.view==='paper')requestAnimationFrame(()=>{if(active==='idle'&&head.dataset.view==='paper'&&!digitalMode)$('#workflowViewToggle').click();});if(dig)requestAnimationFrame(()=>{if(active==='idle'&&digitalMode)dSelectTab('Style');});}
+  head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');moreTools.hidden=!has||active!=='more';dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=!dig;save.textContent=dig?'保存':'打印';
+  if(!has){if(lastLoaded){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;}lastLoaded=false;lastMode=dig;return;}
+  if(lastMode!==dig||!lastLoaded){lastMode=dig;lastLoaded=true;if(active!=='idle'){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;root.classList.add('idle76');root.classList.remove('editing76');}if(!dig&&head.dataset.view==='paper')requestAnimationFrame(()=>{if(active==='idle'&&head.dataset.view==='paper'&&!digitalMode)$('#workflowViewToggle').click();});if(dig)requestAnimationFrame(()=>{if(active==='idle'&&digitalMode)dSelectTab('Style');});}
   for(const [k,b] of toolButtons){b.hidden=!dig&&['layout','pen','sticker'].includes(k);b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(active===k));}
   save.disabled=archiveBusy();undo.disabled=$('#dUndo54').disabled||archiveBusy();redo.disabled=$('#dRedo54').disabled||archiveBusy();
   const sig=list.map(r=>records.indexOf(r)+':'+(r.url||r.file?.name||'')).join('|');
@@ -2679,7 +2680,7 @@ function initCanvasEditor76(){
  // Old shortcut navigation remains reachable under More; open a full view for legacy jumps.
  const oldJump=quickJump;quickJump=function(el){if(el&&root.classList.contains('hasPhoto76')&&active==='idle'){active='all';head.dataset.tool76=scroll.dataset.tool76='all';contextName.textContent='全部工具';context.hidden=false;sync76();}oldJump(el);};
  const css=create('style');css.textContent=`
- .canvasDock76[hidden],.photoStrip76[hidden],.canvasActions76[hidden],.context76[hidden],.canvasTool76[hidden],.canvasActions76 button[hidden]{display:none!important}
+ .moreTools76[hidden],.canvasDock76[hidden],.photoStrip76[hidden],.canvasActions76[hidden],.context76[hidden],.canvasTool76[hidden],.canvasActions76 button[hidden]{display:none!important}
  .container.hasPhoto76 .workflowShortcuts{display:none!important}.container:not(.hasPhoto76) .canvasDock76{display:none!important}
  .container.hasPhoto76 #pinnedPreview .workflowSelect{display:none!important}.container.hasPhoto76 #pinnedPreview .creativeAccess56{display:none!important}
  .container.hasPhoto76 #pinnedPreview .workflowBar{min-height:44px;gap:6px}.container.hasPhoto76 #pinnedPreview .releaseBrand{font-size:12px}.container.hasPhoto76 #workflowCount{font-size:11px}
@@ -2688,6 +2689,7 @@ function initCanvasEditor76(){
  .photoThumb76,.thumbAdd76{flex:0 0 49px;width:49px;height:53px;min-height:49px;position:relative;padding:2px;border:1px solid #4b4b50;border-radius:7px;background:#24262c;color:#ddd}.photoThumb76 img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}.photoThumb76[aria-pressed=true]{border:2px solid #e0c3a6}.thumbIndex76{position:absolute;bottom:3px;right:4px;background:#161616c9;color:white;border-radius:3px;padding:1px 4px;font-size:10px}.thumbAdd76{font-size:23px}
  .canvasDock76{display:flex;flex:none;overflow-x:auto;overscroll-behavior-x:contain;gap:3px;padding:5px 2px max(5px,env(safe-area-inset-bottom,0px));background:#191a1f;border-top:1px solid #45434a;scrollbar-width:thin}
  .canvasTool76{flex:1 0 54px;min-width:54px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 3px;border:1px solid transparent;background:transparent;color:#bcb9b2;border-radius:9px;font-size:11px;white-space:nowrap}.canvasTool76 svg{width:23px;height:23px}.canvasTool76[aria-pressed=true]{background:#493a30;color:#f0d4b9;border-color:#8f7158}
+ .moreTools76{display:flex;gap:8px;margin:5px 10px 8px}.moreTools76 button{flex:1;min-height:44px;white-space:normal;font-size:13px}
  .context76{position:sticky;top:0;z-index:4;background:#1b1d22;display:flex;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid #45434a;margin-bottom:7px}.context76 strong{font-size:16px;color:#eee2d5}.scope76{font-size:11px;color:#bcb5ad;flex:1}.context76 button{min-height:44px;color:#f0d0af}
  .container.hasPhoto76 #workflowScroll:not([data-tool76=more]):not([data-tool76=output]):not([data-tool76=all]) .guideHub75{display:none!important}
  .container.idle76 #workflowScroll{display:none!important}.container.idle76 #pinnedPreview{flex:1;min-height:0;display:flex;flex-direction:column}.container.idle76 #pinnedPreview #sharedPhotoStage,.container.idle76 #pinnedPreview #dViewStage{flex:1;min-height:80px;height:auto;max-height:none}
@@ -2705,7 +2707,7 @@ function initCanvasEditor76(){
  @media(max-width:420px){.container.hasPhoto76 #pinnedPreview .releaseBrand{display:none}.canvasActions76 button{font-size:11px;padding:4px 6px}.canvasTool76{flex-basis:48px;min-width:48px}}
  @media(max-height:520px) and (orientation:landscape){.container.hasPhoto76 #pinnedPreview{display:flex!important;flex-direction:column;gap:2px}.container.editing76 #pinnedPreview #sharedPhotoStage,.container.editing76 #pinnedPreview #dViewStage{height:clamp(50px,19dvh,100px)}.container.hasPhoto76 #pinnedPreview .mode46{margin:1px 0}.photoThumb76,.thumbAdd76{height:38px;width:38px;min-height:38px;flex-basis:38px}.canvasTool76{min-height:40px}.canvasTool76 svg{height:18px;width:18px}}
  `;document.head.append(css);
- head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;sync76();window.addEventListener('resize',resize76);
+ head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;sync76();window.addEventListener('resize',resize76);if(typeof ResizeObserver!=='undefined'){let dims='';new ResizeObserver(()=>{const v=head.clientWidth+'x'+head.clientHeight;if(v!==dims){dims=v;requestAnimationFrame(resize76);}}).observe(head);}
 }
 initCanvasEditor76();
 
