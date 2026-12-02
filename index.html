@@ -530,10 +530,28 @@ for(const [name,ids] of Object.entries(REGION_GROUPS67))for(const id of ids){con
 for(const [name,ids] of Object.entries(GEO_GROUPS67))for(const id of ids){const v=TRAVEL_STAMPS64['geo_'+id];v.aliases=v.subgroup||'';v.subgroup=name;v.group='通用旅行';}
 for(const v of Object.values(TRAVEL_STAMPS64))if(v.template){v.group='自定义';v.subgroup='';v.aliases='自定义文字印戳 '+v.name;v.name=v.name.replace(/^自定义/,'')+'模板';}
 const STAMP_SECTIONS67=[
- {name:'中国地标',match:(k,v)=>k.startsWith('cn_'),groups:Object.keys(REGION_GROUPS67),group:v=>v.group},
  {name:'通用旅行',match:(k,v)=>k.startsWith('geo_'),groups:Object.keys(GEO_GROUPS67),group:v=>v.subgroup},
  {name:'自定义',match:(k,v)=>k.startsWith('custom_'),groups:[],group:()=>''}
 ];
+// V84: named places are searchable only; keep all old IDs for saved projects.
+const LANDMARK_ALIASES84={palace:'故宫 故宫博物院 紫禁城 北京故宫 Forbidden City Palace Museum',wall:'万里长城 八达岭 慕田峪 Great Wall',temple:'天坛 祈年殿 Temple of Heaven',summer:'颐和园 昆明湖 Summer Palace',westlake:'西湖 杭州西湖 West Lake',shanghai:'东方明珠 外滩 上海地标 Oriental Pearl',terracotta:'兵马俑 秦始皇陵 秦兵马俑 Terracotta Army',xian:'大雁塔 西安古城',dunhuang:'莫高窟 敦煌莫高窟 Mogao Caves',lhasa:'布达拉宫 Potala Palace',everest:'珠穆朗玛峰 珠峰 Everest',gulangyu:'鼓浪屿 日光岩 Gulangyu',tulou:'福建土楼 永定土楼 南靖土楼',wuyi:'武夷山 九曲溪 Wuyi Mountain',taimu:'太姥山',chengdu:'成都 大熊猫 熊猫',hk:'香港 维多利亚港 维港 Hong Kong',macau:'澳门 大三巴 大三巴牌坊 Macao Macau'};
+function normalizeStampQuery84(value){return String(value??'').normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');}
+function searchStampEntries84(entries,value){
+ const q=normalizeStampQuery84(value);if(!q)return [];
+ const terms=q.split(' ').filter(Boolean);
+ const compact=x=>normalizeStampQuery84(x).replace(/[\s·・\-_.，,、/]+/g,'');
+ const ranked=[];
+ for(const [key,v] of entries){
+  const name=normalizeStampQuery84(v.name),en=normalizeStampQuery84(v.en),extra=key.startsWith('cn_')?LANDMARK_ALIASES84[key.slice(3)]||'':'';
+  const index=normalizeStampQuery84([v.name,v.en,v.group,v.subgroup,v.aliases,extra].filter(Boolean).join(' '));
+  if(!terms.every(t=>index.includes(t))&&!compact(index).includes(compact(q)))continue;
+  const exact=name===q||en===q||compact(name)===compact(q)||compact(en)===compact(q);
+  const named=name.includes(q)||en.includes(q)||compact(name).includes(compact(q))||compact(en).includes(compact(q));
+  const alias=normalizeStampQuery84(extra).includes(q);
+  ranked.push({key,v,score:exact?100:named?80:alias?65:key.startsWith('cn_')?40:20});
+ }
+ return ranked.sort((a,b)=>b.score-a.score).map(({key,v})=>[key,v]);
+}
 // V68: template family and icon are independent. Retain every legacy ID for projects.
 const MERGED68={geo_rail:'geo_train',geo_road:'geo_car',geo_day:'geo_calendar',geo_post:'geo_notes'};
 const FAMILY_NAMES68={geo_train:'铁路出行',geo_plane:'航空出行',geo_car:'自驾公路',geo_calendar:'旅行时间',geo_notes:'旅行纪念',geo_pin:'地点',geo_globe:'坐标',geo_mountain:'山野',geo_sea:'海滨'};
@@ -2167,7 +2185,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 83.0 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 84.0 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2488,12 +2506,12 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  const note=el('p','filmNote stampScope83',single?'修改即时应用于当前照片。数字相框和打印相框共用印戳内容。':forSticker?'先编辑图案与文字，再添加为独立贴纸。':'此处仅编辑批量草稿，点击底部应用按钮后才修改照片。');
  const warning=el('div','stampWarning83');warning.hidden=true;const warningText=el('p','filmNote');const frameLink=btn('选择有边框的相框',()=>{if(typeof canvasOpen82==='function')canvasOpen82('frame');});warning.append(warningText,frameLink);
  const library=el('section','stampLibrary83'),editor=el('section','stampEditor83'),libBar=el('div','stampRow83'),libTitle=el('strong','','选择印戳'),back=btn('返回编辑',()=>show('edit'));libBar.append(libTitle,back);
- const query=el('input','textInput travelSearch65');query.type='search';query.placeholder='搜索地点、城市或图案';query.setAttribute('aria-label','搜索旅行印戳');
+ const query=el('input','textInput travelSearch65');query.type='search';query.placeholder='搜索地点、图案，如故宫、西湖';query.setAttribute('aria-label','搜索印戳地点、城市或图案');
  const sections=el('div','stampTabs83');sections.setAttribute('role','group');sections.setAttribute('aria-label','印戳大类');
  const sub=el('select','select');sub.setAttribute('aria-label','印戳子类');
  const results=el('div','travelGrid65 stampResults83'),resultNote=el('p','filmNote');
  const noStamp=btn('不使用印戳',()=>choose('none'));noStamp.classList.add('travelNone65');noStamp.hidden=forSticker;
- library.append(libBar,query,sections,sub,resultNote,results,noStamp);
+ const searchHint=el('p','filmNote stampSearchHint84','具体地标通过搜索查找，例如故宫、西湖、长城。');library.append(libBar,query,searchHint,sections,sub,resultNote,results,noStamp);
  const editorBar=el('div','stampRow83'),editName=el('strong'),change=btn('更换印戳',()=>show('library',true)),remove=btn('移除',()=>choose('none'));remove.hidden=forSticker;editorBar.append(editName,change,remove);
  const preview=el('canvas','stampActual83');preview.width=360;preview.height=100;preview.setAttribute('aria-label',forSticker?'贴纸效果预览':'实际相框文字区域预览');
  const previewLabel=el('p','filmNote',forSticker?'贴纸成品预览':'相框底部效果（与实际排版一致）');
@@ -2562,7 +2580,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  function syncEditor(){syncFields();if(view==='edit'){syncIcons();drawPreview();}}
  function show(next,locate=false){
   if(next==='edit'&&!TRAVEL_STAMPS64[chosen])next='library';view=next;library.hidden=view!=='library';editor.hidden=view!=='edit';root.dataset.view83=view;
-  if(view==='library'){if(locate){query.value='';const i=STAMP_SECTIONS67.findIndex(x=>x.match(chosen,TRAVEL_STAMPS64[chosen]));if(i>=0){sectionIndex=i;const section=STAMP_SECTIONS67[i];subgroup=section.groups.length?section.group(TRAVEL_STAMPS64[chosen]):'';}}renderLibrary();}
+  if(view==='library'){if(locate){query.value='';const v=TRAVEL_STAMPS64[chosen];if(chosen.startsWith('cn_')&&v){query.value=v.name;}else{const i=STAMP_SECTIONS67.findIndex(x=>x.match(chosen,v));if(i>=0){sectionIndex=i;const section=STAMP_SECTIONS67[i];subgroup=section.groups.length?section.group(v):'';}}}renderLibrary();}
   else{syncEditor();}
   updateStatus();
  }
@@ -2594,12 +2612,12 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  const allEntries=Object.entries(TRAVEL_STAMPS64).filter(([k])=>!MERGED68[k]);
  const tabButtons=STAMP_SECTIONS67.map((section,i)=>{const b=btn(section.name,()=>{sectionIndex=i;subgroup=section.groups[0]||'';query.value='';renderLibrary();});sections.append(b);return b;});
  function renderLibrary(){
-  if(view!=='library')return;const q=query.value.trim().toLowerCase(),section=STAMP_SECTIONS67[sectionIndex];
-  sections.hidden=!!q;sub.hidden=!!q||!section.groups.length;
+  if(view!=='library')return;const q=normalizeStampQuery84(query.value),section=STAMP_SECTIONS67[sectionIndex];
+  sections.hidden=!!q;sub.hidden=!!q||!section.groups.length;searchHint.hidden=!!q;
   for(let i=0;i<tabButtons.length;i++)tabButtons[i].setAttribute('aria-pressed',String(i===sectionIndex));
   if(!q&&section.groups.length){const groups=['',...section.groups];if(!groups.includes(subgroup))subgroup='';sub.replaceChildren(...groups.map(k=>new Option(k||'全部'+section.name,k)));sub.value=subgroup;}
-  const entries=allEntries.filter(([k,v])=>q?[v.name,v.en,v.group,v.subgroup,v.aliases].join(' ').toLowerCase().includes(q):section.match(k,v)&&(!subgroup||section.group(v)===subgroup));
-  resultNote.textContent=entries.length?(q?'搜索结果 · ':'')+entries.length+' 款，点击选择':'没有找到相关印戳，请尝试其他关键词。';
+  const entries=q?searchStampEntries84(allEntries,q):allEntries.filter(([k,v])=>!k.startsWith('cn_')&&section.match(k,v)&&(!subgroup||section.group(v)===subgroup));
+  resultNote.textContent=entries.length?(q?'搜索结果 · ':'')+entries.length+' 款，点击选择':'未找到相关印戳。可尝试城市名、景点别名，或清空搜索后使用自定义模板。';
   results.replaceChildren();for(const [key,v] of entries){const b=btn('',()=>choose(key),'minor');b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(key===chosen));const c=el('canvas');c.width=108;c.height=60;const p=c.getContext('2d');p.save();p.translate(18,6);p.scale(3,3);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineJoin='round';p.lineCap='round';p.stroke(new Path2D(v.path));p.restore();b.append(c,el('span','',v.name));results.append(b);}
  }
  query.addEventListener('input',renderLibrary);sub.addEventListener('change',()=>{subgroup=sub.value;renderLibrary();});
