@@ -1,0 +1,58 @@
+name: Sync main to Gitee
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: gitee-main-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'Suezalat/instant-film-studio' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.GITEE_MIRROR_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch latest GitHub main and synchronize
+        shell: bash
+        env:
+          SOURCE_TOKEN: ${{ github.token }}
+          GITEE_SSH_KEY: ${{ secrets.GITEE_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GITEE_SSH_KEY" ]]; then
+            echo "::error::Set the GITEE_SSH_KEY repository secret first."
+            exit 1
+          fi
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          mkdir -p "$work/repo"
+          printf '%s\n' "$GITEE_SSH_KEY" > "$work/key"
+          unset GITEE_SSH_KEY
+          # Official Gitee ED25519 host key; verify against its Help Center.
+          printf '%s\n' 'gitee.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEKxHSJ7084RmkJ4YdEi5tngynE8aZe2uEoVVsB/OvYN' > "$work/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $work/key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$work/known_hosts -o GlobalKnownHostsFile=/dev/null -o HostKeyAlgorithms=ssh-ed25519 -o ConnectTimeout=15"
+          export GIT_TERMINAL_PROMPT=0
+          cd "$work/repo"
+          git init -q
+          git remote add origin https://github.com/Suezalat/instant-film-studio.git
+          auth="$(printf 'x-access-token:%s' "$SOURCE_TOKEN" | base64 -w0)"
+          printf '::add-mask::%s\n' "$auth"
+          unset SOURCE_TOKEN
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          unset auth
+          expected="$(git rev-parse refs/remotes/origin/main)"
+          target=git@gitee.com:suezalat/instant-film-studio.git
+          for attempt in 1 2 3; do
+            if git push "$target" refs/remotes/origin/main:refs/heads/main; then
+              if remote="$(git ls-remote --exit-code "$target" refs/heads/main)" && [[ "$(printf '%s' "$remote" | cut -f1)" == "$expected" ]]; then
+                printf 'Verified GitHub and Gitee main: %s\n' "$expected"
+                exit 0
+              fi
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 10; fi
+          done
+          echo "::error::Mirror push or SHA verification failed. No force push was attempted."
+          exit 1
