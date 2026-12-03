@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>Instant Film Studio · V86-L 离线测试</title>
+<title>Instant Film Studio · V91-L 离线测试</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -412,6 +412,19 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const testStorage86={getItem:k=>localStorage.getItem('ifs-offline-test:'+k),setItem:(k,v)=>localStorage.setItem('ifs-offline-test:'+k,v)};
 let cv=$('#paper'),ctx=cv.getContext('2d',{alpha:false}),renderPpi=300;
 const PX=mm=>mm*renderPpi/25.4;
+// V87–V91: determine the layout from available CSS pixels, not device model.
+function chooseLayout91(w,h,keyboard=false){
+ if(w<600)return 'stack';
+ if(w<1024||h<500||keyboard)return 'split';
+ return w<1440?'rail':'desktop';
+}
+function fitCanvas91(w,h,angle,aw,ah,pad={x:0,y:0}){
+ w=Math.max(1,w);h=Math.max(1,h);
+ const q=((angle%180)+180)%180!==0,rw=q?h:w,rh=q?w:h;
+ return Math.min(Math.max(1,aw-pad.x)/rw,Math.max(1,ah-pad.y)/rh);
+}
+function stagePadding91(el){const c=getComputedStyle(el),n=k=>parseFloat(c[k])||0;return {x:n('paddingLeft')+n('paddingRight')+2,y:n('paddingTop')+n('paddingBottom')+2};}
+
 const OUTPUT_PPIS=[300,450,600,720,1200];
 function outputPpi(){const v=Number($('#outputPpi').value);return OUTPUT_PPIS.includes(v)?v:600;}
 function pdfEncoding(){return $('#pdfEncoding').value==='jpeg'?'jpeg':'lossless';}
@@ -510,7 +523,7 @@ const FONT_FAMILIES={
  maShan:'"Ma Shan Zheng","Kaiti SC","STKaiti","KaiTi","Kaiti TC",serif',
  xiaoWei:'"ZCOOL XiaoWei","Songti SC","SimSun",serif'
 };
-// V86-L: device fonts and user-selected local font files only.
+// V91-L: device fonts and user-selected local font files only.
 const localFontKeys86=['notoSans','notoSerif','plexMono','maShan','xiaoWei'];
 const localFontBase86={...FONT_FAMILIES},localFonts86=new Map();
 let localFontRestore86=null,localFontBusy86=false,localFontDb86=null,localFontStatus86='';
@@ -1992,7 +2005,7 @@ function dOverlay(c,r,w,h,selected=-1){for(const line of r.digitalDoodles){if(!l
  r.digitalStickers.forEach((st,i)=>{const [sw,sh,im]=dStickerMetrics(st,w,h);c.save();c.translate(st.x*w,st.y*h);c.rotate(st.rotate*Math.PI/180);c.globalAlpha=dClamp(st.opacity,5,100,100)/100;if(st.type==='image'){if(im?.complete&&im.naturalWidth)c.drawImage(im,-sw/2,-sh/2,sw,sh);}else if(st.type==='label'){c.fillStyle='#f7e5c1';c.fillRect(-sw/2,-sh/2,sw,sh);c.fillStyle='#55412e';c.font=`600 ${sh*.48}px ${fonts.hand}`;c.textAlign='center';c.textBaseline='middle';c.fillText(st.text,0,0,sw*.9);}else{c.font=`${sw*.85}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(st.text,0,0);}if(i===selected){c.globalAlpha=1;c.strokeStyle='#e9a54b';c.lineWidth=Math.max(1,w/360);c.setLineDash([4,3]);c.strokeRect(-sw/2,-sh/2,sw,sh);c.setLineDash([]);c.fillStyle='#e9a54b';for(const x of [-sw/2,sw/2])for(const y of [-sh/2,sh/2]){c.beginPath();c.arc(x,y,Math.max(3,Math.min(w,h)*.012),0,Math.PI*2);c.fill();}}c.restore();});}
 function drawDigitalInk(){const r=dCurrent(),canvas=$('#dInk');if(!canvas)return;const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);if(r)dOverlay(c,r,canvas.width,canvas.height,dTab==='Sticker'?dSelected:-1);}
 let dViewAngle=0,dViewPercent=100;
-function dViewSizing(){if(!digitalMode)return;const stage=$('#dViewStage'),sheet=$('#dViewSheet'),frame=$('#dViewFrame'),c=$('#dBase'),q=dViewAngle%180!==0,w=c.width||1,h=c.height||1,rw=q?h:w,rh=q?w:h,fit=Math.min(Math.max(1,stage.clientWidth-18)/rw,Math.max(1,stage.clientHeight-8)/rh,420/Math.min(w,h)),scale=fit*dViewPercent/100;sheet.style.width=rw*scale+'px';sheet.style.height=rh*scale+'px';frame.style.width=w*scale+'px';frame.style.height=h*scale+'px';frame.style.transform=`translate(-50%,-50%) rotate(${dViewAngle}deg)`;$('#dViewLabel').textContent=dViewPercent+'% · '+dViewAngle+'°';}
+function dViewSizing(){if(!digitalMode)return;const stage=$('#dViewStage'),sheet=$('#dViewSheet'),frame=$('#dViewFrame'),c=$('#dBase'),q=dViewAngle%180!==0,w=c.width||1,h=c.height||1,rw=q?h:w,rh=q?w:h,fit=fitCanvas91(w,h,dViewAngle,stage.clientWidth,stage.clientHeight,stagePadding91(stage)),scale=fit*dViewPercent/100;sheet.style.width=rw*scale+'px';sheet.style.height=rh*scale+'px';frame.style.width=w*scale+'px';frame.style.height=h*scale+'px';frame.style.transform=`translate(-50%,-50%) rotate(${dViewAngle}deg)`;$('#dViewLabel').textContent=dViewPercent+'% · '+dViewAngle+'°';}
 function dRender(){if(!digitalMode)return;const r=dCurrent(),base=$('#dBase'),overlay=$('#dInk');if(!r){base.width=540;base.height=675;const c=base.getContext('2d');c.fillStyle='#22252b';c.fillRect(0,0,540,675);dText(c,'导入照片，记录回忆',40,350,460,28,'sans-serif','#ded3c8');overlay.width=540;overlay.height=675;dViewSizing();return;}const [w,h]=ratio54(r);try{dBaseRender(base,r,Math.max(1,Math.round(w*.5)),Math.max(1,Math.round(h*.5)));overlay.width=base.width;overlay.height=base.height;dViewSizing();drawDigitalInk();}catch(e){dStatus('数字预览失败：'+e.message);}}
 function syncDigital(){if(!digitalMode)return;const list=dLoaded(),sel=$('#dPhoto');if(!list.includes(dTarget)){dTarget=null;dSelected=-1;gesture=null;}const r=dCurrent();if(shareTarget!==r){shareTarget=r;shareClear();}if(r&&dSelected>=r.digitalStickers.length)dSelected=-1;sel.replaceChildren(new Option(list.length?'选择照片':'尚未导入',''));for(const x of list)sel.add(new Option('照片 '+(records.indexOf(x)+1)+' · '+x.file.name,records.indexOf(x)));sel.value=r?String(records.indexOf(r)):'';
  for(const el of $$('#digitalStudio input,#digitalStudio select,#digitalStudio button'))if(!['dImport','dImportSticker','dClearLib','dCategory','dStickerInput','dOpenProject','dShareNow','dShareDownload','dShareClose'].includes(el.id)&&!el.closest('.dbank'))el.disabled=!r||digitalExporting;
@@ -2038,13 +2051,13 @@ function initReleaseSources85(){
  const bar=$('#appState')?.closest('.appBar');if(!bar)return;
  const panel=document.createElement('div');panel.className='appHelp';panel.id='releaseSources85';panel.hidden=true;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='minor';toggle.textContent='离线测试与字体';toggle.setAttribute('aria-expanded','false');bar.append(toggle);bar.after(panel);
- const title=document.createElement('strong');title.textContent='V86-L · GitHub 直连离线测试';
+ const title=document.createElement('strong');title.textContent='V91-L · GitHub 直连离线测试';
  const info=document.createElement('p');info.textContent='只从当前 GitHub Pages 站点获取应用与更新。照片、EXIF、印戳搜索、滤镜、LUT、贴纸和导出均在本机。测试版草稿与正式版隔离。地标库为内置资料，不提供在线逆地理编码。';
  const test=document.createElement('button');test.className='minor';test.type='button';test.textContent='测试实际网络下载（绕过离线缓存）';
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
  panel.append(title,info,test,status);
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));};
- test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 86.0-L'):name==='sw.js'?text.includes('v86-l.0.0'):text.includes('V86-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
+ test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 91.0-L'):name==='sw.js'?text.includes('v91-l.0.0'):text.includes('V91-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
 }
 function initAppShell(){initReleaseSources85();const status=$('#appState'),install=$('#appInstall'),help=$('#appHelp'),update=$('#appUpdate'),activate=$('#appActivate');let registration=null,installPrompt=null,applying=false;const pwa=document.documentElement.dataset.pwa==='yes';const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const updateStatus=()=>{const label=standalone()?'主屏幕应用':'浏览器';status.textContent=!pwa?'单文件 HTML · 本地编辑':`${label} · ${navigator.onLine?'联网':'离线'} · ${navigator.serviceWorker?.controller?'离线缓存已就绪':'尚未确认离线缓存'}`;};install.onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;try{await prompt.prompt();await prompt.userChoice;}catch(e){}install.textContent='安装说明';updateStatus();}else help.hidden=!help.hidden;};window.addEventListener('beforeinstallprompt',e=>{if(!pwa)return;e.preventDefault();installPrompt=e;install.textContent='安装应用';});window.addEventListener('appinstalled',()=>{installPrompt=null;install.textContent='安装说明';updateStatus();});window.addEventListener('online',updateStatus);window.addEventListener('offline',updateStatus);updateStatus();if(!pwa)return;if(!window.isSecureContext||!('serviceWorker' in navigator)){status.textContent='当前环境无法启用离线缓存，请使用 HTTPS';return;}
 const watch=()=>{activate.hidden=!registration?.waiting;};const watchWorker=worker=>{if(!worker)return;worker.addEventListener('statechange',()=>{watch();updateStatus();if(worker.state==='redundant'&&!navigator.serviceWorker.controller)status.textContent='离线缓存安装未完成，请重新联网打开。';});};navigator.serviceWorker.addEventListener('controllerchange',()=>{updateStatus();watch();if(applying)location.reload();});navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;update.hidden=false;watch();watchWorker(reg.installing);reg.addEventListener('updatefound',()=>watchWorker(reg.installing));updateStatus();}).catch(e=>{status.textContent='离线缓存初始化失败，仍可使用网页：'+e.message;});update.onclick=async()=>{if(!registration)return;try{await registration.update();watch();status.textContent=registration.waiting?'新版已准备，保存项目后可应用。':'更新检查已发起；若有新版将出现应用按钮。';}catch(e){status.textContent='检查更新失败，请联网后重试。';}};activate.onclick=()=>{if(!registration?.waiting||archiveBusy())return;if(records.some(r=>r.file)&&!confirm('应用新版会重新加载，未保存的照片与编辑将丢失。请先保存完整项目。确认继续？'))return;applying=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});};}
@@ -2086,7 +2099,7 @@ async function initDraft(){draftButtons();try{draftDB=await draftOpen();const sn
 let sharedViewAuto=true,sharedViewAngle=0,sharedViewZoom=100,sharedLast=null,sharedLastDeg=null;
 function sharedFrameMode(r){const cap=getPageCapacity(),idx=records.indexOf(r);if(currentLayout&&cap&&idx>=0){const card=cardsForPage(Math.floor(idx/cap))[idx%cap];if(card?.mode)return card.mode;}const f=film();return r.cardOrient==='auto'?(r.autoRotate&&['portrait','landscape'].includes(sourcePhotoDirection(r))?sourcePhotoDirection(r):f.native):r.cardOrient;}
 function frameRotationForRecord(r){const f=film(),mode=sharedFrameMode(r),native=mode===f.native;return effectivePhotoRotation(r,native?f.imgW:f.imgH,native?f.imgH:f.imgW,mode);}
-function sharedViewSizing(){const c=$('#sharedPhotoCanvas'),stage=$('#sharedPhotoStage'),sheet=$('#sharedPhotoSheet');if(!c||!stage||!sheet)return;const q=sharedViewAngle%180!==0,w=c.width||1,h=c.height||1,rw=q?h:w,rh=q?w:h,fit=Math.min(Math.max(1,stage.clientWidth-18)/rw,Math.max(1,stage.clientHeight-8)/rh,1),sc=fit*sharedViewZoom/100;sheet.style.width=rw*sc+'px';sheet.style.height=rh*sc+'px';c.style.width=w*sc+'px';c.style.height=h*sc+'px';c.style.transform=`translate(-50%,-50%) rotate(${sharedViewAngle}deg)`;$('#sharedViewStatus').textContent=sharedViewZoom+'% · '+sharedViewAngle+'°';}
+function sharedViewSizing(){const c=$('#sharedPhotoCanvas'),stage=$('#sharedPhotoStage'),sheet=$('#sharedPhotoSheet');if(!c||!stage||!sheet)return;const q=sharedViewAngle%180!==0,w=c.width||1,h=c.height||1,rw=q?h:w,rh=q?w:h,fit=fitCanvas91(w,h,sharedViewAngle,stage.clientWidth,stage.clientHeight,stagePadding91(stage)),sc=fit*sharedViewZoom/100;sheet.style.width=rw*sc+'px';sheet.style.height=rh*sc+'px';c.style.width=w*sc+'px';c.style.height=h*sc+'px';c.style.transform=`translate(-50%,-50%) rotate(${sharedViewAngle}deg)`;$('#sharedViewStatus').textContent=sharedViewZoom+'% · '+sharedViewAngle+'°';}
 function renderSharedEditor(){const r=selectedPreviewRecord,c=$('#sharedPhotoCanvas');if(!c)return;const controls=$$('#sharedCardMode,#sharedOrientation,#sharedRotateView,#sharedViewReset,#sharedZoomMinus,#sharedZoomPlus,#sharedViewAuto');controls.forEach(el=>el.disabled=!r?.img||archiveBusy());
  const slots=$$('#photoSlots > .slot');for(const node of slots){const selected=Number(node.dataset.slot)===records.indexOf(r)&&!!r?.img;node.classList.toggle('currentPhotoSlot',selected);if(selected&&(r!==sharedLast||node.dataset.editorSeen!=='yes')){const d=node.querySelector('details');if(d)d.open=true;node.dataset.editorSeen='yes';}}
  if(!r?.img){sharedLast=null;sharedLastDeg=null;c.width=540;c.height=340;const t=c.getContext('2d');t.fillStyle='#23262d';t.fillRect(0,0,540,340);t.fillStyle='#d8c9b8';t.font='24px sans-serif';t.textAlign='center';t.fillText('导入照片开始编辑',270,175);$('#sharedOrientStatus').textContent='导入后识别照片横竖方向；竖幅横放时逆时针旋转90°。';sharedViewSizing();return;}
@@ -2219,8 +2232,8 @@ initWorkflow46();
 // Release identity and focused tool navigation. No changes to image or print rendering.
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
- const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L86';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 86.0-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L91';brand.classList.add('releaseBrand');
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 91.0-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2894,7 +2907,7 @@ function initCanvasEditor76(){
   for(const k of keys){const d=k==='orientation'?$('.choice46[data-choice46=orientation]'):$('.currentPhotoSlot .choice46[data-choice46="'+k+'"]');if(d)d.open=true;}
   if(active==='frame'){$('#filmPriority46 details')?.setAttribute('open','');}if(active==='stamp'){const picker=$('.currentPhotoSlot .stampFlow83');picker?.dispatchEvent(new Event('stampfontrefresh71'));}
  }
- function resize76(){if(!head.classList.contains('hasPhoto76'))return;if(digitalMode)dViewSizing();else if(head.dataset.view==='paper')previewSizing();else sharedViewSizing();}
+ function resize76(){if(!head.classList.contains('hasPhoto76'))return;if(head.dataset.view==='digital')dViewSizing();else if(head.dataset.view==='paper')previewSizing();else sharedViewSizing();}
  function thumbnail(r){let uri=thumbCache.get(r.img);if(uri)return uri;try{const c=document.createElement('canvas');c.width=c.height=84;const t=c.getContext('2d'),w=r.img.naturalWidth,h=r.img.naturalHeight,k=Math.max(84/w,84/h);t.drawImage(r.img,(84-w*k)/2,(84-h*k)/2,w*k,h*k);uri=c.toDataURL('image/jpeg',.78);c.width=c.height=1;thumbCache.set(r.img,uri);return uri;}catch(e){return r.url||'';}}
  function sync76(){
   const list=records.filter(r=>r.img),has=list.length>0,dig=digitalMode,selection=selectedPreviewRecord;
@@ -2906,7 +2919,7 @@ function initCanvasEditor76(){
   const sig=list.map(r=>records.indexOf(r)+':'+(r.url||r.file?.name||'')).join('|');
   if(sig!==stripSignature){stripSignature=sig;strip.replaceChildren();for(const [i,r] of list.entries()){const b=btn('','photoThumb76',()=>{if(archiveBusy())return;choosePreviewPhoto(r);requestAnimationFrame(openGroups);});b._record76=r;b.setAttribute('aria-label','选择第 '+(i+1)+' 张照片');const im=create('img');im.src=thumbnail(r);im.alt='';im.draggable=false;b.append(im,create('span','thumbIndex76',String(i+1)));strip.append(b);}const add=btn('＋','thumbAdd76',()=>$('#frontImport').click());add.setAttribute('aria-label','添加照片');strip.append(add);}
   for(const b of strip.querySelectorAll('.photoThumb76')){b.setAttribute('aria-pressed',String(b._record76===selection));b.disabled=archiveBusy();}
-  if(lastSelection!==selection){lastSelection=selection;const b=[...strip.querySelectorAll('.photoThumb76')].find(x=>x._record76===selection);if(b){const left=b.offsetLeft-strip.offsetLeft,right=left+b.offsetWidth;if(left<strip.scrollLeft||right>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,left-strip.clientWidth/2+b.offsetWidth/2);}requestAnimationFrame(openGroups);}
+  if(lastSelection!==selection){lastSelection=selection;const b=[...strip.querySelectorAll('.photoThumb76')].find(x=>x._record76===selection);if(b){const br=b.getBoundingClientRect(),sr=strip.getBoundingClientRect();if(strip.classList.contains('vertical91')){if(br.top<sr.top||br.bottom>sr.bottom)strip.scrollTop+=br.top-sr.top-(sr.height-br.height)/2;}else if(br.left<sr.left||br.right>sr.right)strip.scrollLeft+=br.left-sr.left-(sr.width-br.width)/2;}requestAnimationFrame(openGroups);}
  }
  // A click in the physical metadata band is a direct editing shortcut. Inverse preview rotation accounts for landscape photos.
  $('#sharedPhotoCanvas').addEventListener('click',e=>{
@@ -2955,6 +2968,131 @@ function initCanvasEditor76(){
 initCanvasEditor76();
 initCanvasUX82();
 initLocalFonts86();
+
+function initResponsive91(){
+ const root=$('.container'),head=$('#pinnedPreview'),panel=$('#workflowScroll'),dock=$('.canvasDock76'),strip=$('.photoStrip76'),nav=$('.workflowShortcuts'),bar=head?.querySelector('.workflowBar');
+ if(!root||!head||!panel||!dock||!strip||!nav||!bar)return;
+ const style=document.createElement('style');
+ style.textContent=`
+ html,body{width:100%;max-width:100%;overflow:hidden}
+ .container[data-layout91]{width:100%;max-width:none!important;height:var(--viewH91,100dvh)!important;min-height:0;min-width:0;padding:max(2px,env(safe-area-inset-top,0px)) 8px max(2px,env(safe-area-inset-bottom,0px))!important;margin:0 auto;gap:4px;overflow:hidden}
+ .container[data-layout91] #pinnedPreview{min-width:0;min-height:0;max-width:100%;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:stretch;gap:3px;overflow:hidden;padding:4px;background:#14161b}
+ .container[data-layout91] #pinnedPreview>*{min-width:0;max-width:100%;grid-area:auto!important;flex-shrink:0}
+ .container[data-layout91] #pinnedPreview [hidden],.container[data-layout91] [hidden].canvasDock76,.container[data-layout91] [hidden].photoStrip76{display:none!important}
+ .container[data-layout91] #pinnedPreview .workflowBar{flex-wrap:wrap;gap:4px;min-height:0;align-items:center}
+ .container[data-layout91] #pinnedPreview .releaseBrand{flex:1 1 85px;min-width:0;overflow-wrap:anywhere;font-size:12px}
+ .container[data-layout91] #pinnedPreview #workflowCount{margin-left:0;flex:0 0 auto;font-size:11px}
+ .container[data-layout91] #pinnedPreview .canvasActions76{margin-left:auto}
+ .container[data-layout91] #pinnedPreview .mode46{margin:0;flex-shrink:0}
+ .container[data-layout91] #pinnedPreview .mode46 button{min-height:36px}
+ .container[data-layout91] #pinnedPreview :is(#sharedPhotoStage,#dViewStage,#paperPinned46){flex:1 1 0;min-height:0!important;height:auto!important;max-height:none!important;width:100%;min-width:0;overflow:hidden}
+ .container[data-layout91] #pinnedPreview :is(#sharedPhotoStage,#dViewStage),.container[data-layout91] #paperPinned46 #viewStage{overflow:auto!important;overscroll-behavior:contain;padding:5px;scrollbar-width:thin}
+ .container[data-layout91] #pinnedPreview[data-view=paper] #paperPinned46{display:flex!important;flex-direction:column;gap:3px}
+ .container[data-layout91] #paperPinned46 .pageNavigator,.container[data-layout91] #paperPinned46 #paperViewTools46{flex:none;margin:0}
+ .container[data-layout91] #paperPinned46 #viewStage{flex:1 1 0;min-height:0!important;height:auto!important;max-height:none!important}
+ .container[data-layout91] #pinnedPreview .previewTools{flex:none;overflow-x:auto;overflow-y:hidden;white-space:nowrap;margin:0;min-width:0;scrollbar-width:thin}
+ .container[data-layout91] #pinnedPreview .previewTools button{flex:0 0 auto;min-height:36px}
+ .container[data-layout91] #workflowScroll{min-width:0;min-height:0;max-width:100%;overflow-x:hidden;overflow-y:auto;padding:4px 4px 12px;container-type:inline-size;scroll-padding:56px 0 16px}
+ .container[data-layout91] #workflowScroll .grid{max-width:none!important;width:100%;min-width:0}
+ .container[data-layout91] #workflowScroll .controls{max-width:100%;min-width:0}
+ .container[data-layout91] #workflowScroll :is(input,select,textarea,canvas,details,section){max-width:100%;min-width:0}
+ .container[data-layout91] #workflowScroll :is(.filmNote,.detail,.muted,.stampStatus83,.context76 strong){overflow-wrap:anywhere}
+ .container[data-layout91] #workflowScroll :is(.choice46>summary,.miniBtns,.drow,.line2,.line3){min-width:0}
+ .container[data-layout91] #workflowScroll :is(.miniBtns,.drow){flex-wrap:wrap}
+ .container[data-layout91] #workflowScroll .drow>*{flex:1 1 90px;min-width:0}
+ .container[data-layout91] #workflowScroll :is(.textInput,.select,input[type=text],input[type=search],textarea){font-size:16px}
+ .container[data-layout91] #workflowScroll .context76{z-index:6;top:0;min-width:0;margin:0 0 4px}
+ .container[data-layout91] .context76 strong{min-width:0;flex:1 1 auto}
+ .container[data-layout91] .context76 .scope76{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+ .container[data-layout91] .photoStrip76{flex:none;min-height:0;max-height:68px;overflow-x:auto;overflow-y:hidden}
+ .container[data-layout91] .photoThumb76,.container[data-layout91] .thumbAdd76{min-height:44px;min-width:44px;width:48px;height:48px;flex:0 0 48px}
+ .container[data-layout91] .canvasDock76{min-width:0;min-height:0;max-width:100%;gap:2px;padding:3px;scrollbar-width:thin}
+ .container[data-layout91] .canvasTool76{min-width:49px;flex:1 0 49px;min-height:48px;padding:4px 3px;gap:2px}
+ .container[data-layout91] .canvasTool76[data-tool76=more]{position:sticky;right:0;z-index:2;background:#202228;border-left-color:#51463d}
+ .container[data-layout91] .canvasTool76[data-tool76=more][aria-pressed=true]{background:#493a30}
+ .container[data-layout91] .workflowShortcuts{min-width:0;overflow-x:auto;flex:none}
+ .container[data-layout91] .workflowShortcuts button{min-width:48px;flex:1 0 auto}
+ .container[data-layout91]:not(.hasPhoto76){display:flex!important;flex-direction:column}
+ .container[data-layout91]:not(.hasPhoto76) #pinnedPreview{flex:none}
+ .container[data-layout91]:not(.hasPhoto76) #workflowScroll{flex:1}
+ .container[data-layout91]:not(.hasPhoto76) .guideStart75{max-width:520px;margin:12px auto!important}
+ .container[data-layout91=stack].hasPhoto76{display:flex!important;flex-direction:column}
+ .container[data-layout91=stack].hasPhoto76.idle76 #pinnedPreview{flex:1 1 0}
+ .container[data-layout91=stack].hasPhoto76.editing76 #pinnedPreview{flex:0 1 49%;min-height:min(166px,45%);max-height:49%}
+ .container[data-layout91=stack].hasPhoto76.editing76 #workflowScroll{flex:1 1 0}
+ .container[data-layout91=stack] .canvasDock76{flex:none}
+ .container[data-layout91=split].hasPhoto76{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,42%);grid-template-rows:minmax(0,1fr) auto}
+ .container[data-layout91=split].hasPhoto76 #pinnedPreview{grid-column:1;grid-row:1}
+ .container[data-layout91=split].hasPhoto76 #workflowScroll{grid-column:2;grid-row:1}
+ .container[data-layout91=split].hasPhoto76 .canvasDock76{grid-column:1/-1;grid-row:2}
+ .container[data-layout91=split].hasPhoto76.idle76 #pinnedPreview{grid-column:1/-1}
+ .container[data-layout91=rail].hasPhoto76{display:grid!important;grid-template-columns:68px minmax(0,1fr) clamp(300px,33vw,440px);grid-template-rows:minmax(0,1fr)}
+ .container[data-layout91=rail].hasPhoto76 .canvasDock76{grid-column:1;grid-row:1}
+ .container[data-layout91=rail].hasPhoto76 #pinnedPreview{grid-column:2;grid-row:1}
+ .container[data-layout91=rail].hasPhoto76 #workflowScroll{grid-column:3;grid-row:1}
+ .container[data-layout91=rail].hasPhoto76.idle76 #pinnedPreview{grid-column:2/-1}
+ .container[data-layout91=desktop].hasPhoto76{display:grid!important;grid-template-columns:74px 118px minmax(0,1fr) clamp(340px,29vw,480px);grid-template-rows:minmax(0,1fr)}
+ .container[data-layout91=desktop].hasPhoto76 .canvasDock76{grid-column:1;grid-row:1}
+ .container[data-layout91=desktop].hasPhoto76 .photoStrip76.vertical91{grid-column:2;grid-row:1}
+ .container[data-layout91=desktop].hasPhoto76 #pinnedPreview{grid-column:3;grid-row:1}
+ .container[data-layout91=desktop].hasPhoto76 #workflowScroll{grid-column:4;grid-row:1}
+ .container[data-layout91=desktop].hasPhoto76.idle76 #pinnedPreview{grid-column:3/-1}
+ .container[data-layout91=desktop] .photoStrip76.vertical91{flex-direction:column;align-items:center;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;max-height:none;gap:8px;padding:8px 4px;border-right:1px solid #45434a;background:#191a1f}
+ .container[data-layout91=desktop] .photoStrip76.vertical91 :is(.photoThumb76,.thumbAdd76){width:90px;height:90px;flex:0 0 90px}
+ .container:is([data-layout91=rail],[data-layout91=desktop]).hasPhoto76 .canvasDock76{flex-direction:column;overflow-x:hidden;overflow-y:auto;align-items:stretch;border-top:0;border-right:1px solid #45434a}
+ .container:is([data-layout91=rail],[data-layout91=desktop]).hasPhoto76 .canvasTool76{flex:0 0 auto;min-width:0;min-height:54px;white-space:normal}
+ .container:is([data-layout91=rail],[data-layout91=desktop]) .canvasTool76[data-tool76=more]{position:sticky;bottom:0;right:auto}
+ .container[data-layout91].hasPhoto76:has(#workflowScroll[data-tool76=all]):not([data-layout91=stack]) .workflowShortcuts{grid-column:1/-1;grid-row:3}
+ .container[data-layout91].hasPhoto76:has(#workflowScroll[data-tool76=all]):is([data-layout91=rail],[data-layout91=desktop]){grid-template-rows:minmax(0,1fr) 0px auto}
+ .container[data-compact91=true] #pinnedPreview .releaseBrand{display:none}
+ .container[data-compact91=true] #pinnedPreview .mode46 button{min-height:32px}
+ .container[data-compact91=true] #pinnedPreview .previewTools button{min-height:32px;padding:3px 6px}
+ .container[data-compact91=true] #pinnedPreview .photoStrip76:not(.vertical91) :is(.photoThumb76,.thumbAdd76){height:44px;flex-basis:44px}
+ .container[data-keyboard91=true].hasPhoto76.editing76 #pinnedPreview :is(.mode46,.previewTools,.photoStrip76,.multiPanel82,#message,#paperViewTools46){display:none!important}
+ .container[data-keyboard91=true].hasPhoto76.editing76 .canvasDock76{display:none!important}
+ .container[data-keyboard91=true][data-layout91=stack].editing76 #pinnedPreview{flex:0 1 31%;min-height:54px;max-height:31%}
+ .container[data-keyboard91=true][data-layout91=split].editing76{grid-template-rows:minmax(0,1fr)}
+ .container[data-keyboard91=true] #workflowScroll .context76{position:relative}
+ @container (max-width:330px){#workflowScroll .line3,#workflowScroll .line2{grid-template-columns:minmax(0,1fr)}#workflowScroll .visualBank82{grid-template-columns:repeat(2,minmax(0,1fr))}#workflowScroll .frameBank82{grid-template-columns:repeat(2,minmax(0,1fr))}#workflowScroll .guideTasks75{grid-template-columns:1fr}#workflowScroll .stampResults83{grid-template-columns:repeat(2,minmax(0,1fr))}#workflowScroll .context76{flex-wrap:wrap}}
+ @container (min-width:400px){#workflowScroll .visualBank82{grid-template-columns:repeat(3,minmax(0,1fr))}#workflowScroll .frameBank82{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ @media(pointer:coarse){.container[data-layout91] :is(.canvasTool76,.canvasActions76 button,.context76 button,.photoThumb76,.thumbAdd76){min-height:44px}}
+ @media(prefers-reduced-motion:reduce){.container[data-layout91] *{scroll-behavior:auto!important;transition:none!important}}
+ `;
+ document.head.append(style);
+ const media=window.matchMedia?.('(pointer: coarse)');const vv=window.visualViewport;
+ let last='',lastMode='',raf=0,fitRaf=0,focusTimer=0,maxViewH=0,focusStartH=0;
+ const label=document.createElement('p');label.className='filmNote';label.id='responsiveStatus91';label.setAttribute('role','status');$('#releaseSources85')?.prepend(label);
+ function textFocus(){const e=document.activeElement;return e instanceof HTMLElement&&(e.isContentEditable||e.matches('textarea,input:not([type=button]):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=submit]):not([type=reset]):not([type=hidden])'));}
+ function fit(){fitRaf=0;if(!root.classList.contains('hasPhoto76'))return;const v=head.dataset.view,stage=v==='paper'?$('#viewStage'):v==='digital'?$('#dViewStage'):$('#sharedPhotoStage');if(!stage||stage.clientWidth<2||stage.clientHeight<2)return;if(v==='paper')previewSizing();else if(v==='digital')dViewSizing();else sharedViewSizing();}
+ function queueFit(){if(!fitRaf)fitRaf=requestAnimationFrame(fit);}
+ function ensureFocus(){if(!textFocus())return;const el=document.activeElement;if(!panel.contains(el))return;const p=panel.getBoundingClientRect(),b=el.getBoundingClientRect(),top=p.top+10,bottom=p.bottom-12;if(b.bottom>bottom)panel.scrollTop+=b.bottom-bottom;else if(b.top<top)panel.scrollTop+=b.top-top;}
+ function sync(){
+  raf=0;const width=Math.max(1,document.documentElement.clientWidth||window.innerWidth),normalScale=!vv||Math.abs(vv.scale-1)<.03;
+  const height=Math.max(1,Math.floor(normalScale&&vv?Math.min(window.innerHeight,vv.height):window.innerHeight));
+  const focused=textFocus();if(!focused)maxViewH=height;
+  const keyboard=!!(focused&&normalScale&&(Math.max(window.innerHeight,maxViewH,focusStartH)-height>110));
+  const layout=chooseLayout91(width,height,keyboard),has=root.classList.contains('hasPhoto76');
+  const signature=[width,height,layout,keyboard,has].join('|');
+  if(signature!==last){last=signature;root.dataset.layout91=layout;root.dataset.keyboard91=String(keyboard);root.dataset.compact91=String(height<530||width<360);root.style.setProperty('--viewH91',height+'px');
+   const vertical=has&&layout==='desktop';if(vertical!==strip.classList.contains('vertical91')){strip.classList.toggle('vertical91',vertical);if(vertical)root.insertBefore(strip,head);else head.insertBefore(strip,head.querySelector('.multiPanel82')||null);strip.scrollTop=strip.scrollLeft=0;const selected=strip.querySelector('[aria-pressed=true]');if(selected){const b=selected.getBoundingClientRect(),p=strip.getBoundingClientRect();if(vertical)strip.scrollTop=Math.max(0,b.top-p.top);else strip.scrollLeft=Math.max(0,b.left-p.left);}}
+   const names={stack:'单栏',split:'左右双栏',rail:'三栏工作区',desktop:'桌面工作区'};label.textContent='自适应布局：'+names[layout]+' · '+width+' × '+height+' CSS px'+(keyboard?' · 键盘避让':'')+(media?.matches?' · 触控':'');
+   if(keyboard){clearTimeout(focusTimer);focusTimer=setTimeout(ensureFocus,120);}
+  }
+  const tool=panel.dataset.tool76||'idle';if(tool!==lastMode){lastMode=tool;const selected=dock.querySelector('[aria-pressed=true]');if(selected){const a=selected.getBoundingClientRect(),b=dock.getBoundingClientRect();if(layout==='rail'||layout==='desktop'){if(a.bottom>b.bottom-55||a.top<b.top)dock.scrollTop+=a.top-b.top-10;}else if(a.right>b.right-52||a.left<b.left)dock.scrollLeft+=a.left-b.left-10;}}
+  queueFit();
+ }
+ function schedule(){if(!raf)raf=requestAnimationFrame(sync);}
+ window.addEventListener('resize',schedule,{passive:true});window.addEventListener('orientationchange',schedule,{passive:true});vv?.addEventListener('resize',schedule,{passive:true});vv?.addEventListener('scroll',schedule,{passive:true});media?.addEventListener?.('change',schedule);
+ document.addEventListener('focusin',()=>{if(textFocus()){focusStartH=Math.max(maxViewH,window.innerHeight);schedule();clearTimeout(focusTimer);focusTimer=setTimeout(ensureFocus,180);}},true);
+ document.addEventListener('focusout',()=>{clearTimeout(focusTimer);schedule();},true);
+ new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class']});new MutationObserver(schedule).observe(head,{attributes:true,attributeFilter:['data-view','data-tool76']});new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['data-tool76']});
+ if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(queueFit);for(const n of [head,$('#sharedPhotoStage'),$('#dViewStage'),$('#viewStage')])if(n)ro.observe(n);}
+ // Keyboard shortcut is restricted to the editor; do not override native undo in text fields.
+ document.addEventListener('keydown',e=>{if(e.defaultPrevented||archiveBusy()||!root.classList.contains('hasPhoto76')||textFocus()||e.altKey||!(e.ctrlKey||e.metaKey)||!['z','y'].includes(e.key.toLowerCase()))return;const redo=e.shiftKey||e.key.toLowerCase()==='y',buttons=bar.querySelectorAll('.canvasActions76 button');const button=buttons[redo?1:0];if(button&&!button.disabled){e.preventDefault();button.click();}});
+ sync();
+}
+initResponsive91();
+
 
 
 
