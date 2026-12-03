@@ -414,7 +414,7 @@ let cv=$('#paper'),ctx=cv.getContext('2d',{alpha:false}),renderPpi=300;
 const PX=mm=>mm*renderPpi/25.4;
 // V87–V91: determine the layout from available CSS pixels, not device model.
 function chooseLayout91(w,h,keyboard=false){
- if(w<600)return 'stack';
+ if(w<600||h<250&&w<760)return 'stack';
  if(w<1024||h<500||keyboard)return 'split';
  return w<1440?'rail':'desktop';
 }
@@ -2987,7 +2987,7 @@ function initResponsive91(){
  .container[data-layout91] #pinnedPreview .mode46 button{min-height:36px}
  .container[data-layout91] #pinnedPreview :is(#sharedPhotoStage,#dViewStage,#paperPinned46){flex:1 1 0;min-height:0!important;height:auto!important;max-height:none!important;width:100%;min-width:0;overflow:hidden}
  .container[data-layout91] #pinnedPreview :is(#sharedPhotoStage,#dViewStage),.container[data-layout91] #paperPinned46 #viewStage{overflow:auto!important;overscroll-behavior:contain;padding:5px;scrollbar-width:thin}
- .container[data-layout91] #pinnedPreview[data-view=paper] #paperPinned46{display:flex!important;flex-direction:column;gap:3px}
+ .container[data-layout91].hasPhoto76 #pinnedPreview[data-view=paper] #paperPinned46{display:flex!important;flex-direction:column;gap:3px}
  .container[data-layout91] #paperPinned46 .pageNavigator,.container[data-layout91] #paperPinned46 #paperViewTools46{flex:none;margin:0}
  .container[data-layout91] #paperPinned46 #viewStage{flex:1 1 0;min-height:0!important;height:auto!important;max-height:none!important}
  .container[data-layout91] #pinnedPreview .previewTools{flex:none;overflow-x:auto;overflow-y:hidden;white-space:nowrap;margin:0;min-width:0;scrollbar-width:thin}
@@ -3053,6 +3053,13 @@ function initResponsive91(){
  .container[data-keyboard91=true][data-layout91=stack].editing76 #pinnedPreview{flex:0 1 31%;min-height:54px;max-height:31%}
  .container[data-keyboard91=true][data-layout91=split].editing76{grid-template-rows:minmax(0,1fr)}
  .container[data-keyboard91=true] #workflowScroll .context76{position:relative}
+ .container[data-layout91].hasPhoto76.editing76 #pinnedPreview #message{max-height:2.8em;flex-shrink:1}
+ .container[data-layout91] #pinnedPreview.empty75 :is(.workflowFrameView,.workflowPaperView,.workflowDigitalView,.previewTools,.photoStrip76){display:none!important}
+ .container[data-layout91] .multiPanel82{max-height:28%;overflow-y:auto;flex-shrink:1!important}
+ .container[data-layout91=stack] #pinnedPreview .workflowBar .canvasActions76{flex:0 1 auto;min-width:0}
+ .container[data-keyboard91=true][data-layout91=stack].editing76 #pinnedPreview{overflow:hidden}
+ .container[data-keyboard91=true][data-layout91=stack].editing76 #pinnedPreview .workflowBar{flex-wrap:nowrap;overflow-x:auto}
+ .container[data-layout91] #workflowScroll .choice46>summary strong{white-space:normal;flex:0 1 auto}
  @container (max-width:330px){#workflowScroll .line3,#workflowScroll .line2{grid-template-columns:minmax(0,1fr)}#workflowScroll .visualBank82{grid-template-columns:repeat(2,minmax(0,1fr))}#workflowScroll .frameBank82{grid-template-columns:repeat(2,minmax(0,1fr))}#workflowScroll .guideTasks75{grid-template-columns:1fr}#workflowScroll .stampResults83{grid-template-columns:repeat(2,minmax(0,1fr))}#workflowScroll .context76{flex-wrap:wrap}}
  @container (min-width:400px){#workflowScroll .visualBank82{grid-template-columns:repeat(3,minmax(0,1fr))}#workflowScroll .frameBank82{grid-template-columns:repeat(4,minmax(0,1fr))}}
  @media(pointer:coarse){.container[data-layout91] :is(.canvasTool76,.canvasActions76 button,.context76 button,.photoThumb76,.thumbAdd76){min-height:44px}}
@@ -3067,18 +3074,18 @@ function initResponsive91(){
  function queueFit(){if(!fitRaf)fitRaf=requestAnimationFrame(fit);}
  function ensureFocus(){if(!textFocus())return;const el=document.activeElement;if(!panel.contains(el))return;const p=panel.getBoundingClientRect(),b=el.getBoundingClientRect(),top=p.top+10,bottom=p.bottom-12;if(b.bottom>bottom)panel.scrollTop+=b.bottom-bottom;else if(b.top<top)panel.scrollTop+=b.top-top;}
  function sync(){
-  raf=0;const width=Math.max(1,document.documentElement.clientWidth||window.innerWidth),normalScale=!vv||Math.abs(vv.scale-1)<.03;
+  raf=0;const width=Math.max(1,Math.floor(root.clientWidth||document.documentElement.clientWidth||window.innerWidth)),normalScale=!vv||Math.abs(vv.scale-1)<.03;
   const height=Math.max(1,Math.floor(normalScale&&vv?Math.min(window.innerHeight,vv.height):window.innerHeight));
   const focused=textFocus();if(!focused)maxViewH=height;
   const keyboard=!!(focused&&normalScale&&(Math.max(window.innerHeight,maxViewH,focusStartH)-height>110));
   const layout=chooseLayout91(width,height,keyboard),has=root.classList.contains('hasPhoto76');
   const signature=[width,height,layout,keyboard,has].join('|');
   if(signature!==last){last=signature;root.dataset.layout91=layout;root.dataset.keyboard91=String(keyboard);root.dataset.compact91=String(height<530||width<360);root.style.setProperty('--viewH91',height+'px');
-   const vertical=has&&layout==='desktop';if(vertical!==strip.classList.contains('vertical91')){strip.classList.toggle('vertical91',vertical);if(vertical)root.insertBefore(strip,head);else head.insertBefore(strip,head.querySelector('.multiPanel82')||null);strip.scrollTop=strip.scrollLeft=0;const selected=strip.querySelector('[aria-pressed=true]');if(selected){const b=selected.getBoundingClientRect(),p=strip.getBoundingClientRect();if(vertical)strip.scrollTop=Math.max(0,b.top-p.top);else strip.scrollLeft=Math.max(0,b.left-p.left);}}
+   const vertical=has&&layout==='desktop';if(vertical!==strip.classList.contains('vertical91')){strip.classList.toggle('vertical91',vertical);if(vertical)root.insertBefore(strip,head);else head.insertBefore(strip,head.querySelector('.multiPanel82')||null);strip.scrollTop=strip.scrollLeft=0;const selected=[...strip.querySelectorAll('.photoThumb76')].find(b=>b._record76===selectedPreviewRecord)||strip.querySelector('[aria-pressed=true]');if(selected){const b=selected.getBoundingClientRect(),p=strip.getBoundingClientRect();if(vertical)strip.scrollTop=Math.max(0,b.top-p.top);else strip.scrollLeft=Math.max(0,b.left-p.left);}}
    const names={stack:'单栏',split:'左右双栏',rail:'三栏工作区',desktop:'桌面工作区'};label.textContent='自适应布局：'+names[layout]+' · '+width+' × '+height+' CSS px'+(keyboard?' · 键盘避让':'')+(media?.matches?' · 触控':'');
    if(keyboard){clearTimeout(focusTimer);focusTimer=setTimeout(ensureFocus,120);}
   }
-  const tool=panel.dataset.tool76||'idle';if(tool!==lastMode){lastMode=tool;const selected=dock.querySelector('[aria-pressed=true]');if(selected){const a=selected.getBoundingClientRect(),b=dock.getBoundingClientRect();if(layout==='rail'||layout==='desktop'){if(a.bottom>b.bottom-55||a.top<b.top)dock.scrollTop+=a.top-b.top-10;}else if(a.right>b.right-52||a.left<b.left)dock.scrollLeft+=a.left-b.left-10;}}
+  const tool=panel.dataset.tool76||'idle';if(tool+'|'+layout!==lastMode){lastMode=tool+'|'+layout;const selected=dock.querySelector('[aria-pressed=true]');if(selected){const a=selected.getBoundingClientRect(),b=dock.getBoundingClientRect();if(layout==='rail'||layout==='desktop'){if(a.bottom>b.bottom-55||a.top<b.top)dock.scrollTop+=a.top-b.top-10;}else if(a.right>b.right-52||a.left<b.left)dock.scrollLeft+=a.left-b.left-10;}}
   queueFit();
  }
  function schedule(){if(!raf)raf=requestAnimationFrame(sync);}
