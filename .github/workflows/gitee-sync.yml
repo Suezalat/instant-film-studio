@@ -1,8 +1,6 @@
 name: Sync main to Gitee
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.repository == 'Suezalat/instant-film-studio' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.GITEE_MIRROR_ENABLED == 'true')
+    if: github.repository == 'Suezalat/instant-film-studio' && github.ref == 'refs/heads/main' && vars.GITEE_MIRROR_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
