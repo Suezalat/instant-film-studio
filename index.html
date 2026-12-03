@@ -2014,7 +2014,7 @@ function initShare(){ $('#dSharePrepare').onclick=sharePrepare;$('#dShareClose')
 // V85: alternate release origins are explicit, never downloaded or executed by the app.
 function initReleaseSources85(){
  const bar=$('#appState')?.closest('.appBar');if(!bar)return;
- const panel=document.createElement('div');panel.className='appHelp';panel.hidden=true;
+ const panel=document.createElement('div');panel.className='appHelp';panel.id='releaseSources85';panel.hidden=true;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='minor';toggle.textContent='更新来源';toggle.setAttribute('aria-expanded','false');bar.append(toggle);bar.after(panel);
  const heading=document.createElement('strong');heading.textContent='应用发布与代码获取';panel.append(heading);
  const note=document.createElement('p');note.textContent='国内备用站点须经正式配置后才会开放。不同站点的本机草稿独立，切换前请保存完整项目。';panel.append(note);
@@ -2131,7 +2131,7 @@ function initWorkflow44(){
  const batchSubs=['#batchRotate90','#captionSettings','#frameStyleBox','#filmBox'].map(s=>$(s).closest('div.box'));
  const shortcuts=document.createElement('nav');shortcuts.className='workflowShortcuts';shortcuts.setAttribute('aria-label','制作步骤');for(const [g,name] of [[edit,'编辑'],[paper,'相纸'],[batch,'批量'],[output,'输出'],[project,'项目']]){const b=document.createElement('button');b.type='button';b.className='minor';b.textContent=name;b.onclick=()=>quickJump(g);shortcuts.append(b);}
  importBtn.addEventListener('click',()=>{if(!archiveBusy())scroll.scrollTop=0;});root.append(shortcuts);panel.append(edit,paper,batch,output,project,maintenance);edit.append(top);paper.append(filmPanel,paperPanel);batch.append($('#archiveGlobal'),batchPanel,...batchSubs);output.append($('.modeSwitch'),preview);const phys=document.createElement('div');phys.id='physicalOutput';phys.append(outputPanel,crop,actions,help);output.append(phys);head.append($('#message'));project.append($('#projectBox'),$('#draftPanel'),$('#printJobBox'));maintenance.append($('#calibrationBox'));
- const settings=document.createElement('details');settings.id='workflowSettings';settings.innerHTML='<summary>应用安装与更新</summary>';settings.append($('.appBar'),$('#appHelp'));maintenance.append(settings,$('.foldActions'));
+ const settings=document.createElement('details');settings.id='workflowSettings';settings.innerHTML='<summary>应用安装与更新</summary>';settings.append($('.appBar'),$('#appHelp'),$('#releaseSources85'));maintenance.append(settings,$('.foldActions'));
  // Remove only empty wrappers; keep all legacy controls and their handlers.
  const old=panel.querySelector(':scope > .secHead');if(old)old.hidden=true;for(const n of [...panel.children])if(n.tagName==='SECTION'&&n.classList.contains('box')&&!n.querySelector('input,button,select,textarea,canvas'))n.hidden=true;
  // Split mixed legacy groups at their existing boundaries; keep IDs and event bindings.
