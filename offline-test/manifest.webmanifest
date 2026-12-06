@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Instant Film Studio · V91-L 离线测试",
-  "short_name": "Film L91",
+  "name": "Instant Film Studio · V92-L 实体打印测试",
+  "short_name": "Film L92",
   "lang": "zh-CN",
-  "description": "胶片风格纪念照片、手写涂鸦与高清实体打印",
+  "description": "胶片风格实体照片、相纸排版与高清打印",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
