@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>Instant Film Studio · V91-L 离线测试</title>
+<title>Instant Film Studio · V92-L 实体打印测试</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -2010,7 +2010,8 @@ function dRender(){if(!digitalMode)return;const r=dCurrent(),base=$('#dBase'),ov
 function syncDigital(){if(!digitalMode)return;const list=dLoaded(),sel=$('#dPhoto');if(!list.includes(dTarget)){dTarget=null;dSelected=-1;gesture=null;}const r=dCurrent();if(shareTarget!==r){shareTarget=r;shareClear();}if(r&&dSelected>=r.digitalStickers.length)dSelected=-1;sel.replaceChildren(new Option(list.length?'选择照片':'尚未导入',''));for(const x of list)sel.add(new Option('照片 '+(records.indexOf(x)+1)+' · '+x.file.name,records.indexOf(x)));sel.value=r?String(records.indexOf(r)):'';
  for(const el of $$('#digitalStudio input,#digitalStudio select,#digitalStudio button'))if(!['dImport','dImportSticker','dClearLib','dCategory','dStickerInput','dOpenProject','dShareNow','dShareDownload','dShareClose'].includes(el.id)&&!el.closest('.dbank'))el.disabled=!r||digitalExporting;
  if(r){for(const [id,k] of Object.entries({dFormat:'digitalFormat',dTheme:'digitalTheme',dTemplate:'digitalTemplate',dTitle:'digitalTitle',dSubtitle:'digitalSubtitle',dFont:'digitalFont',dFilm:'filmPreset'}))if(document.activeElement!==$('#'+id))$('#'+id).value=r[k];$('#dHideNumber').checked=r.digitalHideNumber;$('#dStrength').value=r.filmStrength??75;$('#dStrengthV').textContent=$('#dStrength').value+'%';$('#dLut').innerHTML=lutSelectOptions(r.lutId||'');$('#dLut').value=r.lutId||'';dStatus(`第 ${records.indexOf(r)+1} 张 · ${ratio54(r).join(' × ')} px`);}else dStatus('先导入照片。');dRender();}
-function dSetMode(on){if(archiveBusy())return;digitalMode=on;document.body.dataset.output=on?'digital':'print';$('#modePrint').setAttribute('aria-pressed',String(!on));$('#modeDigital').setAttribute('aria-pressed',String(on));$('#digitalStudio').hidden=!on;$('#printStudio').open=false;sharedLastDeg=null;gesture=null;reconcileSelection();buildSlots();draw();previewSizing();}
+const PRINT_ONLY92=true;
+function dSetMode(on){if(archiveBusy()||(PRINT_ONLY92&&on))return;digitalMode=on;document.body.dataset.output=on?'digital':'print';$('#modePrint').setAttribute('aria-pressed',String(!on));$('#modeDigital').setAttribute('aria-pressed',String(on));$('#digitalStudio').hidden=!on;$('#printStudio').open=false;sharedLastDeg=null;gesture=null;reconcileSelection();buildSlots();draw();previewSizing();}
 function dSelectTab(tab){dTab=tab;for(const k of ['Style','Text','Pen','Sticker']){$('#d'+k+'Panel').hidden=k!==tab;$('#d'+k+'Tab').setAttribute('aria-pressed',String(k===tab));}$('#dInk').style.touchAction=['Pen','Sticker'].includes(tab)?'none':'pan-y';drawDigitalInk();}
 function dSelectSticker(i){dSelected=i;const s=dCurrent()?.digitalStickers[i];if(s){$('#dStickerSize').value=Math.round(s.size*100);$('#dStickerAngle').value=s.rotate;}drawDigitalInk();}
 function dAddSticker(st){const r=dCurrent();if(!r||digitalExporting)return;if(r.digitalStickers.length>=48)return dStatus('单张最多48个贴纸。');r.digitalStickers.push({...st,x:.5,y:.5,size:.15,rotate:0});dSelectSticker(r.digitalStickers.length-1);}
@@ -2057,7 +2058,7 @@ function initReleaseSources85(){
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
  panel.append(title,info,test,status);
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));};
- test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 91.0-L'):name==='sw.js'?text.includes('v91-l.0.0'):text.includes('V91-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
+ test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 92.0-L'):name==='sw.js'?text.includes('v91-l.0.0'):text.includes('V91-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
 }
 function initAppShell(){initReleaseSources85();const status=$('#appState'),install=$('#appInstall'),help=$('#appHelp'),update=$('#appUpdate'),activate=$('#appActivate');let registration=null,installPrompt=null,applying=false;const pwa=document.documentElement.dataset.pwa==='yes';const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const updateStatus=()=>{const label=standalone()?'主屏幕应用':'浏览器';status.textContent=!pwa?'单文件 HTML · 本地编辑':`${label} · ${navigator.onLine?'联网':'离线'} · ${navigator.serviceWorker?.controller?'离线缓存已就绪':'尚未确认离线缓存'}`;};install.onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;try{await prompt.prompt();await prompt.userChoice;}catch(e){}install.textContent='安装说明';updateStatus();}else help.hidden=!help.hidden;};window.addEventListener('beforeinstallprompt',e=>{if(!pwa)return;e.preventDefault();installPrompt=e;install.textContent='安装应用';});window.addEventListener('appinstalled',()=>{installPrompt=null;install.textContent='安装说明';updateStatus();});window.addEventListener('online',updateStatus);window.addEventListener('offline',updateStatus);updateStatus();if(!pwa)return;if(!window.isSecureContext||!('serviceWorker' in navigator)){status.textContent='当前环境无法启用离线缓存，请使用 HTTPS';return;}
 const watch=()=>{activate.hidden=!registration?.waiting;};const watchWorker=worker=>{if(!worker)return;worker.addEventListener('statechange',()=>{watch();updateStatus();if(worker.state==='redundant'&&!navigator.serviceWorker.controller)status.textContent='离线缓存安装未完成，请重新联网打开。';});};navigator.serviceWorker.addEventListener('controllerchange',()=>{updateStatus();watch();if(applying)location.reload();});navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;update.hidden=false;watch();watchWorker(reg.installing);reg.addEventListener('updatefound',()=>watchWorker(reg.installing));updateStatus();}).catch(e=>{status.textContent='离线缓存初始化失败，仍可使用网页：'+e.message;});update.onclick=async()=>{if(!registration)return;try{await registration.update();watch();status.textContent=registration.waiting?'新版已准备，保存项目后可应用。':'更新检查已发起；若有新版将出现应用按钮。';}catch(e){status.textContent='检查更新失败，请联网后重试。';}};activate.onclick=()=>{if(!registration?.waiting||archiveBusy())return;if(records.some(r=>r.file)&&!confirm('应用新版会重新加载，未保存的照片与编辑将丢失。请先保存完整项目。确认继续？'))return;applying=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});};}
@@ -2232,8 +2233,8 @@ initWorkflow46();
 // Release identity and focused tool navigation. No changes to image or print rendering.
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
- const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L91';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 91.0-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L92';brand.classList.add('releaseBrand');
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 92.0-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2696,11 +2697,11 @@ function initGuide75(){
  tabs.organize.classList.add('secondary75');tabs.project.classList.add('secondary75');
  $('#modePrint').textContent='制作打印照片';$('#modeDigital').textContent='制作数字照片';$('#frontImport').textContent='添加照片';
  const start=make('section','guideStart75');start.setAttribute('aria-label','开始制作');
- const intro=make('p','','添加照片后，选择相框、胶片滤镜和纪念文字，最后保存或打印。');
+ const intro=make('p','','导入照片，选择实际相框尺寸和胶片风格，确认整页排版后打印或导出。');
  const importBtn=make('button','primary','选择照片');importBtn.type='button';importBtn.onclick=()=>$('#frontImport').click();
  const restore=make('button','minor','打开已保存的项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
  const recover=make('button','minor','恢复本机草稿');recover.type='button';recover.onclick=()=>go('project','#draftPanel');
- start.append(make('h2','','开始制作'),intro,importBtn,make('p','guideSteps75','1 添加照片 → 2 编辑 → 3 保存成品'),restore,recover);scroll.prepend(start);
+ start.append(make('h2','','制作实体照片'),intro,importBtn,make('p','guideSteps75','1 导入照片 → 2 编辑相框 → 3 排版打印'),restore,recover);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}
  function go(k,target,tab){tabs[k].click();if(tab)dSelectTab(tab);requestAnimationFrame(()=>{const el=typeof target==='function'?target():target?$(target):null;jump(el);});}
@@ -3099,6 +3100,37 @@ function initResponsive91(){
  sync();
 }
 initResponsive91();
+// V92-L: retain digital data and implementation, disable digital workflow.
+function initPrintFirst92(){
+ if(!PRINT_ONLY92)return;
+ const root=$('.container'),head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts');
+ if(!root||!head||!scroll||!nav)return;
+ root.dataset.printOnly92='true';
+ for(const e of [$('.modeSwitch'),nav.querySelector('button[aria-label="数字纪念装饰"]'),$('#modeDigital')])if(e){e.hidden=true;e.setAttribute('inert','');}
+ const style=document.createElement('style');
+ style.textContent=`
+ .container[data-print-only92] #pinnedPreview .modeSwitch,.container[data-print-only92] .workflowShortcuts button[aria-label="数字纪念装饰"]{display:none!important}
+ .container[data-print-only92]:not(.hasPhoto76) #pinnedPreview #workflowViewToggle{display:none!important}
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:12px!important}
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{width:100%;max-width:480px;margin:auto!important;padding:clamp(16px,4vw,28px);box-sizing:border-box}
+ .container[data-print-only92] .guideStart75 .guideSteps75{line-height:1.7}
+ .container[data-print-only92][data-layout91=stack].hasPhoto76.editing76:not([data-keyboard91=true]) #pinnedPreview{flex:0 1 52%;max-height:52%;min-height:min(150px,42%)}
+ .container[data-print-only92][data-layout91=stack][data-compact91=true].hasPhoto76.editing76:not([data-keyboard91=true]) #pinnedPreview{flex:0 1 42%;max-height:42%;min-height:0}
+ .container[data-print-only92][data-layout91=rail].hasPhoto76{grid-template-columns:68px minmax(0,1fr) clamp(280px,30vw,410px)}
+ .container[data-print-only92][data-layout91=desktop].hasPhoto76{grid-template-columns:74px 108px minmax(0,1fr) clamp(320px,27vw,440px)}
+ @media(min-width:760px) and (min-height:500px){
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,1fr);gap:12px 36px;align-items:center;max-width:900px;padding:clamp(28px,5vw,64px)}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{grid-column:1;grid-row:1;font-size:clamp(26px,3vw,42px);margin:0}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 p:not(.guideSteps75){grid-column:1;grid-row:2;font-size:16px;line-height:1.8;margin:0}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 .guideSteps75{grid-column:1;grid-row:3;text-align:left;margin:0}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button{grid-column:2;margin:0;min-height:48px}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button.primary{grid-row:1}
+ }
+ @media(max-height:499px){.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{justify-content:flex-start}.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{margin:0 auto!important}}
+ `;
+ document.head.append(style);
+}
+initPrintFirst92();
 
 
 
