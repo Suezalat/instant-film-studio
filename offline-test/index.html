@@ -1360,7 +1360,7 @@ function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[]){
  const ppi=outputPpi(),fits=outputFits(L,ppi),compatible=OUTPUT_PPIS.filter(p=>p<ppi&&outputFits(L,p)).pop();
  summary.textContent=total?`${total} 张 · ${pages} 张打印纸 · 成品 ${dimStr(film().w)}×${dimStr(film().h)} mm · 纸面成品面积占比 ${usage.toFixed(1)}%`:'尚未导入照片。';
  warning.textContent=[pending?`${pending} 张照片尚未解码`:'',bad.length?`第 ${bad.join('、')} 页方向不匹配`:'',outside.length?`第 ${outside.join('、')} 页超出纸面`:'',risk.length?`第 ${risk.join('、')} 页存在预计进纸截断风险`:'',!fits?'当前分辨率超出本机画布限制':''].filter(Boolean).join('；')||(total?'未发现当前几何配置问题；打印机实际误差仍需试印。':'');
- if(!fits&&compatible){fallback.textContent=`改用 ${compatible} PPI`;fallback.hidden=false;fallback.onclick=()=>{if(archiveBusy())return;$('#outputPpi').value=String(compatible);$('#outputPpi').dispatchEvent(new Event('change'));draw();};}
+ if(!fits&&compatible){fallback.textContent=`改用 ${compatible} PPI`;fallback.hidden=false;fallback.onclick=()=>{if(archiveBusy())return;$('#outputPpi').value=String(compatible);$('#outputPpi').dispatchEvent(new Event('change'));};}
 }
 function drawPrint(){
  const L=currentLayout;syncPreviewPhoto();gradeSyncControls();
@@ -1374,7 +1374,7 @@ function drawPrint(){
  $('#status').textContent=total?`已导入 ${total} 张照片；当前页 ${inside} 张。打印稿自动跳过空槽。`:'选择照片后即可导出打印文件。';
  $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的照片或裁切线可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
  preflight97(L,total,pending,bad,outside,risk);
- const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!archiveBusy()&&outputFits(L,outputPpi());
+ const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress&&outputFits(L,outputPpi());
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=!ready;
  $('#pngBtn').disabled=!ready||!inside;
  $('#pdfBtn').disabled=!ready||(pdfEncoding()==='lossless'&&typeof CompressionStream==='undefined');
@@ -1845,7 +1845,7 @@ $('#batchRotate180').onclick=()=>batchRotate(180);
 $('#batchRotateMinus90').onclick=()=>batchRotate(-90);
 $('#batchRotateReset').onclick=()=>batchRotate(null);
 try{const q=JSON.parse(testStorage86.getItem('instant_film_v25_quality')||'{}');if(OUTPUT_PPIS.includes(q.ppi))$('#outputPpi').value=String(q.ppi);if(q.pdf==='jpeg')$('#pdfEncoding').value='jpeg';}catch(e){}
-function saveOutputQuality(){try{testStorage86.setItem('instant_film_v25_quality',JSON.stringify({ppi:outputPpi(),pdf:pdfEncoding()}));}catch(e){}showOutputQuality();}
+function saveOutputQuality(){try{testStorage86.setItem('instant_film_v25_quality',JSON.stringify({ppi:outputPpi(),pdf:pdfEncoding()}));}catch(e){}draw();}
 $('#outputPpi').onchange=saveOutputQuality;$('#pdfEncoding').onchange=saveOutputQuality;
 $('#pngBtn').onclick=exportPNG;
 $('#zipBtn').onclick=exportZIP;
@@ -2847,7 +2847,7 @@ function initCanvasUX82(){
  function startDrag(){const r=selectedPreviewRecord;if(!r?.img||!pointers.size)return;const f=film(),mode=sharedFrameMode(r),native=mode===f.native,pw=native?f.imgW:f.imgH,ph=native?f.imgH:f.imgW,rot=effectivePhotoRotation(r,pw,ph,mode),q=rot%180!==0;drag={r,base:{zoom:r.zoom,dx:r.dx,dy:r.dy},center:center(),pw,ph,iw:q?r.img.naturalHeight:r.img.naturalWidth,ih:q?r.img.naturalWidth:r.img.naturalHeight};}
  c.addEventListener('pointerdown',e=>{if(digitalMode||archiveBusy()||scroll.dataset.tool76!=='crop'||!selectedPreviewRecord?.img||pointers.size>=2)return;const p=local(e),f=film(),native=sharedFrameMode(selectedPreviewRecord)===f.native,inside=native?p.x>=f.photoX&&p.x<=f.photoX+f.imgW&&p.y>=f.photoY&&p.y<=f.photoY+f.imgH:p.x>=f.photoY&&p.x<=f.photoY+f.imgH&&p.y>=f.w-f.photoX-f.imgW&&p.y<=f.w-f.photoX;if(!inside&&!pointers.size)return;if(!pointers.size){closeHistoryGroup82();gestureGroup82={};suppressClick=false;}pointers.set(e.pointerId,p);c.setPointerCapture(e.pointerId);startDrag();e.preventDefault();});
  c.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!drag)return;if(drag.r!==selectedPreviewRecord||archiveBusy()){endDrag(e);return;}pointers.set(e.pointerId,local(e));const p=center(),dx=p.x-drag.center.x,dy=p.y-drag.center.y,z=clamp82(drag.base.zoom*(p.d&&drag.center.d?p.d/drag.center.d:1),1,2.5);if(Math.hypot(dx,dy)<.25&&Math.abs(z-drag.base.zoom)<.01&&!suppressClick)return;suppressClick=true;Object.assign(drag.r,cropMove82(drag.base,dx,dy,z,drag.iw,drag.ih,drag.pw,drag.ph));if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});e.preventDefault();});
- function endDrag(e){if(!pointers.delete(e.pointerId))return;if(pointers.size){startDrag();return;}if(raf){cancelAnimationFrame(raf);raf=0;}if(drag&&suppressClick){const rr=drag.r,slot=$('.currentPhotoSlot');for(const [key,val] of Object.entries({zoom:rr.zoom*100,dx:rr.dx*100,dy:rr.dy*100})){const el=slot?.querySelector('[data-'+key+']');if(el)el.value=Math.round(val);}const label=slot?.querySelector('[data-zv]');if(label)label.textContent=Math.round(rr.zoom*100)+'%';draw();}drag=null;closeHistoryGroup82();setTimeout(()=>suppressClick=false,300);}
+ function endDrag(e){if(!pointers.delete(e.pointerId))return;if(pointers.size){startDrag();return;}if(raf){cancelAnimationFrame(raf);raf=0;}if(drag&&suppressClick&&drag.r===selectedPreviewRecord){const rr=drag.r,slot=$('.currentPhotoSlot');for(const [key,val] of Object.entries({zoom:rr.zoom*100,dx:rr.dx*100,dy:rr.dy*100})){const el=slot?.querySelector('[data-'+key+']');if(el)el.value=Math.round(val);}const label=slot?.querySelector('[data-zv]');if(label)label.textContent=Math.round(rr.zoom*100)+'%';draw();}drag=null;closeHistoryGroup82();setTimeout(()=>suppressClick=false,300);}
  for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,endDrag);
  c.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();}},true);
  // V81: explicit selected-photo scope, safe copy of styles, no image/position/text layer replacement.
@@ -3122,6 +3122,8 @@ function initPrintFirst92(){
  const root=$('.container'),head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts');
  if(!root||!head||!scroll||!nav)return;
  root.dataset.printOnly92='true';
+ const dock=$('.canvasDock76'),multi=$('.multiPanel82'),toggleMulti=$('#multiToggle82');
+ if(dock&&multi&&toggleMulti){const b=document.createElement('button');b.type='button';b.className='canvasTool76';b.dataset.tool76='multi';b.setAttribute('aria-label','批量选择照片');b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 19h11a2 2 0 0 0 2-2V8M6 9l3 3 5-5"/></svg><span>批量</span>';b.onclick=()=>{if(!archiveBusy())toggleMulti.click();};dock.insertBefore(b,dock.querySelector('[data-tool76=more]'));const sync=()=>{b.hidden=records.filter(r=>r.img).length<2;b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(!multi.hidden));};new MutationObserver(sync).observe(multi,{attributes:true,attributeFilter:['hidden']});const original=syncUnified;syncUnified=function(){original();sync();};sync();}
  for(const e of [$('.modeSwitch'),nav.querySelector('button[aria-label="数字纪念装饰"]'),$('#modeDigital')])if(e){e.hidden=true;e.setAttribute('inert','');}
  const style=document.createElement('style');
  style.textContent=`
