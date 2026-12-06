@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>Instant Film Studio · V91-L 离线测试</title>
+<title>Instant Film Studio · V100-RC1-L 实体打印测试</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -307,6 +307,7 @@
 <div class="itemHead"><strong>高清输出设置</strong><span class="smallTag">OUTPUT / V25</span></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="outputPpi">输出分辨率（PPI）</label><select id="outputPpi" class="select"><option value="300">300 · 兼容模式</option><option value="450">450 · 精细</option><option value="600" selected>600 · 高清（默认）</option><option value="720">720 · 超高清</option><option value="1200">1200 · 桌面极限</option></select></div><div><label class="fieldlabel" for="pdfEncoding">PDF 图像编码</label><select id="pdfEncoding" class="select"><option value="lossless" selected>无损 RGB（Flate）</option><option value="jpeg">高质量 JPEG（1.0）</option></select></div></div>
 <p id="qualityStatus" class="filmNote" role="status"></p><p class="filmNote">从原图重新渲染，PNG 无损；PDF 无损模式不做 JPEG 二次压缩。预览仍以 300 PPI 绘制。有效源图 PPI 受裁切、缩放和校准影响；提高输出像素不会创造原图细节。大纸型或高分辨率可能超出设备内存限制，请降低 PPI 或拆分批次。</p></section>
+<section id="printPreflight97" class="box" aria-label="打印预检"><strong>打印预检</strong><p id="preflightSummary97" class="filmNote">导入照片后计算实际排版。</p><p id="preflightRisk97" class="filmNote"></p><button type="button" class="minor" id="compatiblePpi98" hidden>使用兼容分辨率</button><p class="filmNote">实际尺寸 100% · 禁用适合页面和无边距自动放大。未试印的打印机建议先打印校准标尺。</p></section>
 <div class="actionGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px">
 <button class="primary alt" disabled="" id="pngBtn">当前页 PNG</button>
 <button class="primary alt" disabled="" id="zipBtn">整批 PNG（ZIP）</button>
@@ -470,6 +471,7 @@ function getPageCapacity(){return currentLayout?.count||0;}
 function maxLoadedSlot(){for(let i=records.length-1;i>=0;i--)if(records[i]?.file)return i+1;return 0;}
 function getPageCount(){const n=getPageCapacity();return n?Math.max(1,Math.ceil(maxLoadedSlot()/n)):1;}
 function pageRecords(n){const cap=getPageCapacity();return cap?records.slice(n*cap,(n+1)*cap):[];}
+function occupiedPageIndices96(){return Array.from({length:getPageCount()},(_,i)=>i).filter(i=>pageRecords(i).some(r=>r?.file));}
 function ensureCurrentPageRecords(){const cap=getPageCapacity();if(cap)ensureRecords(Math.min(MAX_BATCH_PHOTOS, (pageIndex+1)*cap));}
 function setPage(n){if(archiveBusy())return;pageIndex=Math.max(0,Math.min(getPageCount()-1,Number(n)||0));ensureCurrentPageRecords();setSelection(pageRecords(pageIndex).find(r=>r?.img)||null);buildSlots();draw();}
 function updatePageNavigation(){const n=getPageCount();pageIndex=Math.min(n-1,Math.max(0,pageIndex));$('#pageIndicator').textContent=`第 ${pageIndex+1} / ${n} 页`;
@@ -1351,10 +1353,19 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
  if(!printOnly&&$('#showSafeGuides').checked){ctx.save();ctx.strokeStyle='#a27643';ctx.lineWidth=1.5;ctx.setLineDash([7,7]);const r=reserveSettings(),a=r.angle*Math.PI/180;const gx=r.border+r.shift+L.PW/2*(1-Math.cos(a))+L.PH/2*Math.sin(a),gy=r.border+r.shift+L.PH/2*(1-Math.cos(a))+L.PW/2*Math.sin(a);if(L.PW>2*gx&&L.PH>2*gy)ctx.strokeRect(PX(gx),PX(gy),PX(L.PW-2*gx),PX(L.PH-2*gy));ctx.restore();}
 }
 function draw(){reconcileSelection();try{drawPrint();}finally{syncUnified();renderSharedEditor();if(digitalMode)syncDigital();}}
+function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[]){
+ const summary=$('#preflightSummary97'),warning=$('#preflightRisk97'),fallback=$('#compatiblePpi98');if(!summary||!warning||!fallback)return;
+ fallback.hidden=true;if(!L){summary.textContent='纸张配置无效，请调整纸型。';warning.textContent='';return;}
+ const pages=occupiedPageIndices96().length,area=film().w*film().h,usage=pages?Math.min(100,total*area/(pages*L.PW*L.PH)*100):0;
+ const ppi=outputPpi(),fits=outputFits(L,ppi),compatible=OUTPUT_PPIS.filter(p=>p<ppi&&outputFits(L,p)).pop();
+ summary.textContent=total?`${total} 张 · ${pages} 张打印纸 · 成品 ${dimStr(film().w)}×${dimStr(film().h)} mm · 纸面成品面积占比 ${usage.toFixed(1)}%`:'尚未导入照片。';
+ warning.textContent=[pending?`${pending} 张照片尚未解码`:'',bad.length?`第 ${bad.join('、')} 页方向不匹配`:'',outside.length?`第 ${outside.join('、')} 页超出纸面`:'',risk.length?`第 ${risk.join('、')} 页存在预计进纸截断风险`:'',!fits?'当前分辨率超出本机画布限制':''].filter(Boolean).join('；')||(total?'未发现当前几何配置问题；打印机实际误差仍需试印。':'');
+ if(!fits&&compatible){fallback.textContent=`改用 ${compatible} PPI`;fallback.hidden=false;fallback.onclick=()=>{if(archiveBusy())return;$('#outputPpi').value=String(compatible);$('#outputPpi').dispatchEvent(new Event('change'));};}
+}
 function drawPrint(){
  const L=currentLayout;syncPreviewPhoto();gradeSyncControls();
  if(!L){showOutputQuality();cv.width=900;cv.height=500;ctx.fillStyle='#fff';ctx.fillRect(0,0,900,500);$('#status').textContent='纸张过小或尺寸无效。';
- for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=true;$('#overflowWarning').textContent='';showClearance();previewSizing();return;}
+ for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=true;$('#overflowWarning').textContent='';showClearance();preflight97(null);previewSizing();return;}
  updatePageNavigation();if(!digitalMode||$('#printStudio').open){renderCanvas(false,pageIndex);previewSizing();}showClearance();showOutputQuality();
  const total=records.filter(r=>r.file).length, inside=pageRecords(pageIndex).filter(r=>r?.img).length;
  const pending=records.filter(r=>r.file&&!r.img).length;
@@ -1362,8 +1373,11 @@ function drawPrint(){
  $('#layoutInfo').textContent=`${film().name} · ${dimStr(L.PW)}×${dimStr(L.PH)} mm · 每页最多 ${L.count} 张 · 第 ${pageIndex+1} / ${getPageCount()} 页`;
  $('#status').textContent=total?`已导入 ${total} 张照片；当前页 ${inside} 张。打印稿自动跳过空槽。`:'选择照片后即可导出打印文件。';
  $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的照片或裁切线可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
- const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress;
+ preflight97(L,total,pending,bad,outside,risk);
+ const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress&&outputFits(L,outputPpi());
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=!ready;
+ $('#pngBtn').disabled=!ready||!inside;
+ $('#pdfBtn').disabled=!ready||(pdfEncoding()==='lossless'&&typeof CompressionStream==='undefined');
 }
 
 function checkNumbers(){return {ok:true,errors:[],warnings:[]};}
@@ -1381,8 +1395,9 @@ async function pngWithPpi(blob,ppi){
  while(pos+12<=src.length){const len=view.getUint32(pos),end=pos+12+len;if(end>src.length)throw new Error('PNG 数据不完整');const type=String.fromCharCode(...src.subarray(pos+4,pos+8));if(type!=='pHYs')parts.push(src.subarray(pos,end));if(type==='IHDR')parts.push(chunk);pos=end;}
  return new Blob(parts,{type:'image/png'});
 }
+function checkEncodedBudget98(total,bytes){const next=total+bytes,limit=pixelLimit()<=16000000?128*1024*1024:512*1024*1024;if(!Number.isSafeInteger(next)||next>limit)throw Error('批量编码数据超过本机保守内存预算，请降低 PPI 或拆分批次。');return next;}
 function reportExportError(e){msg('导出失败：'+(e?.message||String(e)));}
-function printName(stem,suffix){return `Instant_Film_V24_${filmKey}_${$('#paperType').value}_${stem}.${suffix}`;}
+function printName(stem,suffix){return `Instant_Film_${filmKey}_${$('#paperType').value}_${stem}.${suffix}`;}
 let exportPpi=600,exportEncoding='lossless',lockedControls=[];
 function makeExportCanvas(pageNo){
  const originalCv=cv,originalCtx=ctx,originalPpi=renderPpi,canvas=document.createElement('canvas');
@@ -1401,9 +1416,10 @@ async function pdfImage(pageNo){const c=makeExportCanvas(pageNo),width=c.width,h
 function startBatchExport(requirePdf=false){if(exportInProgress||!currentLayout||isBatchImporting||isProjectWorking)return false;
  const v=checkNumbers();if(unsafePages().length){msg('部分页面超出纸面，请先调整安全边距或打印微调。');return false;}if(!v.ok||mismatchedPages().length||records.filter(r=>r.file&&!r.img).length||!records.some(r=>r.file))return false;
  exportPpi=outputPpi();exportEncoding=pdfEncoding();if(!outputFits(currentLayout,exportPpi)){msg('当前纸型与 PPI 超出本机保守画布限制，请降低 PPI。');return false;}if(requirePdf&&exportEncoding==='lossless'&&typeof CompressionStream==='undefined'){msg('此浏览器不支持无损 PDF 压缩，请选择高质量 JPEG 或 PNG。');return false;}
- exportInProgress=true;draw();lockedControls=$$('input,select,button').map(el=>[el,el.disabled]);lockedControls.forEach(([el])=>el.disabled=true);return true;}
-function finishBatchExport(){lockedControls.forEach(([el,disabled])=>el.disabled=disabled);lockedControls=[];exportInProgress=false;draw();}
+ exportInProgress=true;try{draw();lockedControls=$('input,select,button').map(el=>[el,el.disabled]);lockedControls.forEach(([el])=>el.disabled=true);return true;}catch(e){lockedControls.forEach(([el,disabled])=>el.disabled=disabled);lockedControls=[];exportInProgress=false;try{draw();}catch(_){}reportExportError(e);return false;}}
+function finishBatchExport(){lockedControls.forEach(([el,disabled])=>el.disabled=disabled);lockedControls=[];exportInProgress=false;try{draw();}catch(e){reportExportError(e);}}
 async function exportPNG(){
+ if(!pageRecords(pageIndex).some(r=>r?.img)){msg('当前页没有照片，无法导出。');return;}
  if(!startBatchExport())return;
  try{ await prepareFonts72(records);const b=await pageBlob(pageIndex);downloadBlob(b,printName(`page_${String(pageIndex+1).padStart(3,'0')}_${exportPpi}ppi`,'png'));
  registerBatch('page');recordPrintJob('PNG单页',pageIndex);msg(`第 ${pageIndex+1} 页PNG导出完成（${exportPpi} PPI）。`);
@@ -1430,11 +1446,11 @@ function zipUncompressed(files){
 async function exportZIP(){
  if(!startBatchExport())return;
  try{
-  await prepareFonts72(records);const files=[],pages=getPageCount(),L=currentLayout;
-  for(let pg=0;pg<pages;pg++){
+  await prepareFonts72(records);const files=[],indices=occupiedPageIndices96(),pages=indices.length,L=currentLayout;let encoded=0;
+  for(const [index,pg] of indices.entries()){
    const b=await pageBlob(pg),arr=new Uint8Array(await b.arrayBuffer());
-   files.push({name:`sheet_${String(pg+1).padStart(3,'0')}_${exportPpi}ppi.png`,data:arr});
-   msg(`正在生成批量PNG：${pg+1} / ${pages} 页`);
+   encoded=checkEncodedBudget98(encoded,arr.byteLength);files.push({name:`sheet_${String(index+1).padStart(3,'0')}_${exportPpi}ppi.png`,data:arr});
+   msg(`正在生成批量PNG：${index+1} / ${pages} 页`);
   }
   const note=`Instant Film Studio V24\nPaper: ${dimStr(L.PW)} x ${dimStr(L.PH)} mm\nResolution: ${exportPpi} PPI\nSheets: ${pages}\nCalibration scale: ${(calibration.scale*100).toFixed(3)}%\nCalibration offset X,Y: ${calibration.dx}, ${calibration.dy}\nRotation: ${calibration.angle||0} deg mm\nPrint at 100% actual size. Disable fit-to-page and borderless enlargement.\n`;
   files.push({name:'README.txt',data:te.encode(note)});
@@ -1469,10 +1485,10 @@ function createMultiPagePDF(pages,L){
 async function exportPDF(){
  if(!startBatchExport(true))return;
  try{
-  await prepareFonts72(records);const images=[],pages=getPageCount(),L=currentLayout;
-  for(let pg=0;pg<pages;pg++){
-   images.push(await pdfImage(pg));
-   msg(`正在生成PDF：${pg+1} / ${pages} 页`);
+  await prepareFonts72(records);const images=[],indices=occupiedPageIndices96(),pages=indices.length,L=currentLayout;let encoded=0;
+  for(const [index,pg] of indices.entries()){
+   const image=await pdfImage(pg);encoded=checkEncodedBudget98(encoded,image.bytes.byteLength);images.push(image);
+   msg(`正在生成PDF：${index+1} / ${pages} 页`);
   }
   downloadBlob(createMultiPagePDF(images,L),printName(`${pages}_pages_${exportPpi}ppi`,'pdf'));
   registerBatch();recordPrintJob('PDF整批');msg(`整批 ${pages} 页PDF已生成，纸张尺寸为 ${dimStr(L.PW)}×${dimStr(L.PH)} mm。`);
@@ -1482,10 +1498,10 @@ async function openPrintPage(){
  const win=window.open('','_blank');if(!win){msg('浏览器拦截打印窗口，请允许弹窗。');return;}
  if(!startBatchExport()){win.close();return;}
  try{
-  await prepareFonts72(records);const L=currentLayout,pgs=[];
-  for(let pg=0;pg<getPageCount();pg++){const blob=await pageBlob(pg);if(win.closed)throw new Error('打印窗口已关闭');pgs.push(win.URL.createObjectURL(blob));msg(`正在准备打印：${pg+1}/${getPageCount()} 页`);}
+  await prepareFonts72(records);const L=currentLayout,pgs=[],indices=occupiedPageIndices96();let encoded=0;
+  for(const [index,pg] of indices.entries()){const blob=await pageBlob(pg);encoded=checkEncodedBudget98(encoded,blob.size);if(win.closed)throw new Error('打印窗口已关闭');pgs.push(win.URL.createObjectURL(blob));msg(`正在准备打印：${index+1}/${indices.length} 页`);}
   const wIn=(L.PW/25.4).toFixed(6),hIn=(L.PH/25.4).toFixed(6);
-  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Instant Film Studio V24 Print</title><style>@page{size:${wIn}in ${hIn}in;margin:0}html,body{margin:0;padding:0;background:#fff}.sheet{width:${L.PW}mm;height:${L.PH}mm;page-break-after:always;break-after:page;overflow:hidden}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet img{display:block;width:100%;height:100%;object-fit:contain} @media screen{.sheet{box-shadow:0 0 10px #777;margin:14px auto}}</style></head><body>${pgs.map(src=>`<div class="sheet"><img src="${src}" /></div>`).join('')}<script>Promise.all(Array.from(document.images).map(i=>i.decode().catch(()=>{}))).then(()=>setTimeout(()=>window.print(),300));<\/script>
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Instant Film Studio V24 Print</title><style>@page{size:${wIn}in ${hIn}in;margin:0}html,body{margin:0;padding:0;background:#fff}.sheet{width:${L.PW}mm;height:${L.PH}mm;page-break-after:always;break-after:page;overflow:hidden}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet img{display:block;width:100%;height:100%;object-fit:contain} @media screen{.sheet{box-shadow:0 0 10px #777;margin:14px auto}}</style></head><body>${pgs.map(src=>`<div class="sheet"><img src="${src}" /></div>`).join('')}<script>Promise.all(Array.from(document.images).map(i=>i.decode())).then(()=>setTimeout(()=>window.print(),300)).catch(()=>{const p=document.createElement('p');p.textContent='打印图片未能完整加载，已停止自动打印，请关闭此页并重新输出。';document.body.prepend(p);});<\/script>
 </body></html>`);
   win.document.close(); registerBatch();recordPrintJob('打开打印对话框');msg(`已打开 ${pgs.length} 页打印页；请在打印设置中选择实际尺寸、关闭缩放。`);
  }catch(e){win.close();reportExportError(e);}finally{finishBatchExport();}
@@ -1531,7 +1547,7 @@ setupButtons();
 function persistPrintJobs(){try{testStorage86.setItem(PRINT_JOBS_KEY,JSON.stringify(printJobs.slice(0,400)));return true;}catch(e){return false;}}
 function recordPrintJob(format,singlePage=null){
  const rows=singlePage===null?records.filter(r=>r.file&&r.img):pageRecords(singlePage).filter(r=>r?.file&&r.img);
- const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format==='PDF整批'?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?getPageCount():1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
+ const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format==='PDF整批'?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
  printJobs.unshift(job);printJobs=printJobs.slice(0,400);persistPrintJobs();refreshPrintJobs();
 }
 function refreshPrintJobs(){const box=$('#printJobList');if(!box)return;box.replaceChildren();if(!printJobs.length){box.textContent='尚无打印批次。';return;}
@@ -1829,7 +1845,7 @@ $('#batchRotate180').onclick=()=>batchRotate(180);
 $('#batchRotateMinus90').onclick=()=>batchRotate(-90);
 $('#batchRotateReset').onclick=()=>batchRotate(null);
 try{const q=JSON.parse(testStorage86.getItem('instant_film_v25_quality')||'{}');if(OUTPUT_PPIS.includes(q.ppi))$('#outputPpi').value=String(q.ppi);if(q.pdf==='jpeg')$('#pdfEncoding').value='jpeg';}catch(e){}
-function saveOutputQuality(){try{testStorage86.setItem('instant_film_v25_quality',JSON.stringify({ppi:outputPpi(),pdf:pdfEncoding()}));}catch(e){}showOutputQuality();}
+function saveOutputQuality(){try{testStorage86.setItem('instant_film_v25_quality',JSON.stringify({ppi:outputPpi(),pdf:pdfEncoding()}));}catch(e){}draw();}
 $('#outputPpi').onchange=saveOutputQuality;$('#pdfEncoding').onchange=saveOutputQuality;
 $('#pngBtn').onclick=exportPNG;
 $('#zipBtn').onclick=exportZIP;
@@ -2010,7 +2026,8 @@ function dRender(){if(!digitalMode)return;const r=dCurrent(),base=$('#dBase'),ov
 function syncDigital(){if(!digitalMode)return;const list=dLoaded(),sel=$('#dPhoto');if(!list.includes(dTarget)){dTarget=null;dSelected=-1;gesture=null;}const r=dCurrent();if(shareTarget!==r){shareTarget=r;shareClear();}if(r&&dSelected>=r.digitalStickers.length)dSelected=-1;sel.replaceChildren(new Option(list.length?'选择照片':'尚未导入',''));for(const x of list)sel.add(new Option('照片 '+(records.indexOf(x)+1)+' · '+x.file.name,records.indexOf(x)));sel.value=r?String(records.indexOf(r)):'';
  for(const el of $$('#digitalStudio input,#digitalStudio select,#digitalStudio button'))if(!['dImport','dImportSticker','dClearLib','dCategory','dStickerInput','dOpenProject','dShareNow','dShareDownload','dShareClose'].includes(el.id)&&!el.closest('.dbank'))el.disabled=!r||digitalExporting;
  if(r){for(const [id,k] of Object.entries({dFormat:'digitalFormat',dTheme:'digitalTheme',dTemplate:'digitalTemplate',dTitle:'digitalTitle',dSubtitle:'digitalSubtitle',dFont:'digitalFont',dFilm:'filmPreset'}))if(document.activeElement!==$('#'+id))$('#'+id).value=r[k];$('#dHideNumber').checked=r.digitalHideNumber;$('#dStrength').value=r.filmStrength??75;$('#dStrengthV').textContent=$('#dStrength').value+'%';$('#dLut').innerHTML=lutSelectOptions(r.lutId||'');$('#dLut').value=r.lutId||'';dStatus(`第 ${records.indexOf(r)+1} 张 · ${ratio54(r).join(' × ')} px`);}else dStatus('先导入照片。');dRender();}
-function dSetMode(on){if(archiveBusy())return;digitalMode=on;document.body.dataset.output=on?'digital':'print';$('#modePrint').setAttribute('aria-pressed',String(!on));$('#modeDigital').setAttribute('aria-pressed',String(on));$('#digitalStudio').hidden=!on;$('#printStudio').open=false;sharedLastDeg=null;gesture=null;reconcileSelection();buildSlots();draw();previewSizing();}
+const PRINT_ONLY92=true;
+function dSetMode(on){if(archiveBusy()||(PRINT_ONLY92&&on))return;digitalMode=on;document.body.dataset.output=on?'digital':'print';$('#modePrint').setAttribute('aria-pressed',String(!on));$('#modeDigital').setAttribute('aria-pressed',String(on));$('#digitalStudio').hidden=!on;$('#printStudio').open=false;sharedLastDeg=null;gesture=null;reconcileSelection();buildSlots();draw();previewSizing();}
 function dSelectTab(tab){dTab=tab;for(const k of ['Style','Text','Pen','Sticker']){$('#d'+k+'Panel').hidden=k!==tab;$('#d'+k+'Tab').setAttribute('aria-pressed',String(k===tab));}$('#dInk').style.touchAction=['Pen','Sticker'].includes(tab)?'none':'pan-y';drawDigitalInk();}
 function dSelectSticker(i){dSelected=i;const s=dCurrent()?.digitalStickers[i];if(s){$('#dStickerSize').value=Math.round(s.size*100);$('#dStickerAngle').value=s.rotate;}drawDigitalInk();}
 function dAddSticker(st){const r=dCurrent();if(!r||digitalExporting)return;if(r.digitalStickers.length>=48)return dStatus('单张最多48个贴纸。');r.digitalStickers.push({...st,x:.5,y:.5,size:.15,rotate:0});dSelectSticker(r.digitalStickers.length-1);}
@@ -2051,13 +2068,13 @@ function initReleaseSources85(){
  const bar=$('#appState')?.closest('.appBar');if(!bar)return;
  const panel=document.createElement('div');panel.className='appHelp';panel.id='releaseSources85';panel.hidden=true;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='minor';toggle.textContent='离线测试与字体';toggle.setAttribute('aria-expanded','false');bar.append(toggle);bar.after(panel);
- const title=document.createElement('strong');title.textContent='V91-L · GitHub 直连离线测试';
+ const title=document.createElement('strong');title.textContent='V100-RC1-L · GitHub 直连离线测试';
  const info=document.createElement('p');info.textContent='只从当前 GitHub Pages 站点获取应用与更新。照片、EXIF、印戳搜索、滤镜、LUT、贴纸和导出均在本机。测试版草稿与正式版隔离。地标库为内置资料，不提供在线逆地理编码。';
  const test=document.createElement('button');test.className='minor';test.type='button';test.textContent='测试实际网络下载（绕过离线缓存）';
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
  panel.append(title,info,test,status);
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));};
- test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 91.0-L'):name==='sw.js'?text.includes('v91-l.0.0'):text.includes('V91-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
+ test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 100.0-RC1-L'):name==='sw.js'?text.includes('v100-rc1-l.0.0'):text.includes('V100-RC1-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
 }
 function initAppShell(){initReleaseSources85();const status=$('#appState'),install=$('#appInstall'),help=$('#appHelp'),update=$('#appUpdate'),activate=$('#appActivate');let registration=null,installPrompt=null,applying=false;const pwa=document.documentElement.dataset.pwa==='yes';const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const updateStatus=()=>{const label=standalone()?'主屏幕应用':'浏览器';status.textContent=!pwa?'单文件 HTML · 本地编辑':`${label} · ${navigator.onLine?'联网':'离线'} · ${navigator.serviceWorker?.controller?'离线缓存已就绪':'尚未确认离线缓存'}`;};install.onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;try{await prompt.prompt();await prompt.userChoice;}catch(e){}install.textContent='安装说明';updateStatus();}else help.hidden=!help.hidden;};window.addEventListener('beforeinstallprompt',e=>{if(!pwa)return;e.preventDefault();installPrompt=e;install.textContent='安装应用';});window.addEventListener('appinstalled',()=>{installPrompt=null;install.textContent='安装说明';updateStatus();});window.addEventListener('online',updateStatus);window.addEventListener('offline',updateStatus);updateStatus();if(!pwa)return;if(!window.isSecureContext||!('serviceWorker' in navigator)){status.textContent='当前环境无法启用离线缓存，请使用 HTTPS';return;}
 const watch=()=>{activate.hidden=!registration?.waiting;};const watchWorker=worker=>{if(!worker)return;worker.addEventListener('statechange',()=>{watch();updateStatus();if(worker.state==='redundant'&&!navigator.serviceWorker.controller)status.textContent='离线缓存安装未完成，请重新联网打开。';});};navigator.serviceWorker.addEventListener('controllerchange',()=>{updateStatus();watch();if(applying)location.reload();});navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;update.hidden=false;watch();watchWorker(reg.installing);reg.addEventListener('updatefound',()=>watchWorker(reg.installing));updateStatus();}).catch(e=>{status.textContent='离线缓存初始化失败，仍可使用网页：'+e.message;});update.onclick=async()=>{if(!registration)return;try{await registration.update();watch();status.textContent=registration.waiting?'新版已准备，保存项目后可应用。':'更新检查已发起；若有新版将出现应用按钮。';}catch(e){status.textContent='检查更新失败，请联网后重试。';}};activate.onclick=()=>{if(!registration?.waiting||archiveBusy())return;if(records.some(r=>r.file)&&!confirm('应用新版会重新加载，未保存的照片与编辑将丢失。请先保存完整项目。确认继续？'))return;applying=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});};}
@@ -2091,7 +2108,7 @@ function draftOp(mode,op){return new Promise((resolve,reject)=>{const tx=draftDB
 function draftButtons(){const busy=draftWorking||!draftReady;$('#draftEnabled').disabled=busy;$('#draftSave').disabled=busy||draftPaused;$('#draftRestore').disabled=busy||!draftExisting;$('#draftDelete').disabled=busy||!draftExisting;}
 function draftSnapshot(){const list=records.map((r,slot)=>({r,slot})).filter(x=>x.r.file);if(!list.length||list.some(x=>!x.r.img))return null;let bytes=0;const photos=[],files=[];for(let i=0;i<list.length;i++){const {r,slot}=list[i];bytes+=r.file.size;if(bytes>DRAFT_LIMIT)throw Error('原图超过128 MiB，请保存完整项目或拆分批次。');const md={slot,fileName:r.file.name,fileType:r.file.type,fileSize:r.file.size,lastModified:r.file.lastModified,imageEntry:`photos/${String(i+1).padStart(4,'0')}.bin`};for(const f of PROJECT_SERIAL_FIELDS)md[f]=r[f];photos.push(md);files.push(r.file);}const manifest={kind:'InstantFilmStudioProject',version:54,complete:true,name:$('#projectName').value.trim()||'本机草稿',settings:projectSettings(),photos,printJobs:[],ledger:{schema:5,highWater:0,entries:[]}};const json=JSON.stringify(manifest);if(new TextEncoder().encode(json).length+bytes>DRAFT_LIMIT)throw Error('草稿含编辑数据超过128 MiB，请保存完整项目。');return {json,files,bytes,count:photos.length,time:Date.now(),mode:digitalMode,selected:records.indexOf(selectedPreviewRecord)};}
 async function draftSave(manual=false){if(!draftReady||draftWorking||draftPaused||archiveBusy()||gesture||(!manual&&!$('#draftEnabled').checked))return;draftWorking=true;draftButtons();try{const snap=draftSnapshot();if(!snap){if(manual)draftStatus('没有已解码的照片；旧草稿保留。');return;}const sig=snap.json+'|'+snap.mode+'|'+snap.selected;if(sig===draftLast&&!manual)return;await draftOp('readwrite',st=>st.put(snap,'latest'));draftExisting=true;draftLast=sig;draftStatus(`草稿已保存：${snap.count} 张 · ${new Date(snap.time).toLocaleString()} · 仅本机`);}catch(e){draftStatus('草稿未保存：'+e.message+'；请保存完整项目。');}finally{draftWorking=false;draftButtons();}}
-async function draftRestore(){if(!draftReady||draftWorking||archiveBusy())return;draftWorking=true;draftButtons();const locked=$$('button,input,select').map(el=>[el,el.disabled]);locked.forEach(([el])=>el.disabled=true);let unlocked=false;exportInProgress=true;try{const snap=await draftOp('readonly',st=>st.get('latest'));if(!snap)throw Error('草稿不存在');const m=JSON.parse(snap.json);if(!Array.isArray(snap.files)||snap.files.length!==m.photos.length)throw Error('草稿结构损坏');const files=[{name:'project.json',data:te.encode(snap.json)}];for(let i=0;i<snap.files.length;i++){files.push({name:m.photos[i].imageEntry,data:new Uint8Array(await snap.files[i].arrayBuffer())});}const pack=zipUncompressed(files);exportInProgress=false;locked.forEach(([el,v])=>el.disabled=v);unlocked=true;const ok=await importProject(pack);if(!ok){draftStatus('未恢复；旧草稿保留。');return;}draftPaused=false;draftLast='';dSetMode(!!snap.mode);if(records[snap.selected]?.img)choosePreviewPhoto(records[snap.selected]);draftStatus('已恢复草稿，原有正式归档历史未被草稿修改。');}catch(e){draftStatus('恢复失败：'+e.message+'；旧草稿保留。');}finally{if(!unlocked){exportInProgress=false;locked.forEach(([el,v])=>el.disabled=v);}draftWorking=false;draftButtons();}}
+async function draftRestore(){if(!draftReady||draftWorking||archiveBusy())return;draftWorking=true;draftButtons();const locked=$$('button,input,select').map(el=>[el,el.disabled]);locked.forEach(([el])=>el.disabled=true);let unlocked=false;exportInProgress=true;try{const snap=await draftOp('readonly',st=>st.get('latest'));if(!snap)throw Error('草稿不存在');const m=JSON.parse(snap.json);if(!Array.isArray(snap.files)||snap.files.length!==m.photos.length)throw Error('草稿结构损坏');const files=[{name:'project.json',data:te.encode(snap.json)}];for(let i=0;i<snap.files.length;i++){files.push({name:m.photos[i].imageEntry,data:new Uint8Array(await snap.files[i].arrayBuffer())});}const pack=zipUncompressed(files);exportInProgress=false;locked.forEach(([el,v])=>el.disabled=v);unlocked=true;const ok=await importProject(pack);if(!ok){draftStatus('未恢复；旧草稿保留。');return;}draftPaused=false;draftLast='';dSetMode(PRINT_ONLY92?false:!!snap.mode);if(records[snap.selected]?.img)choosePreviewPhoto(records[snap.selected]);draftStatus(PRINT_ONLY92&&snap.mode?'已恢复旧数字项目的原图与编辑数据；当前仅提供实体打印。':'已恢复草稿，原有正式归档历史未被草稿修改。');}catch(e){draftStatus('恢复失败：'+e.message+'；旧草稿保留。');}finally{if(!unlocked){exportInProgress=false;locked.forEach(([el,v])=>el.disabled=v);}draftWorking=false;draftButtons();}}
 async function initDraft(){draftButtons();try{draftDB=await draftOpen();const snap=await draftOp('readonly',st=>st.get('latest'));draftReady=true;draftExisting=!!snap;draftPaused=!!snap;try{$('#draftEnabled').checked=testStorage86.getItem('ifs_draft_enabled')==='1';}catch(e){}draftStatus(snap?`发现旧草稿：${snap.count} 张 · ${new Date(snap.time).toLocaleString()}。请恢复或删除后再保存新草稿。`:'暂无草稿。可开启自动保存，也可手动保存。');if(snap)$('#draftPanel').open=true;}catch(e){draftStatus('此浏览器无法使用草稿数据库；请使用完整项目保存。');}draftButtons();$('#draftEnabled').onchange=()=>{try{testStorage86.setItem('ifs_draft_enabled',$('#draftEnabled').checked?'1':'0');}catch(e){}if($('#draftEnabled').checked){if(draftPaused)draftStatus('请先恢复或删除已有草稿。');else draftSave(true);}};$('#draftSave').onclick=()=>draftSave(true);$('#draftRestore').onclick=draftRestore;$('#draftDelete').onclick=async()=>{if(!draftReady||draftWorking||archiveBusy()||!confirm('删除本机草稿？不会删除相册原图或当前工作区。'))return;draftWorking=true;draftButtons();try{await draftOp('readwrite',st=>st.delete('latest'));draftExisting=false;draftPaused=false;draftLast='';$('#draftEnabled').checked=false;try{testStorage86.setItem('ifs_draft_enabled','0');}catch(e){}draftStatus('草稿已删除；自动草稿已关闭。');}catch(e){draftStatus('删除失败：'+e.message);}finally{draftWorking=false;draftButtons();}};setInterval(()=>{if(!document.hidden)draftSave();},30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});}
 
 
@@ -2232,8 +2249,8 @@ initWorkflow46();
 // Release identity and focused tool navigation. No changes to image or print rendering.
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
- const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L91';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 91.0-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L100-RC1';brand.classList.add('releaseBrand');
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC1-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2696,11 +2713,11 @@ function initGuide75(){
  tabs.organize.classList.add('secondary75');tabs.project.classList.add('secondary75');
  $('#modePrint').textContent='制作打印照片';$('#modeDigital').textContent='制作数字照片';$('#frontImport').textContent='添加照片';
  const start=make('section','guideStart75');start.setAttribute('aria-label','开始制作');
- const intro=make('p','','添加照片后，选择相框、胶片滤镜和纪念文字，最后保存或打印。');
+ const intro=make('p','','导入照片，选择实际相框尺寸和胶片风格，确认整页排版后打印或导出。');
  const importBtn=make('button','primary','选择照片');importBtn.type='button';importBtn.onclick=()=>$('#frontImport').click();
  const restore=make('button','minor','打开已保存的项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
  const recover=make('button','minor','恢复本机草稿');recover.type='button';recover.onclick=()=>go('project','#draftPanel');
- start.append(make('h2','','开始制作'),intro,importBtn,make('p','guideSteps75','1 添加照片 → 2 编辑 → 3 保存成品'),restore,recover);scroll.prepend(start);
+ start.append(make('h2','','制作实体照片'),intro,importBtn,make('p','guideSteps75','1 导入照片 → 2 编辑相框 → 3 排版打印'),restore,recover);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}
  function go(k,target,tab){tabs[k].click();if(tab)dSelectTab(tab);requestAnimationFrame(()=>{const el=typeof target==='function'?target():target?$(target):null;jump(el);});}
@@ -2829,14 +2846,14 @@ function initCanvasUX82(){
  function center(){const a=[...pointers.values()];return a.length===1?{...a[0],d:0}:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};}
  function startDrag(){const r=selectedPreviewRecord;if(!r?.img||!pointers.size)return;const f=film(),mode=sharedFrameMode(r),native=mode===f.native,pw=native?f.imgW:f.imgH,ph=native?f.imgH:f.imgW,rot=effectivePhotoRotation(r,pw,ph,mode),q=rot%180!==0;drag={r,base:{zoom:r.zoom,dx:r.dx,dy:r.dy},center:center(),pw,ph,iw:q?r.img.naturalHeight:r.img.naturalWidth,ih:q?r.img.naturalWidth:r.img.naturalHeight};}
  c.addEventListener('pointerdown',e=>{if(digitalMode||archiveBusy()||scroll.dataset.tool76!=='crop'||!selectedPreviewRecord?.img||pointers.size>=2)return;const p=local(e),f=film(),native=sharedFrameMode(selectedPreviewRecord)===f.native,inside=native?p.x>=f.photoX&&p.x<=f.photoX+f.imgW&&p.y>=f.photoY&&p.y<=f.photoY+f.imgH:p.x>=f.photoY&&p.x<=f.photoY+f.imgH&&p.y>=f.w-f.photoX-f.imgW&&p.y<=f.w-f.photoX;if(!inside&&!pointers.size)return;if(!pointers.size){closeHistoryGroup82();gestureGroup82={};suppressClick=false;}pointers.set(e.pointerId,p);c.setPointerCapture(e.pointerId);startDrag();e.preventDefault();});
- c.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!drag)return;pointers.set(e.pointerId,local(e));const p=center(),dx=p.x-drag.center.x,dy=p.y-drag.center.y,z=clamp82(drag.base.zoom*(p.d&&drag.center.d?p.d/drag.center.d:1),1,2.5);if(Math.hypot(dx,dy)<.25&&Math.abs(z-drag.base.zoom)<.01&&!suppressClick)return;suppressClick=true;Object.assign(drag.r,cropMove82(drag.base,dx,dy,z,drag.iw,drag.ih,drag.pw,drag.ph));if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});e.preventDefault();});
- function endDrag(e){if(!pointers.delete(e.pointerId))return;if(pointers.size){startDrag();return;}if(raf){cancelAnimationFrame(raf);raf=0;}if(drag&&suppressClick){const rr=drag.r,slot=$('.currentPhotoSlot');for(const [key,val] of Object.entries({zoom:rr.zoom*100,dx:rr.dx*100,dy:rr.dy*100})){const el=slot?.querySelector('[data-'+key+']');if(el)el.value=Math.round(val);}const label=slot?.querySelector('[data-zv]');if(label)label.textContent=Math.round(rr.zoom*100)+'%';draw();}drag=null;closeHistoryGroup82();setTimeout(()=>suppressClick=false,300);}
+ c.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!drag)return;if(drag.r!==selectedPreviewRecord||archiveBusy()){endDrag(e);return;}pointers.set(e.pointerId,local(e));const p=center(),dx=p.x-drag.center.x,dy=p.y-drag.center.y,z=clamp82(drag.base.zoom*(p.d&&drag.center.d?p.d/drag.center.d:1),1,2.5);if(Math.hypot(dx,dy)<.25&&Math.abs(z-drag.base.zoom)<.01&&!suppressClick)return;suppressClick=true;Object.assign(drag.r,cropMove82(drag.base,dx,dy,z,drag.iw,drag.ih,drag.pw,drag.ph));if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});e.preventDefault();});
+ function endDrag(e){if(!pointers.delete(e.pointerId))return;if(pointers.size){startDrag();return;}if(raf){cancelAnimationFrame(raf);raf=0;}if(drag&&suppressClick&&drag.r===selectedPreviewRecord){const rr=drag.r,slot=$('.currentPhotoSlot');for(const [key,val] of Object.entries({zoom:rr.zoom*100,dx:rr.dx*100,dy:rr.dy*100})){const el=slot?.querySelector('[data-'+key+']');if(el)el.value=Math.round(val);}const label=slot?.querySelector('[data-zv]');if(label)label.textContent=Math.round(rr.zoom*100)+'%';draw();}drag=null;closeHistoryGroup82();setTimeout(()=>suppressClick=false,300);}
  for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,endDrag);
  c.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();}},true);
  // V81: explicit selected-photo scope, safe copy of styles, no image/position/text layer replacement.
  const selected=new Set();let multi=false;
  const panel=node('section','multiPanel82'),status=node('p','multiStatus82'),scope=node('select','select'),apply=button('将当前设置应用到所选照片',applySelected,'primary'),all=button('全选',()=>{for(const r of records)if(r.img&&r!==selectedPreviewRecord)selected.add(r);refreshMulti();}),none=button('取消全选',()=>{selected.clear();refreshMulti();}),finish=button('退出多选',()=>setMulti(false)),actions=node('div','multiActions82');panel.hidden=true;scope.setAttribute('aria-label','选择要复制的设置');
- for(const [v,n] of [['look','滤镜与色彩'],['appearance','相框样式、颜色、字体'],['stamp','印戳图案与纪念文字（打印和数字共用）'],['caption','第二行内容（保留日期，打印和数字共用）']])scope.add(new Option(n,v));
+ for(const [v,n] of [['look','滤镜与色彩'],['appearance','相框样式、颜色、字体'],['stamp','印戳图案与纪念文字'],['caption','第二行内容（保留各自日期）']])scope.add(new Option(n,v));
  actions.append(all,none,finish);panel.append(status,actions,scope,apply);strip.after(panel);const multiBtn=button('多选照片',()=>setMulti(!multi));multiBtn.id='multiToggle82';$('.moreTools76').prepend(multiBtn);
  function setMulti(on){multi=on;if(!on)selected.clear();else open('idle');refreshMulti();}
  function refreshMulti(){for(const r of [...selected])if(!records.includes(r)||!r.img||r===selectedPreviewRecord)selected.delete(r);panel.hidden=!multi;strip.classList.toggle('multi82',multi);status.textContent='以当前照片为来源，已选择 '+selected.size+' 张目标照片';apply.disabled=!multi||!selected.size||archiveBusy();for(const b of strip.querySelectorAll('.photoThumb76')){b.classList.toggle('target82',selected.has(b._record76));b.classList.toggle('source82',b._record76===selectedPreviewRecord);b.setAttribute('aria-pressed',String(multi?selected.has(b._record76)||b._record76===selectedPreviewRecord:b._record76===selectedPreviewRecord));}multiBtn.textContent=multi?'退出多选':'多选照片';}
@@ -2911,7 +2928,7 @@ function initCanvasEditor76(){
  function thumbnail(r){let uri=thumbCache.get(r.img);if(uri)return uri;try{const c=document.createElement('canvas');c.width=c.height=84;const t=c.getContext('2d'),w=r.img.naturalWidth,h=r.img.naturalHeight,k=Math.max(84/w,84/h);t.drawImage(r.img,(84-w*k)/2,(84-h*k)/2,w*k,h*k);uri=c.toDataURL('image/jpeg',.78);c.width=c.height=1;thumbCache.set(r.img,uri);return uri;}catch(e){return r.url||'';}}
  function sync76(){
   const list=records.filter(r=>r.img),has=list.length>0,dig=digitalMode,selection=selectedPreviewRecord;
-  head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');moreTools.hidden=!has||active!=='more';dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=false;save.textContent=dig?'保存':'打印';
+  head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');moreTools.hidden=!has||active!=='more';dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=false;save.textContent=dig?'保存':'排版打印';
   if(!has){if(lastLoaded){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;}lastLoaded=false;lastMode=dig;return;}
   if(lastMode!==dig||!lastLoaded){lastMode=dig;lastLoaded=true;if(active!=='idle'){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;root.classList.add('idle76');root.classList.remove('editing76');}if(!dig&&head.dataset.view==='paper')requestAnimationFrame(()=>{if(active==='idle'&&head.dataset.view==='paper'&&!digitalMode)$('#workflowViewToggle').click();});if(dig)requestAnimationFrame(()=>{if(active==='idle'&&digitalMode)dSelectTab('Style');});}
   for(const [k,b] of toolButtons){b.hidden=!dig&&['layout','pen','sticker'].includes(k);b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(active===k||(k==='stamp'&&active==='stampSticker')));}
@@ -3099,6 +3116,39 @@ function initResponsive91(){
  sync();
 }
 initResponsive91();
+// V100-RC1-L: retain digital data and implementation, disable digital workflow.
+function initPrintFirst92(){
+ if(!PRINT_ONLY92)return;
+ const root=$('.container'),head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts');
+ if(!root||!head||!scroll||!nav)return;
+ root.dataset.printOnly92='true';
+ const dock=$('.canvasDock76'),multi=$('.multiPanel82'),toggleMulti=$('#multiToggle82');
+ if(dock&&multi&&toggleMulti){const b=document.createElement('button');b.type='button';b.className='canvasTool76';b.dataset.tool76='multi';b.setAttribute('aria-label','批量选择照片');b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 19h11a2 2 0 0 0 2-2V8M6 9l3 3 5-5"/></svg><span>批量</span>';b.onclick=()=>{if(!archiveBusy())toggleMulti.click();};dock.insertBefore(b,dock.querySelector('[data-tool76=more]'));const sync=()=>{b.hidden=records.filter(r=>r.img).length<2;b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(!multi.hidden));};new MutationObserver(sync).observe(multi,{attributes:true,attributeFilter:['hidden']});const original=syncUnified;syncUnified=function(){original();sync();};sync();}
+ for(const e of [$('.modeSwitch'),nav.querySelector('button[aria-label="数字纪念装饰"]'),$('#modeDigital')])if(e){e.hidden=true;e.setAttribute('inert','');}
+ const style=document.createElement('style');
+ style.textContent=`
+ .container[data-print-only92] #pinnedPreview .modeSwitch,.container[data-print-only92] .workflowShortcuts button[aria-label="数字纪念装饰"]{display:none!important}
+ .container[data-print-only92]:not(.hasPhoto76) #pinnedPreview #workflowViewToggle{display:none!important}
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:12px!important}
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{width:100%;max-width:480px;margin:auto!important;padding:clamp(16px,4vw,28px);box-sizing:border-box}
+ .container[data-print-only92] .guideStart75 .guideSteps75{line-height:1.7}
+ .container[data-print-only92][data-layout91=stack].hasPhoto76.editing76:not([data-keyboard91=true]) #pinnedPreview{flex:0 1 52%;max-height:52%;min-height:min(150px,42%)}
+ .container[data-print-only92][data-layout91=stack][data-compact91=true].hasPhoto76.editing76:not([data-keyboard91=true]) #pinnedPreview{flex:0 1 42%;max-height:42%;min-height:0}
+ .container[data-print-only92][data-layout91=rail].hasPhoto76{grid-template-columns:68px minmax(0,1fr) clamp(280px,30vw,410px)}
+ .container[data-print-only92][data-layout91=desktop].hasPhoto76{grid-template-columns:74px 108px minmax(0,1fr) clamp(320px,27vw,440px)}
+ @media(min-width:760px) and (min-height:500px){
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,1fr);gap:12px 36px;align-items:center;max-width:900px;padding:clamp(28px,5vw,64px)}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{grid-column:1;grid-row:1;font-size:clamp(26px,3vw,42px);margin:0}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 p:not(.guideSteps75){grid-column:1;grid-row:2;font-size:16px;line-height:1.8;margin:0}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 .guideSteps75{grid-column:1;grid-row:3;text-align:left;margin:0}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button{grid-column:2;margin:0;min-height:48px}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button.primary{grid-row:1}
+ }
+ @media(max-height:499px){.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{justify-content:flex-start}.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{margin:0 auto!important}}
+ `;
+ document.head.append(style);
+}
+initPrintFirst92();
 
 
 
