@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>Instant Film Studio · V100-RC5-L 实体打印测试</title>
+<title>Instant Film Studio · V100-RC6-L 实体打印测试</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -2045,13 +2045,13 @@ function initReleaseSources85(){
  const bar=$('#appState')?.closest('.appBar');if(!bar)return;
  const panel=document.createElement('div');panel.className='appHelp';panel.id='releaseSources85';panel.hidden=true;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='minor';toggle.textContent='离线测试与字体';toggle.setAttribute('aria-expanded','false');bar.append(toggle);bar.after(panel);
- const title=document.createElement('strong');title.textContent='V100-RC5-L · GitHub 直连离线测试';
+ const title=document.createElement('strong');title.textContent='V100-RC6-L · GitHub 直连离线测试';
  const info=document.createElement('p');info.textContent='只从当前 GitHub Pages 站点获取应用与更新。照片、EXIF、印戳搜索、滤镜、LUT、贴纸和导出均在本机。测试版草稿与正式版隔离。地标库为内置资料，不提供在线逆地理编码。';
  const test=document.createElement('button');test.className='minor';test.type='button';test.textContent='测试实际网络下载（绕过离线缓存）';
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
  panel.append(title,info,test,status);
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));};
- test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 100.0-RC5-L'):name==='sw.js'?text.includes('v100-rc5-l.0.0'):text.includes('V100-RC5-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
+ test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 100.0-RC6-L'):name==='sw.js'?text.includes('v100-rc6-l.0.0'):text.includes('V100-RC6-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
 }
 function initAppShell(){initReleaseSources85();const status=$('#appState'),install=$('#appInstall'),help=$('#appHelp'),update=$('#appUpdate'),activate=$('#appActivate');let registration=null,installPrompt=null,applying=false;const pwa=document.documentElement.dataset.pwa==='yes';const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const updateStatus=()=>{const label=standalone()?'主屏幕应用':'浏览器';status.textContent=!pwa?'单文件 HTML · 本地编辑':`${label} · ${navigator.onLine?'联网':'离线'} · ${navigator.serviceWorker?.controller?'离线缓存已就绪':'尚未确认离线缓存'}`;};install.onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;try{await prompt.prompt();await prompt.userChoice;}catch(e){}install.textContent='安装说明';updateStatus();}else help.hidden=!help.hidden;};window.addEventListener('beforeinstallprompt',e=>{if(!pwa)return;e.preventDefault();installPrompt=e;install.textContent='安装应用';});window.addEventListener('appinstalled',()=>{installPrompt=null;install.textContent='安装说明';updateStatus();});window.addEventListener('online',updateStatus);window.addEventListener('offline',updateStatus);updateStatus();if(!pwa)return;if(!window.isSecureContext||!('serviceWorker' in navigator)){status.textContent='当前环境无法启用离线缓存，请使用 HTTPS';return;}
 const watch=()=>{activate.hidden=!registration?.waiting;};const watchWorker=worker=>{if(!worker)return;worker.addEventListener('statechange',()=>{watch();updateStatus();if(worker.state==='redundant'&&!navigator.serviceWorker.controller)status.textContent='离线缓存安装未完成，请重新联网打开。';});};navigator.serviceWorker.addEventListener('controllerchange',()=>{updateStatus();watch();if(applying)location.reload();});navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;update.hidden=false;watch();watchWorker(reg.installing);reg.addEventListener('updatefound',()=>watchWorker(reg.installing));updateStatus();}).catch(e=>{status.textContent='离线缓存初始化失败，仍可使用网页：'+e.message;});update.onclick=async()=>{if(!registration)return;try{await registration.update();watch();status.textContent=registration.waiting?'新版已准备，保存项目后可应用。':'更新检查已发起；若有新版将出现应用按钮。';}catch(e){status.textContent='检查更新失败，请联网后重试。';}};activate.onclick=()=>{if(!registration?.waiting||archiveBusy())return;if(records.some(r=>r.file)&&!confirm('应用新版会重新加载，未保存的照片与编辑将丢失。请先保存完整项目。确认继续？'))return;applying=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});};}
@@ -2197,7 +2197,7 @@ function initWorkflow46(){
  attachTravelPicker65(ar.querySelector('.choiceBody46'),{select:replacement,mode:'single',outer:ar});
  const captionTextWrap=captionText.closest('div');const syncCaption=()=>{captionTextWrap.hidden=caption.value!=='title';exif.hidden=caption.value!=='meta';};caption.addEventListener('change',syncCaption);syncCaption();
  // All existing data-bound inputs must stay in the slot. The shared direction controls above provide the same functions; keep the legacy selectors hidden for compatibility.
- const legacy=document.createElement('div');legacy.hidden=true;legacy.append(cardLine,rotateLine);body.replaceChildren(a,b,g,c,ar,f,fl,strength,l,manage,legacy);slot._archive46=ar;
+ const legacy=document.createElement('div');legacy.hidden=true;legacy.append(cardLine,rotateLine);body.replaceChildren(a,b,g,fl,strength,l,ar,c,f,manage,legacy);slot._archive46=ar;
  }};
  const lutGroup=$('#lutUpload').closest('.box'),lutHome=document.createElement('div');if(lutGroup){lutGroup.before(lutHome);lutHome.append(lutGroup);const fold=lutGroup.querySelector('details');if(fold)fold.open=false;}const oldBuild=buildSlots;buildSlots=function(){home.append(quick);directionHome.append(direction);if(lutGroup)lutHome.append(lutGroup);oldBuild();styleSlots();};
  const oldRender=renderSharedEditor;renderSharedEditor=function(){oldRender();const slot=slotHost.querySelector('.currentPhotoSlot'),ar=slot?._archive46;if(ar){const cropGroup=slot.querySelector('[data-choice46=crop]');if(cropGroup&&direction.nextElementSibling!==cropGroup)cropGroup.before(direction);if(quick.parentNode!==ar.parentNode)ar.before(quick);if(lutGroup&&lutGroup.parentNode!==ar.parentNode)ar.before(lutGroup);}else{if(quick.parentNode!==home)home.append(quick);if(direction.parentNode!==directionHome)directionHome.append(direction);if(lutGroup&&lutGroup.parentNode!==lutHome)lutHome.append(lutGroup);}for(const d of $$('.choice46'))d.refresh46?.();filmSummary.textContent=film().name;};
@@ -2226,8 +2226,8 @@ initWorkflow46();
 // Release identity and focused tool navigation. No changes to image or print rendering.
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
- const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L100-RC5';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC5-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio · L100-RC6';brand.classList.add('releaseBrand');
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC6-L · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2694,7 +2694,7 @@ function initGuide75(){
  const importBtn=make('button','primary','选择照片');importBtn.type='button';importBtn.onclick=()=>$('#frontImport').click();
  const restore=make('button','minor','打开已保存的项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
  const recover=make('button','minor','恢复本机草稿');recover.type='button';recover.onclick=()=>go('project','#draftPanel');
- start.append(make('h2','','制作实体照片'),intro,importBtn,make('p','guideSteps75','1 导入照片 → 2 编辑相框 → 3 排版打印'),restore,recover);scroll.prepend(start);
+ start.append(make('h2','','制作实体照片'),intro,importBtn,make('p','guideSteps75','1 导入 → 2 相框与构图 → 3 滤镜 → 4 印戳、文字与字体 → 5 排版打印'),restore,recover);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}
  function go(k,target,tab){tabs[k].click();if(tab)dSelectTab(tab);requestAnimationFrame(()=>{const el=typeof target==='function'?target():target?$(target):null;jump(el);});}
@@ -2720,8 +2720,8 @@ function initGuide75(){
    task('相框样式','日期戳版式',()=>go(k,()=>choice('frame')));
    task('边框颜色','改变相框纸色',()=>go(k,()=>choice('border')));
    task('旋转与取景','调整方向、裁切',()=>go(k,()=>$('.choice46[data-choice46=orientation]')));
-   task('日期与文字','编辑相框标题、日期及纪念文字',()=>go(k,()=>choice('caption')));
    task('旅行印戳','地标、图案与纪念文字',()=>go(k,()=>choice('stamp')));
+   task('日期与文字','编辑相框标题、日期及纪念文字',()=>go(k,()=>choice('caption')));
    task('统一字体','统一相框文字和印戳',()=>go(k,()=>choice('font')));
    task('批量修改','统一多张照片外观',()=>go(k,'#batchFold75'));
   }else if(k==='appearance'){
@@ -2785,6 +2785,7 @@ function travelPrint82(redo){const r=selectedPreviewRecord;if(!r?.img||archiveBu
 function framePoint82(x,y,cx,cy,a,w,h){const dx=x-cx,dy=y-cy,co=Math.cos(a),si=Math.sin(a);return {x:(dx*co+dy*si)/w+.5,y:(-dx*si+dy*co)/h+.5};}
 function clamp82(x,a,b){return Math.min(b,Math.max(a,x));}
 function cropMove82(start,dx,dy,zoom,iw,ih,pw,ph){const sc=Math.max(pw/iw,ph/ih),oldX=Math.max(0,iw*sc*start.zoom-pw),oldY=Math.max(0,ih*sc*start.zoom-ph),newX=Math.max(0,iw*sc*zoom-pw),newY=Math.max(0,ih*sc*zoom-ph);return {zoom,dx:newX>.0001?clamp82((start.dx*oldX-2*dx)/newX,-1,1):0,dy:newY>.0001?clamp82((start.dy*oldY-2*dy)/newY,-1,1):0};}
+function nextPrintTool106(key){return ({stamp:'text',text:'font',font:'output'})[key]||null;}
 function initCanvasUX82(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),root=$('.container'),dock=$('.canvasDock76'),strip=$('.photoStrip76');
  if(!canvasOpen82||!dock||!strip)return;
@@ -2797,10 +2798,10 @@ function initCanvasUX82(){
  document.addEventListener('input',e=>{if(digitalMode&&e.target.matches('[data-date],[data-captiontext],[data-captionmode]')&&selectedPreviewRecord)checkpoint54(selectedPreviewRecord);},true);
  document.addEventListener('change',e=>{if(digitalMode&&e.target.matches('[data-captionmode]')&&selectedPreviewRecord)checkpoint54(selectedPreviewRecord);},true);
  // V77: task-specific tools and direct entry to frame text. Only common actions on primary dock.
- const extras=node('div','contextExtras82');const frameText=button('相框日期与文字',()=>open('frameText'));const help=button('使用提示',()=>{const on=!hint.hidden;hint.hidden=on;help.setAttribute('aria-expanded',String(!on));});help.setAttribute('aria-expanded','false');
- const hint=node('p','hint82');hint.hidden=true;extras.append(frameText,help);$('.context76').after(extras,hint);
- const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字；字体在印戳后的独立工具修改。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再使用字体工具统一风格。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
- function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=k==='idle'||!root.classList.contains('hasPhoto76');frameText.hidden=digitalMode?k!=='text':k!=='frame';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
+ const extras=node('div','contextExtras82');const frameText=button('相框日期与文字',()=>open('frameText'));const next=button('',()=>{const k=scroll.dataset.tool76,target=nextPrintTool106(k);if(target&&!archiveBusy())open(target);});next.hidden=true;const help=button('使用提示',()=>{const on=!hint.hidden;hint.hidden=on;help.setAttribute('aria-expanded',String(!on));});help.setAttribute('aria-expanded','false');
+ const hint=node('p','hint82');hint.hidden=true;extras.append(frameText,next,help);$('.context76').after(extras,hint);
+ const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字，下一步可统一相框与印戳字体。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再编辑相框标题、日期与纪念文字，最后统一字体。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
+ function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=k==='idle'||!root.classList.contains('hasPhoto76');frameText.hidden=!digitalMode||k!=='text';const target=!digitalMode?nextPrintTool106(k):null;next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'下一步：文字',font:'下一步：字体',output:'下一步：排版打印'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
  // V78: real font samples + frame samples drawn through the actual frame metadata renderer.
  const previewed=new WeakSet();
  function visualSelect(el,kind){
@@ -2830,7 +2831,7 @@ function initCanvasUX82(){
  // V81: explicit selected-photo scope, safe copy of styles, no image/position/text layer replacement.
  const selected=new Set();let multi=false;
  const panel=node('section','multiPanel82'),status=node('p','multiStatus82'),scope=node('select','select'),apply=button('将当前设置应用到所选照片',applySelected,'primary'),all=button('全选',()=>{for(const r of records)if(r.img&&r!==selectedPreviewRecord)selected.add(r);refreshMulti();}),none=button('取消全选',()=>{selected.clear();refreshMulti();}),finish=button('退出多选',()=>setMulti(false)),actions=node('div','multiActions82');panel.hidden=true;scope.setAttribute('aria-label','选择要复制的设置');
- for(const [v,n] of [['appearance','相框样式与边框颜色'],['caption','相框标题与纪念文字（保留各自日期）'],['stamp','印戳图案与纪念文字'],['font','统一字体'],['look','滤镜与色彩']])scope.add(new Option(n,v));
+ for(const [v,n] of [['appearance','相框样式与边框颜色'],['look','滤镜与色彩'],['stamp','印戳图案与纪念文字'],['caption','相框标题与纪念文字（保留各自日期）'],['font','统一字体']])scope.add(new Option(n,v));
  actions.append(all,none,finish);panel.append(status,actions,scope,apply);strip.after(panel);const multiBtn=button('多选照片',()=>setMulti(!multi));multiBtn.id='multiToggle82';$('.moreTools76').prepend(multiBtn);
  function setMulti(on){multi=on;if(!on)selected.clear();else open('idle');refreshMulti();}
  function refreshMulti(){for(const r of [...selected])if(!records.includes(r)||!r.img||r===selectedPreviewRecord)selected.delete(r);panel.hidden=!multi;strip.classList.toggle('multi82',multi);status.textContent='以当前照片为来源，已选择 '+selected.size+' 张目标照片';apply.disabled=!multi||!selected.size||archiveBusy();for(const b of strip.querySelectorAll('.photoThumb76')){b.classList.toggle('target82',selected.has(b._record76));b.classList.toggle('source82',b._record76===selectedPreviewRecord);b.setAttribute('aria-pressed',String(multi?selected.has(b._record76)||b._record76===selectedPreviewRecord:b._record76===selectedPreviewRecord));}multiBtn.textContent=multi?'退出多选':'多选照片';}
@@ -2876,7 +2877,7 @@ function initCanvasEditor76(){
  const icons={crop:'<path d="M7 3v14h14M3 7h14v14"/>',frame:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="10"/><path d="M8 18h8"/>',filter:'<circle cx="12" cy="7" r="4"/><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/>',text:'<path d="M5 5h14M12 5v14M8 19h8"/>',stamp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m5 16 4-6 4 6m2-5h4m-4 4h4"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-8 0v10"/>',pen:'<path d="m5 19 3-8L18 2l4 4-10 10-7 3Zm3-8 4 5M15 5l4 4"/>',sticker:'<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm8 18v-7h7"/><path d="M8 9h.01M15 9h.01M8 13q3 4 6 0"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
  icons.font='<path d="M3 19 9 5l6 14M5.2 14h7.6M16 10h5m-2.5 0v9"/>';
  const toolButtons=new Map();
- const order105=['frame','crop','text','stamp','font','filter','layout','pen','sticker','more'];
+ const order105=['frame','crop','filter','stamp','text','font','layout','pen','sticker','more'];
  for(const key of order105){const b=btn('', 'canvasTool76',()=>open(active===key?'idle':key));b.dataset.tool76=key;b.setAttribute('aria-label',toolNames[key]);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg><span>'+toolNames[key]+'</span>';dock.append(b);toolButtons.set(key,b);}
  let active='idle',lastMode=null,lastLoaded=false,lastSelection=null,stripSignature='',thumbCache=new WeakMap();
  function stageFor(key,dig){return key==='filter'?'color':key==='output'?'output':key==='more'?'project':dig&&['layout','text','pen','sticker','stampSticker'].includes(key)?'decorate':'appearance';}
@@ -3095,7 +3096,7 @@ function initResponsive91(){
  sync();
 }
 initResponsive91();
-// V100-RC5-L: retain digital data and implementation, disable digital workflow.
+// V100-RC6-L: retain digital data and implementation, disable digital workflow.
 function initPrintFirst92(){
  if(!PRINT_ONLY92)return;
  const root=$('.container'),head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts');
@@ -3134,7 +3135,7 @@ function initFlow105(){
   const panel=document.createElement('div');panel.className='box';panel.id='batchFont105';panel.innerHTML='<div class="itemHead"><strong>统一字体</strong></div><p class="filmNote">选择印戳后统一调整字体，不改变边框、内容或日期。仅应用至已导入照片。</p>';
   panel.append(font.closest('div'));const actions=document.createElement('div');actions.className='miniBtns';const apply=document.createElement('button'),reset=document.createElement('button');apply.type=reset.type='button';apply.className='primary';reset.className='minor';apply.textContent='应用字体到全部照片';reset.textContent='恢复跟随版式';actions.append(apply,reset);panel.append(actions);
   function setFont(key){if(archiveBusy())return;const loaded=records.filter(r=>r.img);if(!loaded.length)return msg('请先导入照片。');for(const r of loaded)r.fontStyle=key;buildSlots();draw();stamp.dispatchEvent(new Event('stampfontrefresh71'));msg('已更新 '+loaded.length+' 张照片的统一字体，其他设置保持不变。');}
-  apply.onclick=()=>setFont(FONT_STYLES[font.value]?font.value:'auto');reset.onclick=()=>{font.value='auto';setFont('auto');};fold.append(frame,rotate,caption,stamp,panel);
+  apply.onclick=()=>setFont(FONT_STYLES[font.value]?font.value:'auto');reset.onclick=()=>{font.value='auto';setFont('auto');};fold.append(frame,rotate,stamp,caption,panel);
  }
  const style=document.createElement('style');style.textContent='.container[data-print-only92][data-layout91=stack] .canvasDock76{scroll-snap-type:x proximity}.container[data-print-only92][data-layout91=stack] .canvasTool76{scroll-snap-align:start}.container[data-print-only92] #batchFont105 .miniBtns{flex-wrap:wrap}';document.head.append(style);
 }
