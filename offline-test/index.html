@@ -3280,7 +3280,7 @@ function initFrameEditor110(){
   b.append(c,n('span','',v.name.replace(/^\d+\s*/,'')));b.onclick=()=>change('frameStyle',key);bank.append(b);buttons.push(b);
  }
  for(const [key,v] of Object.entries(BORDER_COLORS)){const b=n('button','colorChoice110');b.type='button';b.dataset.color110=key;const swatch=n('span','swatch110');swatch.style.background=v.fill;swatch.setAttribute('aria-hidden','true');b.append(swatch,n('span','',v.name));b.onclick=()=>change('borderColor',key);colors.append(b);colorButtons.push(b);}
- const detail=n('details','filmSpec110'),summary=n('summary','','整批相纸规格（独立于相框样式）');detail.append(summary);panel.append(status,warning,styleTitle,bank,desc,colorTitle,colors,copy,detail);context.after(panel);
+ const detail=n('details','filmSpec110'),summary=n('summary','','整批相纸规格（独立于相框样式）');detail.append(summary);detail.addEventListener('toggle',()=>{if(detail.open){const inner=filmPanel.querySelector('details');if(inner)inner.open=true;}});panel.append(status,warning,styleTitle,bank,desc,colorTitle,colors,copy,detail);context.after(panel);
  // Move the existing specification selector (including its existing event handlers) into the frame panel only while editing.
  const anchor=document.createComment('film specification home');filmPanel.before(anchor);
  function sync(){const active=scroll.dataset.tool76==='frame'&&!digitalMode,src=selectedPreviewRecord,loaded=records.filter(r=>r.img);panel.hidden=!active;if(active&&filmPanel.parentNode!==detail)detail.append(filmPanel);else if(!active&&filmPanel.parentNode===detail)anchor.after(filmPanel);
