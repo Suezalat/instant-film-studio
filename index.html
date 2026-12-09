@@ -227,7 +227,7 @@
 <p class="filmNote">保持 V20 的 3.2 mm 容量计算基准与原始卡片间距；在此容量内尽量扩大四周余量，并在不明显损失外侧余量的情况下增加卡片间距。期望边距仅用于安全提示，不会减少容量或缩小照片。</p>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="cutGapTarget">期望裁切间距（mm）</label><input class="textInput" id="cutGapTarget" type="number" min="1" max="12" step="0.5" value="6"/></div><div><label class="fieldlabel" for="skewReserve">预计随机进纸歪斜（±°）</label><input class="textInput" id="skewReserve" type="number" min="0" max="5" step="0.1" value="1"/></div></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="feedReserve">预计随机进纸偏移（±mm）</label><input class="textInput" id="feedReserve" type="number" min="0" max="10" step="0.1" value="1"/></div><div><label class="fieldlabel" for="printerBorder">打印机非打印区（mm，四边）</label><input class="textInput" id="printerBorder" type="number" min="0" max="15" step="0.1" value="2"/></div></div>
-<p class="filmNote">裁切虚线沿成品边缘延伸至纸边；混排时遇到其他成品内部自动截断，不可沿被截断的方向整页直切。打印机非打印区可能截去最外侧虚线。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
+<p class="filmNote">仅从成品四角向外延伸虚线至纸边，成品及白边内不绘制；遇到其他成品自动截断，不可沿被截断的方向整页直切。打印机非打印区可能截去最外侧虚线。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
 <p class="footerHint" id="batchOverview">已导入 0 张照片 · 预计 0 页。</p>
 </section>
 <section class="box">
@@ -301,7 +301,7 @@
 <p class="filmNote" id="clearanceStatus" role="status"></p><p class="filmNote">整页移动和旋转会同步影响照片及裁切线，不会移动照片内部画面；仅适合补偿稳定的进纸偏差。余量预检按你填写的非打印区和随机误差计算；实际以打印机试印为准。</p>
 <p class="filmNote" id="calibrationStatus">当前缩放校准：100.00%。请优先在打印机中选择正确纸型和100%打印。</p>
 </section>
-<label class="checkbox"><input checked="" id="cropMarks" type="checkbox"/><span>在打印稿上绘制整页延伸裁切虚线</span></label>
+<label class="checkbox"><input checked="" id="cropMarks" type="checkbox"/><span>在打印稿上绘制四角延伸裁切虚线</span></label>
 <section class="box" style="margin-top:12px">
 <div class="itemHead"><strong>高清输出设置</strong><span class="smallTag">OUTPUT / V25</span></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="outputPpi">输出分辨率（PPI）</label><select id="outputPpi" class="select"><option value="300">300 · 兼容模式</option><option value="450">450 · 精细</option><option value="600" selected>600 · 高清（默认）</option><option value="720">720 · 超高清</option><option value="1200">1200 · 桌面极限</option></select></div><div><label class="fieldlabel" for="pdfEncoding">PDF 图像编码</label><select id="pdfEncoding" class="select"><option value="lossless" selected>无损 RGB（Flate）</option><option value="jpeg">高质量 JPEG（1.0）</option></select></div></div>
@@ -1280,23 +1280,24 @@ function drawFrame(card,rec,i,cardMode){
  drawBottomStyleNative(f,rec,styleKey,x,y,native);
  ctx.strokeStyle=palette.line; ctx.lineWidth=.68*renderPpi/300; ctx.strokeRect(PX(ph.x),PX(ph.y),PX(ph.w),PX(ph.h));
 }
-function buildFullSheetCutGuides(cards,bounds){
- const groups=new Map(),eps=1e-6,guard=.15;
+function buildCornerOnlyCutGuides(cards,bounds){
+ const groups=new Map(),eps=1e-6,guard=.25;
  for(const c of cards)for(const vertical of [true,false]){
   const p=vertical?c.x:c.y,w=vertical?c.w:c.h,start=vertical?c.y:c.x,end=start+(vertical?c.h:c.w);
-  for(const pos of [p,p+w]){
-   let lo=vertical?bounds.top:bounds.left,hi=vertical?bounds.bottom:bounds.right;
+  const min=vertical?bounds.top:bounds.left,max=vertical?bounds.bottom:bounds.right;
+  for(const pos of [p,p+w])for(const dir of [-1,1]){
+   const origin=dir<0?start:end;
+   let lo=dir<0?min:origin+guard,hi=dir<0?origin-guard:max;
    for(const n of cards){
     if(n===c)continue;
     const q=vertical?n.x:n.y,extent=vertical?n.w:n.h;
-    // A coincident trim edge is safe; a line through a different card's interior is not.
-    if(pos<=q+eps||pos>=q+extent-eps)continue;
+    if(pos<q-guard||pos>q+extent+guard)continue;
     const a=vertical?n.y:n.x,b=a+(vertical?n.h:n.w);
-    if(b<=start+eps)lo=Math.max(lo,b+guard);
-    else if(a>=end-eps)hi=Math.min(hi,a-guard);
-    else {lo=1;hi=0;break;}
+    // Stop at the first other finished card, including its edge and white border.
+    if(dir<0&&a<origin+eps)lo=Math.max(lo,b+guard);
+    if(dir>0&&b>origin-eps)hi=Math.min(hi,a-guard);
    }
-   if(hi<=lo)continue;
+   if(hi<=lo+eps)continue;
    const key=(vertical?'v':'h')+pos.toFixed(6);
    if(!groups.has(key))groups.set(key,{vertical,pos,intervals:[]});
    groups.get(key).intervals.push([lo,hi]);
@@ -1321,7 +1322,7 @@ function drawFullSheetCutGuides(all){
  const corners=[[0,0],[cv.width,0],[0,cv.height],[cv.width,cv.height]].map(([x,y])=>[(inv.a*x+inv.c*y+inv.e)/unit,(inv.b*x+inv.d*y+inv.f)/unit]);
  const bounds={left:Math.min(...corners.map(p=>p[0]))-1,right:Math.max(...corners.map(p=>p[0]))+1,top:Math.min(...corners.map(p=>p[1]))-1,bottom:Math.max(...corners.map(p=>p[1]))+1};
  ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(.20);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
- for(const {vertical,pos,lo,hi} of buildFullSheetCutGuides(all,bounds)){
+ for(const {vertical,pos,lo,hi} of buildCornerOnlyCutGuides(all,bounds)){
   // Align dashes along each paper axis and clip naturally at the physical canvas edge.
   ctx.lineDashOffset=PX(((lo%3)+3)%3);ctx.beginPath();
   if(vertical){ctx.moveTo(PX(pos),PX(lo));ctx.lineTo(PX(pos),PX(hi));}
