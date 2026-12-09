@@ -228,7 +228,7 @@
 <p class="filmNote">保持 V20 的 3.2 mm 容量计算基准与原始卡片间距；在此容量内尽量扩大四周余量，并在不明显损失外侧余量的情况下增加卡片间距。期望边距仅用于安全提示，不会减少容量或缩小照片。</p>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="cutGapTarget">期望裁切间距（mm）</label><input class="textInput" id="cutGapTarget" type="number" min="1" max="12" step="0.5" value="6"/></div><div><label class="fieldlabel" for="skewReserve">预计随机进纸歪斜（±°）</label><input class="textInput" id="skewReserve" type="number" min="0" max="5" step="0.1" value="1"/></div></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="feedReserve">预计随机进纸偏移（±mm）</label><input class="textInput" id="feedReserve" type="number" min="0" max="10" step="0.1" value="1"/></div><div><label class="fieldlabel" for="printerBorder">打印机非打印区（mm，四边）</label><input class="textInput" id="printerBorder" type="number" min="0" max="15" step="0.1" value="2"/></div></div>
-<p class="filmNote">裁切虚线沿成品边缘延伸至纸边；混排时遇到其他成品内部自动截断，不可沿被截断的方向整页直切。打印机非打印区可能截去最外侧虚线。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
+<p class="filmNote">仅从成品四角向外延伸虚线至纸边，成品及白边内不绘制；遇到其他成品自动截断，不可沿被截断的方向整页直切。打印机非打印区可能截去最外侧虚线。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
 <p class="footerHint" id="batchOverview">已导入 0 张照片 · 预计 0 页。</p>
 </section>
 <section class="box">
@@ -302,7 +302,7 @@
 <p class="filmNote" id="clearanceStatus" role="status"></p><p class="filmNote">整页移动和旋转会同步影响照片及裁切线，不会移动照片内部画面；仅适合补偿稳定的进纸偏差。余量预检按你填写的非打印区和随机误差计算；实际以打印机试印为准。</p>
 <p class="filmNote" id="calibrationStatus">当前缩放校准：100.00%。请优先在打印机中选择正确纸型和100%打印。</p>
 </section>
-<label class="checkbox"><input checked="" id="cropMarks" type="checkbox"/><span>在打印稿上绘制整页延伸裁切虚线</span></label>
+<label class="checkbox"><input checked="" id="cropMarks" type="checkbox"/><span>在打印稿上绘制四角延伸裁切虚线</span></label>
 <section class="box" style="margin-top:12px">
 <div class="itemHead"><strong>高清输出设置</strong><span class="smallTag">OUTPUT / V25</span></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="outputPpi">输出分辨率（PPI）</label><select id="outputPpi" class="select"><option value="300">300 · 兼容模式</option><option value="450">450 · 精细</option><option value="600" selected>600 · 高清（默认）</option><option value="720">720 · 超高清</option><option value="1200">1200 · 桌面极限</option></select></div><div><label class="fieldlabel" for="pdfEncoding">PDF 图像编码</label><select id="pdfEncoding" class="select"><option value="lossless" selected>无损 RGB（Flate）</option><option value="jpeg">高质量 JPEG（1.0）</option></select></div></div>
@@ -1313,23 +1313,24 @@ function drawFrame(card,rec,i,cardMode){
  drawBottomStyleNative(f,rec,styleKey,x,y,native);
  ctx.strokeStyle=palette.line; ctx.lineWidth=.68*renderPpi/300; ctx.strokeRect(PX(ph.x),PX(ph.y),PX(ph.w),PX(ph.h));
 }
-function buildFullSheetCutGuides(cards,bounds){
- const groups=new Map(),eps=1e-6,guard=.15;
+function buildCornerOnlyCutGuides(cards,bounds){
+ const groups=new Map(),eps=1e-6,guard=.25;
  for(const c of cards)for(const vertical of [true,false]){
   const p=vertical?c.x:c.y,w=vertical?c.w:c.h,start=vertical?c.y:c.x,end=start+(vertical?c.h:c.w);
-  for(const pos of [p,p+w]){
-   let lo=vertical?bounds.top:bounds.left,hi=vertical?bounds.bottom:bounds.right;
+  const min=vertical?bounds.top:bounds.left,max=vertical?bounds.bottom:bounds.right;
+  for(const pos of [p,p+w])for(const dir of [-1,1]){
+   const origin=dir<0?start:end;
+   let lo=dir<0?min:origin+guard,hi=dir<0?origin-guard:max;
    for(const n of cards){
     if(n===c)continue;
     const q=vertical?n.x:n.y,extent=vertical?n.w:n.h;
-    // A coincident trim edge is safe; a line through a different card's interior is not.
-    if(pos<=q+eps||pos>=q+extent-eps)continue;
+    if(pos<q-guard||pos>q+extent+guard)continue;
     const a=vertical?n.y:n.x,b=a+(vertical?n.h:n.w);
-    if(b<=start+eps)lo=Math.max(lo,b+guard);
-    else if(a>=end-eps)hi=Math.min(hi,a-guard);
-    else {lo=1;hi=0;break;}
+    // Stop at the first other finished card, including its edge and white border.
+    if(dir<0&&a<origin+eps)lo=Math.max(lo,b+guard);
+    if(dir>0&&b>origin-eps)hi=Math.min(hi,a-guard);
    }
-   if(hi<=lo)continue;
+   if(hi<=lo+eps)continue;
    const key=(vertical?'v':'h')+pos.toFixed(6);
    if(!groups.has(key))groups.set(key,{vertical,pos,intervals:[]});
    groups.get(key).intervals.push([lo,hi]);
@@ -1354,7 +1355,7 @@ function drawFullSheetCutGuides(all){
  const corners=[[0,0],[cv.width,0],[0,cv.height],[cv.width,cv.height]].map(([x,y])=>[(inv.a*x+inv.c*y+inv.e)/unit,(inv.b*x+inv.d*y+inv.f)/unit]);
  const bounds={left:Math.min(...corners.map(p=>p[0]))-1,right:Math.max(...corners.map(p=>p[0]))+1,top:Math.min(...corners.map(p=>p[1]))-1,bottom:Math.max(...corners.map(p=>p[1]))+1};
  ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(.20);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
- for(const {vertical,pos,lo,hi} of buildFullSheetCutGuides(all,bounds)){
+ for(const {vertical,pos,lo,hi} of buildCornerOnlyCutGuides(all,bounds)){
   // Align dashes along each paper axis and clip naturally at the physical canvas edge.
   ctx.lineDashOffset=PX(((lo%3)+3)%3);ctx.beginPath();
   if(vertical){ctx.moveTo(PX(pos),PX(lo));ctx.lineTo(PX(pos),PX(hi));}
@@ -2110,7 +2111,7 @@ function initReleaseSources85(){
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
  panel.append(title,info,test,status);
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));};
- test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 100.0-RC10-L'):name==='sw.js'?text.includes('v100-rc10-l.0.1'):text.includes('V100-RC10-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
+ test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 100.0-RC10-L'):name==='sw.js'?text.includes('v100-rc10-l.0.2'):text.includes('V100-RC10-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
 }
 function initAppShell(){initReleaseSources85();const status=$('#appState'),install=$('#appInstall'),help=$('#appHelp'),update=$('#appUpdate'),activate=$('#appActivate');let registration=null,installPrompt=null,applying=false;const pwa=document.documentElement.dataset.pwa==='yes';const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const updateStatus=()=>{const label=standalone()?'主屏幕应用':'浏览器';status.textContent=!pwa?'单文件 HTML · 本地编辑':`${label} · ${navigator.onLine?'联网':'离线'} · ${navigator.serviceWorker?.controller?'离线缓存已就绪':'尚未确认离线缓存'}`;};install.onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;try{await prompt.prompt();await prompt.userChoice;}catch(e){}install.textContent='安装说明';updateStatus();}else help.hidden=!help.hidden;};window.addEventListener('beforeinstallprompt',e=>{if(!pwa)return;e.preventDefault();installPrompt=e;install.textContent='安装应用';});window.addEventListener('appinstalled',()=>{installPrompt=null;install.textContent='安装说明';updateStatus();});window.addEventListener('online',updateStatus);window.addEventListener('offline',updateStatus);updateStatus();if(!pwa)return;if(!window.isSecureContext||!('serviceWorker' in navigator)){status.textContent='当前环境无法启用离线缓存，请使用 HTTPS';return;}
 const watch=()=>{activate.hidden=!registration?.waiting;};const watchWorker=worker=>{if(!worker)return;worker.addEventListener('statechange',()=>{watch();updateStatus();if(worker.state==='redundant'&&!navigator.serviceWorker.controller)status.textContent='离线缓存安装未完成，请重新联网打开。';});};navigator.serviceWorker.addEventListener('controllerchange',()=>{updateStatus();watch();if(applying)location.reload();});navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;update.hidden=false;watch();watchWorker(reg.installing);reg.addEventListener('updatefound',()=>watchWorker(reg.installing));updateStatus();}).catch(e=>{status.textContent='离线缓存初始化失败，仍可使用网页：'+e.message;});update.onclick=async()=>{if(!registration)return;try{await registration.update();watch();status.textContent=registration.waiting?'新版已准备，保存项目后可应用。':'更新检查已发起；若有新版将出现应用按钮。';}catch(e){status.textContent='检查更新失败，请联网后重试。';}};activate.onclick=()=>{if(!registration?.waiting||archiveBusy())return;if(records.some(r=>r.file)&&!confirm('应用新版会重新加载，未保存的照片与编辑将丢失。请先保存完整项目。确认继续？'))return;applying=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});};}
