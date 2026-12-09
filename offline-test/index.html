@@ -228,7 +228,7 @@
 <p class="filmNote">保持 V20 的 3.2 mm 容量计算基准与原始卡片间距；在此容量内尽量扩大四周余量，并在不明显损失外侧余量的情况下增加卡片间距。期望边距仅用于安全提示，不会减少容量或缩小照片。</p>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="cutGapTarget">期望裁切间距（mm）</label><input class="textInput" id="cutGapTarget" type="number" min="1" max="12" step="0.5" value="6"/></div><div><label class="fieldlabel" for="skewReserve">预计随机进纸歪斜（±°）</label><input class="textInput" id="skewReserve" type="number" min="0" max="5" step="0.1" value="1"/></div></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="feedReserve">预计随机进纸偏移（±mm）</label><input class="textInput" id="feedReserve" type="number" min="0" max="10" step="0.1" value="1"/></div><div><label class="fieldlabel" for="printerBorder">打印机非打印区（mm，四边）</label><input class="textInput" id="printerBorder" type="number" min="0" max="15" step="0.1" value="2"/></div></div>
-<p class="filmNote">间距不足时自动缩短或省略相邻裁切刻线，避免盖住另一张照片。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
+<p class="filmNote">裁切虚线沿成品边缘延伸至纸边；混排时遇到其他成品内部自动截断，不可沿被截断的方向整页直切。打印机非打印区可能截去最外侧虚线。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
 <p class="footerHint" id="batchOverview">已导入 0 张照片 · 预计 0 页。</p>
 </section>
 <section class="box">
@@ -302,7 +302,7 @@
 <p class="filmNote" id="clearanceStatus" role="status"></p><p class="filmNote">整页移动和旋转会同步影响照片及裁切线，不会移动照片内部画面；仅适合补偿稳定的进纸偏差。余量预检按你填写的非打印区和随机误差计算；实际以打印机试印为准。</p>
 <p class="filmNote" id="calibrationStatus">当前缩放校准：100.00%。请优先在打印机中选择正确纸型和100%打印。</p>
 </section>
-<label class="checkbox"><input checked="" id="cropMarks" type="checkbox"/><span>在打印稿上绘制四角裁切标记</span></label>
+<label class="checkbox"><input checked="" id="cropMarks" type="checkbox"/><span>在打印稿上绘制整页延伸裁切虚线</span></label>
 <section class="box" style="margin-top:12px">
 <div class="itemHead"><strong>高清输出设置</strong><span class="smallTag">OUTPUT / V25</span></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="outputPpi">输出分辨率（PPI）</label><select id="outputPpi" class="select"><option value="300">300 · 兼容模式</option><option value="450">450 · 精细</option><option value="600" selected>600 · 高清（默认）</option><option value="720">720 · 超高清</option><option value="1200">1200 · 桌面极限</option></select></div><div><label class="fieldlabel" for="pdfEncoding">PDF 图像编码</label><select id="pdfEncoding" class="select"><option value="lossless" selected>无损 RGB（Flate）</option><option value="jpeg">高质量 JPEG（1.0）</option></select></div></div>
@@ -1005,7 +1005,8 @@ function cardsForPage(n){
 function centeredCardsForPage(n){return cardsForPage(n);}
 function clearanceForPage(n){
  const L=currentLayout;if(!L)return null;const cards=cardsForPage(n),active=cards.filter(Boolean);if(!active.length)return null;
- const extra=$('#cropMarks').checked?2.75:0.1,scale=Math.max(.95,Math.min(1.05,Number(calibration.scale)||1)),a=(Number(calibration.angle)||0)*Math.PI/180;
+ // Full-sheet guides are intentionally clipped at the paper boundary; check finished cards only.
+ const extra=0.1,scale=Math.max(.95,Math.min(1.05,Number(calibration.scale)||1)),a=(Number(calibration.angle)||0)*Math.PI/180;
  const cx=L.PW/2,cy=L.PH/2,cos=Math.cos(a),sin=Math.sin(a),pts=[],finish=[];
  function point(x,y){const xx=(x-cx)*scale,yy=(y-cy)*scale;return[cx+calibration.dx+cos*xx-sin*yy,cy+calibration.dy+sin*xx+cos*yy];}
  for(const c of active){for(const x of [c.x-extra,c.x+c.w+extra])for(const y of [c.y-extra,c.y+c.h+extra])pts.push(point(x,y));for(const x of [c.x,c.x+c.w])for(const y of [c.y,c.y+c.h])finish.push(point(x,y));}
@@ -1018,7 +1019,7 @@ function clearanceForPage(n){
 function unsafePages(){const bad=[];if(!currentLayout)return bad;for(let p=0;p<getPageCount();p++){if(!pageRecords(p).some(r=>r.file))continue;const c=clearanceForPage(p);if(c&&c.min<0)bad.push(p+1);}return bad;}
 function riskPages(){const bad=[];if(!currentLayout)return bad;for(let p=0;p<getPageCount();p++){if(!pageRecords(p).some(r=>r.file))continue;const c=clearanceForPage(p);if(c&&c.residualMin<0)bad.push(p+1);}return bad;}
 function showClearance(){const el=$('#clearanceStatus'),c=clearanceForPage(pageIndex);if(!c){el.textContent='纸张过小，无法计算余量。';return;}const sides=v=>`左 ${v[0].toFixed(1)} / 右 ${v[1].toFixed(1)} / 上 ${v[2].toFixed(1)} / 下 ${v[3].toFixed(1)} mm`;
- el.textContent=`实际排版间距 ${c.gap.toFixed(1)} mm（单张不适用）。成品边距：${sides(c.finished)}。含裁切线：${sides(c.edges)}。扣除预计歪斜、偏移与非打印区后的净余量：${sides(c.residual)}。${c.min<0?'可能超出纸面，禁止导出。':c.residualMin<0?'有截断风险；容量不变，请试印或减少固定补偿。': '在设定的误差范围内，预计仍有安全余量。'}${Math.min(...c.finished)<safetyMargin()?' 未达到期望成品边距，已优先保留容量。':''}`;el.style.color=c.min<0||c.residualMin<0?'#ffd3a8':'#bee0cf';}
+ el.textContent=`实际排版间距 ${c.gap.toFixed(1)} mm（单张不适用）。成品边距：${sides(c.finished)}。含成品边缘余量：${sides(c.edges)}。扣除预计歪斜、偏移与非打印区后的净余量：${sides(c.residual)}。${c.min<0?'可能超出纸面，禁止导出。':c.residualMin<0?'有截断风险；容量不变，请试印或减少固定补偿。': '在设定的误差范围内，预计仍有安全余量。'}${Math.min(...c.finished)<safetyMargin()?' 未达到期望成品边距，已优先保留容量。':''}`;el.style.color=c.min<0||c.residualMin<0?'#ffd3a8':'#bee0cf';}
 function mismatchedPages(){
  const cap=getPageCapacity();if(!cap)return [];
  const bad=[];for(let pg=0;pg<getPageCount();pg++){
@@ -1312,20 +1313,55 @@ function drawFrame(card,rec,i,cardMode){
  drawBottomStyleNative(f,rec,styleKey,x,y,native);
  ctx.strokeStyle=palette.line; ctx.lineWidth=.68*renderPpi/300; ctx.strokeRect(PX(ph.x),PX(ph.y),PX(ph.w),PX(ph.h));
 }
-// Draw only the part of a crop tick that fits before the next card; never put a tick over another photo.
-function drawCuts(c,all){
- const d=.55,tick=2.1,guard=.18;ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=1.5*renderPpi/300;ctx.beginPath();
- function ray(x,y,dx,dy){let max=d+tick;
-  for(const n of all){if(n===c)continue;let hit=Infinity;
-   if(dx&&y>=n.y-guard&&y<=n.y+n.h+guard){if(dx>0&&n.x+n.w>=x)hit=Math.max(0,n.x-x);if(dx<0&&n.x<=x)hit=Math.max(0,x-(n.x+n.w));}
-   if(dy&&x>=n.x-guard&&x<=n.x+n.w+guard){if(dy>0&&n.y+n.h>=y)hit=Math.max(0,n.y-y);if(dy<0&&n.y<=y)hit=Math.max(0,y-(n.y+n.h));}
-   if(Number.isFinite(hit))max=Math.min(max,hit-guard);
+function buildFullSheetCutGuides(cards,bounds){
+ const groups=new Map(),eps=1e-6,guard=.15;
+ for(const c of cards)for(const vertical of [true,false]){
+  const p=vertical?c.x:c.y,w=vertical?c.w:c.h,start=vertical?c.y:c.x,end=start+(vertical?c.h:c.w);
+  for(const pos of [p,p+w]){
+   let lo=vertical?bounds.top:bounds.left,hi=vertical?bounds.bottom:bounds.right;
+   for(const n of cards){
+    if(n===c)continue;
+    const q=vertical?n.x:n.y,extent=vertical?n.w:n.h;
+    // A coincident trim edge is safe; a line through a different card's interior is not.
+    if(pos<=q+eps||pos>=q+extent-eps)continue;
+    const a=vertical?n.y:n.x,b=a+(vertical?n.h:n.w);
+    if(b<=start+eps)lo=Math.max(lo,b+guard);
+    else if(a>=end-eps)hi=Math.min(hi,a-guard);
+    else {lo=1;hi=0;break;}
+   }
+   if(hi<=lo)continue;
+   const key=(vertical?'v':'h')+pos.toFixed(6);
+   if(!groups.has(key))groups.set(key,{vertical,pos,intervals:[]});
+   groups.get(key).intervals.push([lo,hi]);
   }
-  if(max<d+.55)return;ctx.moveTo(PX(x+dx*d),PX(y+dy*d));ctx.lineTo(PX(x+dx*max),PX(y+dy*max));
  }
- for(const x of [c.x,c.x+c.w]){ray(x,c.y,0,-1);ray(x,c.y+c.h,0,1);}
- for(const y of [c.y,c.y+c.h]){ray(c.x,y,-1,0);ray(c.x+c.w,y,1,0);}
- ctx.stroke();ctx.restore();
+ const lines=[];
+ for(const {vertical,pos,intervals} of groups.values()){
+  intervals.sort((a,b)=>a[0]-b[0]);
+  let [lo,hi]=intervals[0];
+  for(let i=1;i<intervals.length;i++){
+   const [a,b]=intervals[i];
+   if(a<=hi+eps)hi=Math.max(hi,b);
+   else{lines.push({vertical,pos,lo,hi});lo=a;hi=b;}
+  }
+  lines.push({vertical,pos,lo,hi});
+ }
+ return lines;
+}
+function drawFullSheetCutGuides(all){
+ // Inverse-map the physical paper corners so compensated/rotated lines still reach its edges.
+ const inv=ctx.getTransform().inverse(),unit=PX(1);
+ const corners=[[0,0],[cv.width,0],[0,cv.height],[cv.width,cv.height]].map(([x,y])=>[(inv.a*x+inv.c*y+inv.e)/unit,(inv.b*x+inv.d*y+inv.f)/unit]);
+ const bounds={left:Math.min(...corners.map(p=>p[0]))-1,right:Math.max(...corners.map(p=>p[0]))+1,top:Math.min(...corners.map(p=>p[1]))-1,bottom:Math.max(...corners.map(p=>p[1]))+1};
+ ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(.20);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
+ for(const {vertical,pos,lo,hi} of buildFullSheetCutGuides(all,bounds)){
+  // Align dashes along each paper axis and clip naturally at the physical canvas edge.
+  ctx.lineDashOffset=PX(((lo%3)+3)%3);ctx.beginPath();
+  if(vertical){ctx.moveTo(PX(pos),PX(lo));ctx.lineTo(PX(pos),PX(hi));}
+  else{ctx.moveTo(PX(lo),PX(pos));ctx.lineTo(PX(hi),PX(pos));}
+  ctx.stroke();
+ }
+ ctx.restore();
 }
 function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
  const L=currentLayout;if(!L)return;
@@ -1341,9 +1377,13 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
  for(let j=0;j<L.count;j++){
   const c=cards[j],r=rs[j];if(!c)continue;
   if((printOnly&&!r?.img)||(!printOnly&&hasPhotos&&!r?.file))continue;
-  drawFrame(c,r,n*L.count+j,c.mode);visible.push(c);
+  visible.push(c);
  }
- if($('#cropMarks').checked)visible.forEach(c=>drawCuts(c,visible));
+ // Paint guides behind the finished cards so no ink is added inside the photo/frame.
+ if($('#cropMarks').checked)drawFullSheetCutGuides(visible);
+ for(let j=0;j<L.count;j++){
+  const c=cards[j],r=rs[j];if(c&&visible.includes(c))drawFrame(c,r,n*L.count+j,c.mode);
+ }
  if(!printOnly&&selectedPreviewRecord){const j=rs.indexOf(selectedPreviewRecord),c=cards[j];if(c&&selectedPreviewRecord.img){ctx.save();ctx.strokeStyle='#b77b35';ctx.lineWidth=PX(.45);ctx.setLineDash([PX(1.5),PX(.8)]);ctx.strokeRect(PX(c.x),PX(c.y),PX(c.w),PX(c.h));ctx.restore();}}
  ctx.restore();
  if(!printOnly&&$('#showSafeGuides').checked){ctx.save();ctx.strokeStyle='#a27643';ctx.lineWidth=1.5;ctx.setLineDash([7,7]);const r=reserveSettings(),a=r.angle*Math.PI/180;const gx=r.border+r.shift+L.PW/2*(1-Math.cos(a))+L.PH/2*Math.sin(a),gy=r.border+r.shift+L.PH/2*(1-Math.cos(a))+L.PW/2*Math.sin(a);if(L.PW>2*gx&&L.PH>2*gy)ctx.strokeRect(PX(gx),PX(gy),PX(L.PW-2*gx),PX(L.PH-2*gy));ctx.restore();}
@@ -1368,7 +1408,7 @@ function drawPrint(){
  const chk=checkNumbers(),bad=mismatchedPages(),outside=unsafePages(),risk=riskPages();
  $('#layoutInfo').textContent=`${film().name} · ${dimStr(L.PW)}×${dimStr(L.PH)} mm · 每页最多 ${L.count} 张 · 第 ${pageIndex+1} / ${getPageCount()} 页`;
  $('#status').textContent=total?`已导入 ${total} 张照片；当前页 ${inside} 张。打印稿自动跳过空槽。`:'选择照片后即可导出打印文件。';
- $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的照片或裁切线可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
+ $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的成品可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
  preflight97(L,total,pending,bad,outside,risk);
  const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress;
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=!ready;
@@ -2070,7 +2110,7 @@ function initReleaseSources85(){
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
  panel.append(title,info,test,status);
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));};
- test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 100.0-RC10-L'):name==='sw.js'?text.includes('v100-rc10-l.0.0'):text.includes('V100-RC10-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
+ test.onclick=async()=>{if(location.protocol!=='https:'){status.textContent='请从 HTTPS 测试站点运行网络测速。';return;}test.disabled=true;const output=[];try{for(const name of ['index.html','sw.js','manifest.webmanifest']){const t=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const url=new URL(name,location.href);url.searchParams.set('ifs-net-test',Date.now().toString());const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});const ttfb=performance.now()-t,body=await response.arrayBuffer(),elapsed=performance.now()-t;const text=new TextDecoder().decode(body);const correct=name==='index.html'?text.includes('版本 100.0-RC10-L'):name==='sw.js'?text.includes('v100-rc10-l.0.1'):text.includes('V100-RC10-L');output.push(name+' | HTTP '+response.status+' | '+(correct?'测试版':'版本不符')+' | '+(body.byteLength/1024).toFixed(1)+' KB | 首字节 '+(ttfb/1000).toFixed(2)+' s | 完成 '+(elapsed/1000).toFixed(2)+' s | '+(body.byteLength/1024/Math.max(.001,elapsed/1000)).toFixed(1)+' KB/s');}catch(e){output.push(name+' | 失败：'+(e.name==='AbortError'?'20 秒超时':e.message));}finally{clearTimeout(timer);status.textContent=output.join('\n');}}}finally{test.disabled=false;}};
 }
 function initAppShell(){initReleaseSources85();const status=$('#appState'),install=$('#appInstall'),help=$('#appHelp'),update=$('#appUpdate'),activate=$('#appActivate');let registration=null,installPrompt=null,applying=false;const pwa=document.documentElement.dataset.pwa==='yes';const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const updateStatus=()=>{const label=standalone()?'主屏幕应用':'浏览器';status.textContent=!pwa?'单文件 HTML · 本地编辑':`${label} · ${navigator.onLine?'联网':'离线'} · ${navigator.serviceWorker?.controller?'离线缓存已就绪':'尚未确认离线缓存'}`;};install.onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;try{await prompt.prompt();await prompt.userChoice;}catch(e){}install.textContent='安装说明';updateStatus();}else help.hidden=!help.hidden;};window.addEventListener('beforeinstallprompt',e=>{if(!pwa)return;e.preventDefault();installPrompt=e;install.textContent='安装应用';});window.addEventListener('appinstalled',()=>{installPrompt=null;install.textContent='安装说明';updateStatus();});window.addEventListener('online',updateStatus);window.addEventListener('offline',updateStatus);updateStatus();if(!pwa)return;if(!window.isSecureContext||!('serviceWorker' in navigator)){status.textContent='当前环境无法启用离线缓存，请使用 HTTPS';return;}
 const watch=()=>{activate.hidden=!registration?.waiting;};const watchWorker=worker=>{if(!worker)return;worker.addEventListener('statechange',()=>{watch();updateStatus();if(worker.state==='redundant'&&!navigator.serviceWorker.controller)status.textContent='离线缓存安装未完成，请重新联网打开。';});};navigator.serviceWorker.addEventListener('controllerchange',()=>{updateStatus();watch();if(applying)location.reload();});navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;update.hidden=false;watch();watchWorker(reg.installing);reg.addEventListener('updatefound',()=>watchWorker(reg.installing));updateStatus();}).catch(e=>{status.textContent='离线缓存初始化失败，仍可使用网页：'+e.message;});update.onclick=async()=>{if(!registration)return;try{await registration.update();watch();status.textContent=registration.waiting?'新版已准备，保存项目后可应用。':'更新检查已发起；若有新版将出现应用按钮。';}catch(e){status.textContent='检查更新失败，请联网后重试。';}};activate.onclick=()=>{if(!registration?.waiting||archiveBusy())return;if(records.some(r=>r.file)&&!confirm('应用新版会重新加载，未保存的照片与编辑将丢失。请先保存完整项目。确认继续？'))return;applying=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});};}
