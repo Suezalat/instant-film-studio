@@ -3,6 +3,7 @@
 <html lang="zh-CN" data-pwa="yes">
 <head>
 <meta charset="utf-8"/>
+<meta name="ifs-release" content="v85.0.3"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>Instant Film Studio</title>
 <style>
@@ -312,7 +313,7 @@
 <button class="primary" disabled="" id="pdfBtn">整批 PDF 文件</button>
 <button class="primary" disabled="" id="printBtn">整批打印 / 另存PDF</button>
 </div>
-<p class="statusText" id="message"></p>
+<p class="statusText" id="message" role="status"></p>
 <p class="help">PNG 按所选 PPI 输出并写入分辨率信息。整批PNG以ZIP压缩包下载；PDF直接生成与纸张尺寸相匹配的多页文件。不会输出空白槽位。打印时必须选择100%实际尺寸，关闭无边距放大。批量输出不分配照片编号。</p>
 <section class="box" style="margin-top:14px">
 <div class="itemHead"><strong>06 / 当前页面照片位</strong><span class="smallTag" id="slotSummary">0 SLOTS</span></div>
@@ -416,7 +417,37 @@ function pdfEncoding(){return $('#pdfEncoding').value==='jpeg'?'jpeg':'lossless'
 function pixelSpec(L,ppi){return {width:Math.round(L.PW*ppi/25.4),height:Math.round(L.PH*ppi/25.4)};}
 function pixelLimit(){return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1)?16000000:48000000;}
 function outputFits(L,ppi){const {width,height}=pixelSpec(L,ppi);return width*height<=pixelLimit()&&Math.max(width,height)<=16384;}
-function showOutputQuality(){const el=$('#qualityStatus'),L=currentLayout;if(!L){el.textContent='请选择有效纸张。';return;}const p=outputPpi(),{width,height}=pixelSpec(L,p);const conservative=records.filter(r=>r.img).map(r=>{const f=film(),w=r.img.naturalWidth,h=r.img.naturalHeight;return Math.min(w,h)*25.4/(Math.max(f.imgW,f.imgH)*r.zoom*(calibration.scale||1));});const n=conservative.filter(v=>v<p).length;el.textContent=`${width} × ${height} px · ${(width*height/1e6).toFixed(1)} MP/页 · ${p} PPI。`+(n?` ${n} 张照片的保守源图分辨率估计低于目标，可能需要插值（实际视方向和裁切而定）。`:'')+(!outputFits(L,p)?' 超出本机保守画布限制，请降低分辨率。':'')+(pdfEncoding()==='lossless'&&typeof CompressionStream==='undefined'?' 当前浏览器不支持无损 PDF 压缩，请选择 JPEG 或 PNG。':'');}
+// Match coverImage: use the actual photo opening after card placement, rotation and crop.
+function effectiveSourcePpi(r,mode,f,scale){
+ const native=mode===f.native,w=native?f.imgW:f.imgH,h=native?f.imgH:f.imgW;
+ const quarter=effectivePhotoRotation(r,w,h,mode)%180!==0;
+ const {naturalWidth:iw,naturalHeight:ih}=r.img;
+ return Math.min((quarter?ih:iw)/w,(quarter?iw:ih)/h)*25.4/(r.zoom*scale);
+}
+function showOutputQuality(){
+ const el=$('#qualityStatus'),L=currentLayout;
+ if(!L){el.textContent='请选择有效纸张。';return;}
+ const p=outputPpi(),{width,height}=pixelSpec(L,p),f=film(),low=[];
+ let number=0;
+ for(const page of occupiedPageIndices96()){
+  const cards=cardsForPage(page);
+  pageRecords(page).forEach((r,i)=>{
+   if(!r?.img)return;
+   number++;
+   if(!cards[i])return;
+   const ppi=effectiveSourcePpi(r,cards[i].mode,f,calibration.scale||1);
+   if(ppi<p)low.push({number,ppi});
+  });
+ }
+ const notes=[`${width} × ${height} px · ${p} PPI · 每页 ${(width*height/1e6).toFixed(1)} MP`];
+ if(low.length){
+  const worst=low.reduce((a,b)=>a.ppi<=b.ppi?a:b);
+  notes.push(`${low.length} 张需插值，第 ${worst.number} 张最低，约 ${Math.floor(worst.ppi)} PPI。可减小裁切放大倍数或换用更高分辨率的原图。`);
+ }
+ if(!outputFits(L,p))notes.push('超出本机画布限制，请降低输出分辨率。');
+ if(pdfEncoding()==='lossless'&&typeof CompressionStream==='undefined')notes.push('当前浏览器不支持无损 PDF，请选择 JPEG 或 PNG。');
+ el.textContent=notes.join(' ');
+}
 
 const FILMS={
   mini:{name:'instax mini', maker:'Fujifilm', w:54, h:86, imgW:46, imgH:62, photoX:4, photoY:8, native:'portrait', note:'经典 mini 规格'},
@@ -455,6 +486,7 @@ function getPageCapacity(){return currentLayout?.count||0;}
 function maxLoadedSlot(){for(let i=records.length-1;i>=0;i--)if(records[i]?.file)return i+1;return 0;}
 function getPageCount(){const n=getPageCapacity();return n?Math.max(1,Math.ceil(maxLoadedSlot()/n)):1;}
 function pageRecords(n){const cap=getPageCapacity();return cap?records.slice(n*cap,(n+1)*cap):[];}
+function occupiedPageIndices96(){return Array.from({length:getPageCount()},(_,i)=>i).filter(i=>pageRecords(i).some(r=>r?.file));}
 function ensureCurrentPageRecords(){const cap=getPageCapacity();if(cap)ensureRecords(Math.min(MAX_BATCH_PHOTOS, (pageIndex+1)*cap));}
 function setPage(n){if(archiveBusy())return;pageIndex=Math.max(0,Math.min(getPageCount()-1,Number(n)||0));ensureCurrentPageRecords();setSelection(pageRecords(pageIndex).find(r=>r?.img)||null);buildSlots();draw();}
 function updatePageNavigation(){const n=getPageCount();pageIndex=Math.min(n-1,Math.max(0,pageIndex));$('#pageIndicator').textContent=`第 ${pageIndex+1} / ${n} 页`;
@@ -1042,7 +1074,7 @@ function buildSlots(){
   });
   foldSlots();
   gradeSyncControls(true);
-  box.querySelectorAll('[data-file]').forEach(inp=>inp.addEventListener('change',async ev=>{ const i=+ev.target.dataset.file; const file=ev.target.files?.[0]; if(file) await loadFileIntoSlot(file,i); }));
+  box.querySelectorAll('[data-file]').forEach(inp=>inp.addEventListener('change',async ev=>{ const i=+ev.target.dataset.file; const file=ev.target.files?.[0]; ev.target.value='';if(file)await importPhotos([file],i); }));
   box.querySelectorAll('[data-date]').forEach(el=>el.addEventListener('input',ev=>{ records[+ev.target.dataset.date].date=ev.target.value.trim()||'----.--.--'; draw(); }));
   box.querySelectorAll('[data-number]').forEach(el=>el.addEventListener('change',ev=>{ const i=+ev.target.dataset.number, p=parseNumber(ev.target.value); if(p){ records[i].number=p.label; ev.target.value=p.label; } draw(); }));
   box.querySelectorAll('[data-captionmode]').forEach(el=>el.onchange=()=>{const r=records[+el.dataset.captionmode];r.captionMode=el.value;draw();});
@@ -1102,31 +1134,56 @@ function scanHEIF(bytes){const dv=new DataView(bytes.buffer,bytes.byteOffset,byt
     }
   }return null;}
 
-async function exifOf(file){const buf=await file.arrayBuffer(), bytes=new Uint8Array(buf); const name=(file.name||'').toLowerCase(); if((bytes[0]===255&&bytes[1]===216)||/\.jpe?g$/.test(name)) return scanJPEG(bytes); if(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71) return scanPNG(bytes); if(/\.(heic|heif)$/.test(name)||new TextDecoder('ascii').decode(bytes.subarray(4,8))==='ftyp')return scanHEIF(bytes); if(/\.(arw|tif|tiff)$/.test(name)||((bytes[0]===73&&bytes[1]===73)||(bytes[0]===77&&bytes[1]===77)))return exifTiff(bytes,0);return null; }
-async function fileFingerprint(file){ const buf=await file.arrayBuffer(); if(typeof crypto!=='undefined'&&crypto.subtle){const hash=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(hash)].slice(0,16).map(v=>v.toString(16).padStart(2,'0')).join('');}
+function exifOf(file,buf){const bytes=new Uint8Array(buf); const name=(file.name||'').toLowerCase(); if((bytes[0]===255&&bytes[1]===216)||/\.jpe?g$/.test(name)) return scanJPEG(bytes); if(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71) return scanPNG(bytes); if(/\.(heic|heif)$/.test(name)||new TextDecoder('ascii').decode(bytes.subarray(4,8))==='ftyp')return scanHEIF(bytes); if(/\.(arw|tif|tiff)$/.test(name)||((bytes[0]===73&&bytes[1]===73)||(bytes[0]===77&&bytes[1]===77)))return exifTiff(bytes,0);return null; }
+async function fileFingerprint(buf){ if(typeof crypto!=='undefined'&&crypto.subtle){const hash=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(hash)].slice(0,16).map(v=>v.toString(16).padStart(2,'0')).join('');}
  const bytes=new Uint8Array(buf);let h=2166136261;const step=Math.max(1,Math.floor(bytes.length/250000));for(let i=0;i<bytes.length;i+=step){h^=bytes[i];h=Math.imul(h,16777619);}return 'fnv-'+bytes.length.toString(16)+'-'+(h>>>0).toString(16); }
-async function legacyFingerprint(file){
- const chunks=await Promise.all([file.slice(0,131072).arrayBuffer(),file.slice(Math.max(0,file.size-131072)).arrayBuffer()]);
- let h=2166136261;for(const part of chunks)for(const b of new Uint8Array(part)){h^=b;h=Math.imul(h,16777619)>>>0;}
- return file.size.toString(36)+'-'+h.toString(16).padStart(8,'0');
+function legacyFingerprint(buf){
+ const bytes=new Uint8Array(buf);
+ // Keep the original two overlapping slices for compatibility with small files.
+ const chunks=[bytes.subarray(0,131072),bytes.subarray(Math.max(0,bytes.length-131072))];
+ let h=2166136261;
+ for(const part of chunks)for(const b of part){h^=b;h=Math.imul(h,16777619)>>>0;}
+ return bytes.length.toString(36)+'-'+h.toString(16).padStart(8,'0');
+}
+async function readPhotoMetadata(file){
+ const buf=await file.arrayBuffer();
+ // A malformed EXIF block must not discard a usable image or its fingerprint.
+ let info=null;
+ try{info=exifOf(file,buf);}catch{}
+ const fp=await fileFingerprint(buf).catch(()=>'');
+ const oldFp=ledger.entries.length?legacyFingerprint(buf):null;
+ return {info,fp,oldFp};
 }
 function assignNewNumberForRecord(r, idx){ /* V63: no new photo serial numbers. */ }
 function exifCaption(info){if(!info)return '';const parts=[];if(Number.isFinite(info.focal)&&info.focal>0&&info.focal<2000)parts.push(`${Math.round(info.focal*10)/10}mm`);if(Number.isFinite(info.aperture)&&info.aperture>0&&info.aperture<128)parts.push('f/'+Number(info.aperture.toFixed(1)));if(!parts.length&&Number.isFinite(info.iso)&&info.iso>0)parts.push('ISO '+info.iso);return parts.join(' · ');}
 function printableCaption(rec){if(!rec)return 'MEMORY';switch(rec.captionMode){case 'title':return String(rec.captionText||'MEMORY').trim();case 'film':return currentLook(rec).name;case 'none':return '';default:return rec.metaText||String(rec.captionText||'MEMORY').trim()||'MEMORY';}}
-async function loadFileIntoSlot(file,i){ if(i<0||i>=records.length) return; const r=records[i]; resetDigitalRecord(r); r.archive=false;r.showNumber=false;r.numberReplacement=archiveReplacementDefault;r.stamp66=cleanStamp66(batchStamp66);r.number='';r.adjustments=cleanGrade(); if(r.url) URL.revokeObjectURL(r.url); r.file=file; r.img=null; r.url=''; r.fingerprint='';  r.zoom=1; r.dx=0; r.dy=0; r.rotate=0; r.autoRotate=true; r.flipH=false; r.flipV=false; if(!isBatchImporting){refreshSlotsVisual();draw();}
-   r._lutCanvas=null; r._lutSig=''; const uri=URL.createObjectURL(file), pic=new Image();
-   const imgPromise=new Promise((resolve,reject)=>{ pic.onload=()=>resolve(); pic.onerror=()=>reject(new Error('图片无法显示，请尝试转为 JPEG')); pic.src=uri; });
-   let info=null, fp='';
-   const values=await Promise.allSettled([exifOf(file),fileFingerprint(file),imgPromise,legacyFingerprint(file)]);
-   if(values[0].status==='fulfilled')info=values[0].value;
-   if(values[1].status==='fulfilled')fp=values[1].value;
-   if(values[2].status==='rejected'){URL.revokeObjectURL(uri);r.file=null;r.img=null;if(!isBatchImporting){refreshSlotsVisual();draw();}msg('图片无法解码，请先转为 JPEG 后重新导入。');return;}
-   if(r.file!==file) return;
-   r.url=uri;r.img=pic;r.fingerprint=fp||`${file.size}-${file.name}-${file.lastModified}`;const oldFp=values[3].status==='fulfilled'?values[3].value:null;if(oldFp&&ledger.entries.some(e=>e.fingerprint===oldFp)&&!ledger.entries.some(e=>e.fingerprint===r.fingerprint))r.fingerprint=oldFp;assignNewNumberForRecord(r,i);
-   const exifDate=cleanDate(info?.date); r.date = exifDate || safeDate(file.lastModified?new Date(file.lastModified):new Date());
-   r.metaText=exifCaption(info); r.takenAt=String(info?.date||''); r.importOrder=++importOrdinal; r.exactHash=fp; r.visualHash=calculateVisualHash(r.img);
-   if(!isBatchImporting){refreshSlotsVisual();draw();}
- }
+async function loadFileIntoSlot(file,i){
+ const target=records[i];
+ if(!target)return false;
+ // Stage both results before touching the current record. The decoder owns failed URLs.
+ const [decoded,metadata]=await Promise.allSettled([decodeProjectPhoto(file),readPhotoMetadata(file)]);
+ if(decoded.status!=='fulfilled')return false;
+ const {img,url}=decoded.value,previousUrl=target.url;
+ let committed=false;
+ try{
+  if(records[i]!==target)return false;
+  const {info,fp,oldFp}=metadata.status==='fulfilled'?metadata.value:{};
+  let fingerprint=fp||`${file.size}-${file.name}-${file.lastModified}`;
+  if(oldFp&&ledger.entries.some(e=>e.fingerprint===oldFp)&&!ledger.entries.some(e=>e.fingerprint===fingerprint))fingerprint=oldFp;
+  const date=cleanDate(info?.date)||safeDate(file.lastModified?new Date(file.lastModified):new Date());
+  const next={file,img,url,fingerprint,date,metaText:exifCaption(info),takenAt:String(info?.date||''),
+   exactHash:fp||'',visualHash:calculateVisualHash(img),importOrder:++importOrdinal,
+   archive:false,showNumber:false,numberReplacement:archiveReplacementDefault,stamp66:cleanStamp66(batchStamp66),
+   number:'',adjustments:cleanGrade(),zoom:1,dx:0,dy:0,rotate:0,autoRotate:true,flipH:false,flipV:false,
+   _lutCanvas:null,_lutSig:''};
+  resetDigitalRecord(next);
+  assignNewNumberForRecord(next,i);
+  Object.assign(target,next);
+  committed=true;
+  if(previousUrl)URL.revokeObjectURL(previousUrl);
+  return true;
+ }finally{if(!committed)URL.revokeObjectURL(url);}
+}
 
 // The browser decoder applies EXIF orientation. Never rotate a decoded image a second time for EXIF.
 function sourcePhotoDirection(rec){const w=rec?.img?.naturalWidth||0,h=rec?.img?.naturalHeight||0;if(!w||!h)return 'unknown';return w/h>1.03?'landscape':h/w>1.03?'portrait':'square';}
@@ -1323,8 +1380,10 @@ function drawFullSheetCutGuides(all){
  const bounds={left:Math.min(...corners.map(p=>p[0]))-1,right:Math.max(...corners.map(p=>p[0]))+1,top:Math.min(...corners.map(p=>p[1]))-1,bottom:Math.max(...corners.map(p=>p[1]))+1};
  ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(.20);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
  for(const {vertical,pos,lo,hi} of buildCornerOnlyCutGuides(all,bounds)){
-  // Align dashes along each paper axis and clip naturally at the physical canvas edge.
-  ctx.lineDashOffset=PX(((lo%3)+3)%3);ctx.beginPath();
+  // A short segment between cards can fall completely inside the 1 mm dash gap.
+  // Start it with ink. Keep longer runs in phase with the paper and the 0.25 mm guards intact.
+  ctx.lineDashOffset=hi-lo<=2?0:PX(((lo%3)+3)%3);
+  ctx.beginPath();
   if(vertical){ctx.moveTo(PX(pos),PX(lo));ctx.lineTo(PX(pos),PX(hi));}
   else{ctx.moveTo(PX(lo),PX(pos));ctx.lineTo(PX(hi),PX(pos));}
   ctx.stroke();
@@ -1357,11 +1416,25 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
  if(!printOnly&&$('#showSafeGuides').checked){ctx.save();ctx.strokeStyle='#a27643';ctx.lineWidth=1.5;ctx.setLineDash([7,7]);const r=reserveSettings(),a=r.angle*Math.PI/180;const gx=r.border+r.shift+L.PW/2*(1-Math.cos(a))+L.PH/2*Math.sin(a),gy=r.border+r.shift+L.PH/2*(1-Math.cos(a))+L.PW/2*Math.sin(a);if(L.PW>2*gx&&L.PH>2*gy)ctx.strokeRect(PX(gx),PX(gy),PX(L.PW-2*gx),PX(L.PH-2*gy));ctx.restore();}
 }
 function draw(){reconcileSelection();try{drawPrint();}finally{syncUnified();renderSharedEditor();if(digitalMode)syncDigital();}}
+// Editing a single photo must not rasterize a hidden sheet on every slider event.
+let paperPreviewDirty=true;
+function refreshPaperPreview(){
+ if(!currentLayout)return;
+ if(paperPreviewDirty){
+  renderCanvas(false,pageIndex);
+  paperPreviewDirty=false;
+ }
+ previewSizing();
+}
 function drawPrint(){
+ paperPreviewDirty=true;
  const L=currentLayout;syncPreviewPhoto();gradeSyncControls();
  if(!L){showOutputQuality();cv.width=900;cv.height=500;ctx.fillStyle='#fff';ctx.fillRect(0,0,900,500);$('#status').textContent='纸张过小或尺寸无效。';
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=true;$('#overflowWarning').textContent='';showClearance();previewSizing();return;}
- updatePageNavigation();if(!digitalMode||$('#printStudio').open){renderCanvas(false,pageIndex);previewSizing();}showClearance();showOutputQuality();
+ updatePageNavigation();
+ const head=$('#pinnedPreview');
+ if(!head||head.dataset.view==='paper')refreshPaperPreview();
+ showClearance();showOutputQuality();
  const total=records.filter(r=>r.file).length, inside=pageRecords(pageIndex).filter(r=>r?.img).length;
  const pending=records.filter(r=>r.file&&!r.img).length;
  const chk=checkNumbers(),bad=mismatchedPages(),outside=unsafePages(),risk=riskPages();
@@ -1370,6 +1443,7 @@ function drawPrint(){
  $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的成品可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
  const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress;
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=!ready;
+ $('#pngBtn').disabled=!ready||!inside;
 }
 
 function checkNumbers(){return {ok:true,errors:[],warnings:[]};}
@@ -1387,8 +1461,9 @@ async function pngWithPpi(blob,ppi){
  while(pos+12<=src.length){const len=view.getUint32(pos),end=pos+12+len;if(end>src.length)throw new Error('PNG 数据不完整');const type=String.fromCharCode(...src.subarray(pos+4,pos+8));if(type!=='pHYs')parts.push(src.subarray(pos,end));if(type==='IHDR')parts.push(chunk);pos=end;}
  return new Blob(parts,{type:'image/png'});
 }
+function checkEncodedBudget98(total,bytes){const next=total+bytes,limit=pixelLimit()<=16000000?128*1024*1024:512*1024*1024;if(!Number.isSafeInteger(next)||next>limit)throw Error('批量编码数据超过本机保守内存预算，请降低 PPI 或拆分批次。');return next;}
 function reportExportError(e){msg('导出失败：'+(e?.message||String(e)));}
-function printName(stem,suffix){return `Instant_Film_V24_${filmKey}_${$('#paperType').value}_${stem}.${suffix}`;}
+function printName(stem,suffix){return `Instant_Film_${filmKey}_${$('#paperType').value}_${stem}.${suffix}`;}
 let exportPpi=600,exportEncoding='lossless',lockedControls=[];
 function makeExportCanvas(pageNo){
  const originalCv=cv,originalCtx=ctx,originalPpi=renderPpi,canvas=document.createElement('canvas');
@@ -1404,12 +1479,13 @@ async function pdfImage(pageNo){const c=makeExportCanvas(pageNo),width=c.width,h
  const cs=new CompressionStream('deflate'),writer=cs.writable.getWriter(),result=new Response(cs.readable).arrayBuffer(),g=c.getContext('2d');
  const consume=result.catch(()=>{});try{for(let y=0;y<height;y+=32){const n=Math.min(32,height-y),rgba=g.getImageData(0,y,width,n).data,rgb=new Uint8Array(width*n*3);for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}await writer.write(rgb);}await writer.close();return {bytes:new Uint8Array(await result),width,height,filter:'FlateDecode'};}catch(e){await writer.abort(e).catch(()=>{});await consume;throw e;}
  }finally{c.width=c.height=1;}}
-function startBatchExport(requirePdf=false){if(exportInProgress||!currentLayout||isBatchImporting||isProjectWorking)return false;
- const v=checkNumbers();if(unsafePages().length){msg('部分页面超出纸面，请先调整安全边距或打印微调。');return false;}if(!v.ok||mismatchedPages().length||records.filter(r=>r.file&&!r.img).length||!records.some(r=>r.file))return false;
+function startBatchExport(requirePdf=false){if(exportInProgress||isBatchImporting||isProjectWorking){msg('请先完成当前操作。');return false;}if(!currentLayout){msg('纸张配置无效，请调整纸型。');return false;}
+ const v=checkNumbers();if(unsafePages().length){msg('部分页面超出纸面，请先调整安全边距或打印微调。');return false;}if(!v.ok){msg('照片数据校验失败。');return false;}if(mismatchedPages().length){msg('固定照片方向无法满足，请调整排版方向。');return false;}if(records.some(r=>r.file&&!r.img)){msg('部分照片尚未解码，请重新导入或转换为 JPEG。');return false;}if(!records.some(r=>r.file)){msg('请先导入照片。');return false;}
  exportPpi=outputPpi();exportEncoding=pdfEncoding();if(!outputFits(currentLayout,exportPpi)){msg('当前纸型与 PPI 超出本机保守画布限制，请降低 PPI。');return false;}if(requirePdf&&exportEncoding==='lossless'&&typeof CompressionStream==='undefined'){msg('此浏览器不支持无损 PDF 压缩，请选择高质量 JPEG 或 PNG。');return false;}
- exportInProgress=true;draw();lockedControls=$$('input,select,button').map(el=>[el,el.disabled]);lockedControls.forEach(([el])=>el.disabled=true);return true;}
-function finishBatchExport(){lockedControls.forEach(([el,disabled])=>el.disabled=disabled);lockedControls=[];exportInProgress=false;draw();}
+ exportInProgress=true;try{draw();lockedControls=$$('input,select,button').map(el=>[el,el.disabled]);lockedControls.forEach(([el])=>el.disabled=true);return true;}catch(e){lockedControls.forEach(([el,disabled])=>el.disabled=disabled);lockedControls=[];exportInProgress=false;try{draw();}catch(_){}reportExportError(e);return false;}}
+function finishBatchExport(){lockedControls.forEach(([el,disabled])=>el.disabled=disabled);lockedControls=[];exportInProgress=false;try{draw();}catch(e){reportExportError(e);}}
 async function exportPNG(){
+ if(!pageRecords(pageIndex).some(r=>r?.img)){msg('当前页没有照片，无法导出。');return;}
  if(!startBatchExport())return;
  try{ await prepareFonts72(records);const b=await pageBlob(pageIndex);downloadBlob(b,printName(`page_${String(pageIndex+1).padStart(3,'0')}_${exportPpi}ppi`,'png'));
  registerBatch('page');recordPrintJob('PNG单页',pageIndex);msg(`第 ${pageIndex+1} 页PNG导出完成（${exportPpi} PPI）。`);
@@ -1436,13 +1512,13 @@ function zipUncompressed(files){
 async function exportZIP(){
  if(!startBatchExport())return;
  try{
-  await prepareFonts72(records);const files=[],pages=getPageCount(),L=currentLayout;
-  for(let pg=0;pg<pages;pg++){
+  await prepareFonts72(records);const files=[],indices=occupiedPageIndices96(),pages=indices.length,L=currentLayout;let encoded=0;
+  for(const [index,pg] of indices.entries()){
    const b=await pageBlob(pg),arr=new Uint8Array(await b.arrayBuffer());
-   files.push({name:`sheet_${String(pg+1).padStart(3,'0')}_${exportPpi}ppi.png`,data:arr});
-   msg(`正在生成批量PNG：${pg+1} / ${pages} 页`);
+   encoded=checkEncodedBudget98(encoded,arr.byteLength);files.push({name:`sheet_${String(index+1).padStart(3,'0')}_${exportPpi}ppi.png`,data:arr});
+   msg(`正在生成批量PNG：${index+1} / ${pages} 页`);
   }
-  const note=`Instant Film Studio V24\nPaper: ${dimStr(L.PW)} x ${dimStr(L.PH)} mm\nResolution: ${exportPpi} PPI\nSheets: ${pages}\nCalibration scale: ${(calibration.scale*100).toFixed(3)}%\nCalibration offset X,Y: ${calibration.dx}, ${calibration.dy}\nRotation: ${calibration.angle||0} deg mm\nPrint at 100% actual size. Disable fit-to-page and borderless enlargement.\n`;
+  const note=`Instant Film Studio\nPaper: ${dimStr(L.PW)} x ${dimStr(L.PH)} mm\nResolution: ${exportPpi} PPI\nSheets: ${pages}\nCalibration scale: ${(calibration.scale*100).toFixed(3)}%\nCalibration offset X,Y: ${calibration.dx}, ${calibration.dy}\nRotation: ${calibration.angle||0} deg\nPrint at 100% actual size. Disable fit-to-page and borderless enlargement.\n`;
   files.push({name:'README.txt',data:te.encode(note)});
   downloadBlob(zipUncompressed(files),printName(`${pages}_pages_${exportPpi}ppi`,'zip'));
   registerBatch();recordPrintJob('ZIP整批PNG');msg(`整批 ${pages} 页PNG已打包为ZIP。`);
@@ -1475,10 +1551,10 @@ function createMultiPagePDF(pages,L){
 async function exportPDF(){
  if(!startBatchExport(true))return;
  try{
-  await prepareFonts72(records);const images=[],pages=getPageCount(),L=currentLayout;
-  for(let pg=0;pg<pages;pg++){
-   images.push(await pdfImage(pg));
-   msg(`正在生成PDF：${pg+1} / ${pages} 页`);
+  await prepareFonts72(records);const images=[],indices=occupiedPageIndices96(),pages=indices.length,L=currentLayout;let encoded=0;
+  for(const [index,pg] of indices.entries()){
+   const image=await pdfImage(pg);encoded=checkEncodedBudget98(encoded,image.bytes.byteLength);images.push(image);
+   msg(`正在生成PDF：${index+1} / ${pages} 页`);
   }
   downloadBlob(createMultiPagePDF(images,L),printName(`${pages}_pages_${exportPpi}ppi`,'pdf'));
   registerBatch();recordPrintJob('PDF整批');msg(`整批 ${pages} 页PDF已生成，纸张尺寸为 ${dimStr(L.PW)}×${dimStr(L.PH)} mm。`);
@@ -1488,10 +1564,10 @@ async function openPrintPage(){
  const win=window.open('','_blank');if(!win){msg('浏览器拦截打印窗口，请允许弹窗。');return;}
  if(!startBatchExport()){win.close();return;}
  try{
-  await prepareFonts72(records);const L=currentLayout,pgs=[];
-  for(let pg=0;pg<getPageCount();pg++){const blob=await pageBlob(pg);if(win.closed)throw new Error('打印窗口已关闭');pgs.push(win.URL.createObjectURL(blob));msg(`正在准备打印：${pg+1}/${getPageCount()} 页`);}
+  await prepareFonts72(records);const L=currentLayout,pgs=[],indices=occupiedPageIndices96();let encoded=0;
+  for(const [index,pg] of indices.entries()){const blob=await pageBlob(pg);encoded=checkEncodedBudget98(encoded,blob.size);if(win.closed)throw new Error('打印窗口已关闭');pgs.push(win.URL.createObjectURL(blob));msg(`正在准备打印：${index+1}/${indices.length} 页`);}
   const wIn=(L.PW/25.4).toFixed(6),hIn=(L.PH/25.4).toFixed(6);
-  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Instant Film Studio V24 Print</title><style>@page{size:${wIn}in ${hIn}in;margin:0}html,body{margin:0;padding:0;background:#fff}.sheet{width:${L.PW}mm;height:${L.PH}mm;page-break-after:always;break-after:page;overflow:hidden}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet img{display:block;width:100%;height:100%;object-fit:contain} @media screen{.sheet{box-shadow:0 0 10px #777;margin:14px auto}}</style></head><body>${pgs.map(src=>`<div class="sheet"><img src="${src}" /></div>`).join('')}<script>Promise.all(Array.from(document.images).map(i=>i.decode().catch(()=>{}))).then(()=>setTimeout(()=>window.print(),300));<\/script>
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Instant Film Studio Print</title><style>@page{size:${wIn}in ${hIn}in;margin:0}html,body{margin:0;padding:0;background:#fff}.sheet{width:${L.PW}mm;height:${L.PH}mm;page-break-after:always;break-after:page;overflow:hidden}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet img{display:block;width:100%;height:100%;object-fit:contain} @media screen{.sheet{box-shadow:0 0 10px #777;margin:14px auto}}</style></head><body>${pgs.map(src=>`<div class="sheet"><img src="${src}" /></div>`).join('')}<script>Promise.all(Array.from(document.images).map(i=>i.decode())).then(()=>setTimeout(()=>window.print(),300)).catch(()=>{const p=document.createElement('p');p.textContent='打印图片未能完整加载，已停止自动打印，请关闭此页并重新输出。';document.body.prepend(p);});<\/script>
 </body></html>`);
   win.document.close(); registerBatch();recordPrintJob('打开打印对话框');msg(`已打开 ${pgs.length} 页打印页；请在打印设置中选择实际尺寸、关闭缩放。`);
  }catch(e){win.close();reportExportError(e);}finally{finishBatchExport();}
@@ -1537,7 +1613,7 @@ setupButtons();
 function persistPrintJobs(){try{localStorage.setItem(PRINT_JOBS_KEY,JSON.stringify(printJobs.slice(0,400)));return true;}catch(e){return false;}}
 function recordPrintJob(format,singlePage=null){
  const rows=singlePage===null?records.filter(r=>r.file&&r.img):pageRecords(singlePage).filter(r=>r?.file&&r.img);
- const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format==='PDF整批'?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?getPageCount():1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
+ const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format==='PDF整批'?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
  printJobs.unshift(job);printJobs=printJobs.slice(0,400);persistPrintJobs();refreshPrintJobs();
 }
 function refreshPrintJobs(){const box=$('#printJobList');if(!box)return;box.replaceChildren();if(!printJobs.length){box.textContent='尚无打印批次。';return;}
@@ -1855,15 +1931,37 @@ $$('[data-margin]').forEach(b=>b.onclick=()=>{if(exportInProgress)return;$('#saf
 $('#prevPage').onclick=()=>setPage(pageIndex-1);
 $('#nextPage').onclick=()=>setPage(pageIndex+1);
 showCalibration();
-$('#batchInput').addEventListener('change', async ev=>{
- const files=[...(ev.target.files||[])];if(!files.length)return;
- const free=[];for(let i=0;i<MAX_BATCH_PHOTOS;i++)if(!records[i]?.file)free.push(i);
- const n=Math.min(files.length,free.length);isBatchImporting=true;
- try{for(let j=0;j<n;j++){ensureRecords(free[j]+1);await loadFileIntoSlot(files[j],free[j]);
-  if(j%3===0)msg(`正在导入照片：${j+1} / ${n}`);
- }}finally{isBatchImporting=false;}
- refreshUI();msg(`已接收 ${n} 张照片，当前共有 ${records.filter(r=>r.file).length} 张、${getPageCount()} 页。${files.length>n?'达到240张上限，剩余文件未导入。':''}`);
+async function importPhotos(files,slot=null){
+ if(!files.length)return;
+ if(archiveBusy())return msg('请先完成当前操作。');
+ const replacing=slot!==null,free=[];
+ if(replacing)free.push(slot);
+ else for(let i=0;i<MAX_BATCH_PHOTOS;i++)if(!records[i]?.file)free.push(i);
+ let imported=0,failed=0;
+ isBatchImporting=true;
+ try{
+  for(let j=0;j<files.length&&imported<free.length;j++){
+   const i=free[imported];
+   ensureRecords(i+1);
+   if(j%3===0)msg(`正在导入照片：${j+1} / ${files.length}`);
+   // Reuse the same empty slot on failure, including at a page boundary.
+   if(await loadFileIntoSlot(files[j],i))imported++;
+   else failed++;
+  }
+ }finally{
+  isBatchImporting=false;
+  refreshUI();
+ }
+ if(replacing)return msg(imported?'照片已更新。':'图片无法解码，原有内容已保留。请尝试转为 JPEG。');
+ const skipped=files.length-imported-failed,total=records.filter(r=>r.img).length;
+ msg(`成功导入 ${imported} 张，当前共 ${total} 张`+(total?`、${getPageCount()} 页。`:'。')+
+  (failed?`${failed} 张无法解码，请转为 JPEG 后重试。`:'')+
+  (skipped?`已达 ${MAX_BATCH_PHOTOS} 张上限，另有 ${skipped} 张未导入。`:''));
+}
+$('#batchInput').addEventListener('change',async ev=>{
+ const files=Array.from(ev.target.files||[]);
  ev.target.value='';
+ await importPhotos(files);
 });
 $('#backupLedger').onclick=()=>{ downloadBlob(new Blob([JSON.stringify({schema:5, exportedAt:new Date().toISOString(), highWater:ledger.highWater, entries:ledger.entries},null,2)], {type:'application/json'}), 'instant_film_v20_number_ledger.json'); msg('编号档案 JSON 已导出。'); };
 $('#restoreLedger').addEventListener('change', async ev=>{ const file=ev.target.files?.[0]; if(!file) return; try{ const raw=JSON.parse(await file.text());if(!raw||!Array.isArray(raw.entries)||raw.entries.length>50000)throw new Error('无效档案');const entries=raw.entries.filter(x=>x&&typeof x.fingerprint==='string'&&typeof x.key==='string');if(new Set(entries.map(x=>x.key)).size!==entries.length||new Set(entries.map(x=>x.fingerprint)).size!==entries.length)throw new Error('档案含重复编号或重复照片');if(!confirm(`将用 ${entries.length} 条记录替换本地现有 ${ledger.entries.length} 条编号，确定继续？`))return;ledger={schema:5,highWater:Math.max(0,Number(raw.highWater)||0),entries}; persistLedger(); refreshHistory(); updateSequenceSummary(); msg('编号档案已导入。'); }catch(e){ msg('编号档案导入失败：'+e.message); } });
@@ -2199,7 +2297,7 @@ function initWorkflow46(){
  const printBody=$('#printStudio .printBody'),paperView=document.createElement('div');paperView.id='paperPinned46';paperView.className='preview workflowPaperView';
  const pageNav=$('#pageIndicator').parentElement,viewTools=$('#viewLeft').parentElement,zoomTools=$('#viewZoom').parentElement;
  paperView.append(pageNav,$('#viewStage'));const more=document.createElement('details');more.id='paperViewTools46';more.innerHTML='<summary>整页预览控制 · 旋转 / 缩放</summary>';more.append(viewTools,zoomTools);paperView.append(more);head.insertBefore(paperView,$('#sharedPhotoStage'));
- const chooseView=(v)=>{head.dataset.view=v;toggle.hidden=false;toggle.textContent=v==='frame'?(digitalMode?'数字成品':'整页打印纸'):'单张相框';if(v==='paper')previewSizing();else if(v==='digital')dViewSizing();else sharedViewSizing();};
+ const chooseView=(v)=>{head.dataset.view=v;toggle.hidden=false;toggle.textContent=v==='frame'?(digitalMode?'数字成品':'整页打印纸'):'单张相框';if(v==='paper')refreshPaperPreview();else if(v==='digital')dViewSizing();else sharedViewSizing();};
  // Replace the old view toggle callback; mode change observer runs after V44 observer.
  toggle.onclick=()=>chooseView(head.dataset.view==='frame'?(digitalMode?'digital':'paper'):'frame');
  const defaultView=()=>chooseView(digitalMode?'digital':'paper');new MutationObserver(defaultView).observe(document.body,{attributes:true,attributeFilter:['data-output']});$('#modePrint').addEventListener('click',defaultView);$('#modeDigital').addEventListener('click',defaultView);$('#dockPreview').onclick=defaultView;
@@ -2249,7 +2347,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 85.0 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 85.0.3 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='开放字体：Noto Sans SC、Noto Serif SC、IBM Plex Mono、Ma Shan Zheng、ZCOOL XiaoWei（SIL OFL 1.1）。在线按需加载；首次使用需要联网。<a href="./FONT-LICENSES.md" target="_blank" rel="noopener">字体来源与许可</a>';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',decorate:'数字纪念装饰',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['decorate','装饰'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';

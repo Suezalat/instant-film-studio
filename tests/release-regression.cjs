@@ -1,0 +1,74 @@
+// Run with node --test tests/release-regression.cjs. No network or build in the working tree.
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const vm=require('node:vm');
+const crypto=require('node:crypto');
+const {spawnSync}=require('node:child_process');
+const root=path.join(__dirname,'..');
+
+test('EdgeOne builds the exact patch release and rejects mixed files',t=>{
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ifs-release-'));
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(tmp,'scripts'));
+  const script='scripts/build-edgeone.cjs';
+  const assets=['index.html','sw.js','manifest.webmanifest','release-sources.json','FONT-LICENSES.md',
+    'icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'];
+  for(const file of [script,...assets])fs.copyFileSync(path.join(root,file),path.join(tmp,file));
+  const build=()=>spawnSync(process.execPath,[script],{cwd:tmp,encoding:'utf8'});
+  const good=build();assert.equal(good.status,0,good.stderr);
+  const release=JSON.parse(fs.readFileSync(path.join(tmp,'dist','release.json')));
+  assert.match(release.version,/^\d+\.\d+\.\d+$/);
+  for(const file of assets){
+    const buf=fs.readFileSync(path.join(tmp,'dist',file));
+    assert.equal(buf.length,release.files[file].bytes);
+    assert.equal(crypto.createHash('sha256').update(buf).digest('hex'),release.files[file].sha256);
+    assert.ok(buf.equals(fs.readFileSync(path.join(root,file))));
+  }
+  const worker=path.join(tmp,'sw.js'),src=fs.readFileSync(worker,'utf8');
+  assert.ok(src.includes("'v"+release.version+"'"));
+  const next=release.version.replace(/\d+$/,n=>String(+n+1));
+  fs.writeFileSync(worker,src.replace(release.version,next));
+  const mixed=build();
+  assert.notEqual(mixed.status,0);assert.match(mixed.stderr,/Version mismatch/);
+});
+
+for(const prefix of ['','offline-test/']){
+  test(prefix+'sw.js validates the cached HTML and preserves other scopes',async()=>{
+    const sw=fs.readFileSync(path.join(root,prefix,'sw.js'),'utf8');
+    const html=fs.readFileSync(path.join(root,prefix,'index.html'),'utf8');
+    const scope='https://example.test/instant-film-studio/'+prefix;
+    let response=html,current='',job;
+    const handlers={},deleted=[],requests=[];
+    const cache={
+      addAll:async list=>requests.push(...list),
+      match:async url=>{assert.equal(url,scope+'index.html');return {text:async()=>response};}
+    };
+    const caches={
+      open:async key=>{current=key;return cache;},
+      delete:async key=>{deleted.push(key);return true;},
+      keys:async()=>[current,current.replace(/[^:]+$/,'old'),'ifs-shell:https://example.test/other/:v1','other']
+    };
+    const self={registration:{scope},clients:{claim:async()=>{}},addEventListener:(k,f)=>handlers[k]=f};
+    vm.runInNewContext(sw,{self,caches,URL,Request});
+    const dispatch=type=>{handlers[type]({waitUntil(p){job=p;}});return job;};
+    await dispatch('install');
+    assert.equal(requests.length,6);
+    assert.ok(requests.every(r=>r.cache==='reload'&&fs.existsSync(path.join(root,new URL(r.url).pathname.slice('/instant-film-studio/'.length)))));
+    assert.equal(deleted.length,0);
+    await dispatch('activate');
+    assert.deepEqual(deleted,[current.replace(/[^:]+$/,'old')]);
+    const release=html.match(/<meta name="ifs-release" content="([^"]+)"/)[1];
+    assert.ok(current.endsWith(':'+release));
+    if(prefix){
+      const revision=release.split('.').pop();
+      assert.ok(html.includes('修订 '+revision+' · 离线测试'));
+    }
+    response=html.replace('content="'+release+'"','content="old"');
+    await assert.rejects(dispatch('install'),/version mismatch/);
+    assert.equal(deleted.at(-1),current);
+  });
+}
