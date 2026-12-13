@@ -1,0 +1,173 @@
+// Reuse the bound paper, encoder and crop controls. There is one source for each setting.
+let previewWithoutGuides=false;
+function initPrintDesk(){
+ const desk=$('#physicalOutput'),paper=$('#paperType'),ppi=$('#outputPpi');
+ const layout=paper.closest('section.box'),quality=ppi.closest('section.box');
+ const crop=$('#cropMarks').closest('label'),preflight=$('#printPreflight97');
+ const actions=desk.querySelector('.actionGrid'),help=desk.querySelector('.help');
+ const add=(tag,id,label)=>{
+  const node=document.createElement(tag);
+  if(id)node.id=id;
+  if(label)node.textContent=label;
+  if(tag==='button')node.type='button';
+  return node;
+ };
+ const controls=add('div','sheetOptions');
+ const paperField=paper.parentElement,ppiField=ppi.parentElement;
+ paperField.querySelector('label').textContent='打印纸';
+ ppiField.querySelector('label').textContent='输出精度';
+ for(const [key,p] of Object.entries(PAPERS)){
+  const opt=Array.from(paper.options).find(o=>o.value===key);
+  if(opt)opt.textContent=key==='4r'?'4R · 6 寸':p.name.split(' / ')[0];
+ }
+ for(const opt of ppi.options)opt.textContent=opt.value+' PPI';
+ controls.append(paperField,ppiField);
+ layout.querySelector('summary strong').textContent='方向、间距与留白';
+ quality.querySelector('summary strong').textContent='PDF 编码与原图清晰度';
+ for(const box of [layout,quality]){
+  box.querySelector('details').open=false;
+  box.querySelector('.line2').classList.add('singleField');
+ }
+ const strip=add('div','sheetOverview');
+ const status=add('span','sheetState');
+ const summary=$('#preflightSummary97'),warning=$('#preflightRisk97');
+ const paperInfo=add('span','sheetSize');
+ const marks=add('div','sheetMarks');
+ crop.querySelector('span').textContent='裁切线';
+ marks.append(paperInfo,crop);
+ const adjust=$('#compatiblePpi98');
+ const encoding=add('button','compatiblePdf','改用高质量 JPEG 编码');
+ encoding.className='minor';
+ encoding.onclick=()=>{
+  if(archiveBusy())return;
+  $('#pdfEncoding').value='jpeg';
+  saveOutputQuality();
+ };
+ const issue=add('button','visitPrintIssue');
+ issue.className='minor';
+ strip.append(status,summary);
+ preflight.className='sheetCheck';
+ preflight.setAttribute('aria-live','polite');
+ preflight.replaceChildren(strip,warning,adjust,encoding,issue);
+ const proof=add('button','proofPdfBtn','本页试印 PDF');
+ proof.className='minor';
+ proof.onclick=()=>exportPDF(pageIndex);
+ const pdf=$('#pdfBtn'),print=$('#printBtn'),png=$('#pngBtn'),zip=$('#zipBtn');
+ print.textContent='系统打印';
+ print.className='minor';
+ png.className=zip.className='minor';
+ zip.textContent='整批 PNG 包';
+ actions.removeAttribute('style');
+ actions.replaceChildren(pdf,proof,print,png,zip);
+ const notice=add('p','printScaleNote','打印选 100% 实际大小，关闭适合页面和无边距放大。');
+ help.textContent='PDF 按实际纸张尺寸生成。PNG 标注输出分辨率，批量 PNG 打包为 ZIP。编号、选中框与安全辅助线不会印出。';
+ quality.querySelector('.foldBody').append(help);
+ desk.replaceChildren(controls,$('#customPaperBox'),marks,preflight,actions,notice,layout,quality);
+ $('#flowFilm').hidden=true;
+ const jump=add('select','sheetJump');
+ jump.setAttribute('aria-label','跳转到打印页');
+ jump.onchange=()=>{if(!archiveBusy())setPage(Number(jump.value));};
+ $('#pageIndicator').after(jump);
+ for(const [id,name,arrow] of [['prevPage','上一页','‹'],['nextPage','下一页','›']]){
+  const btn=$('#'+id);
+  btn.setAttribute('aria-label',name);
+  btn.textContent=arrow;
+ }
+ const tools=$('#paperViewTools46');
+ const viewBar=add('div','sheetViewBar');
+ const proofView=add('button','proofView','隐藏辅助线');
+ proofView.className='minor';
+ proofView.setAttribute('aria-pressed','false');
+ proofView.onclick=()=>{
+  if(archiveBusy())return;
+  previewWithoutGuides=!previewWithoutGuides;
+  proofView.setAttribute('aria-pressed',String(previewWithoutGuides));
+  proofView.textContent=previewWithoutGuides?'显示辅助线':'隐藏辅助线';
+  paperPreviewDirty=true;
+  refreshPaperPreview();
+ };
+ const edit=add('button','editOnSheet','编辑所选');
+ edit.className='minor';
+ edit.onclick=()=>{
+  if(archiveBusy()||!selectedPreviewRecord?.img)return;
+  canvasOpen82('crop');
+ };
+ tools.querySelector('summary').textContent='旋转与缩放';
+ tools.before(viewBar);
+ viewBar.append(edit,proofView,tools);
+ $('#paper').setAttribute('aria-label','整页排版预览，点照片可选中，再点编辑进入构图');
+}
+function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
+ const status=$('#sheetState'),summary=$('#preflightSummary97'),warning=$('#preflightRisk97');
+ const adjust=$('#compatiblePpi98'),encoding=$('#compatiblePdf'),issue=$('#visitPrintIssue');
+ const ppi=outputPpi(),overLimit=!!L&&!outputFits(L,ppi);
+ const noPdf=pdfEncoding()==='lossless'&&typeof CompressionStream==='undefined';
+ const pages=occupiedPageIndices96().length,proof=$('#proofPdfBtn');
+ const jump=$('#sheetJump'),count=getPageCount();
+ if(jump.options.length!==count){
+  jump.replaceChildren(...Array.from({length:count},(_,i)=>new Option('第 '+(i+1)+' / '+count+' 页',String(i))));
+ }
+ if(jump.value!==String(pageIndex))jump.value=String(pageIndex);
+ const clear=$('#clearAll');
+ const countOnSheet=pageRecords(pageIndex).filter(r=>r.file).length;
+ clear.disabled=!countOnSheet||exportInProgress;
+ clear.textContent=countOnSheet?'移除第 '+(pageIndex+1)+' 页的 '+countOnSheet+' 张照片':'移除当前页照片';
+ jump.hidden=count<=1;
+ $('#pageIndicator').hidden=!jump.hidden;
+ const blockers=outside.length?outside:bad;
+ const blocked=!L||!total||pending>0||blockers.length>0||overLimit;
+ const needsCheck=risk.length>0||noPdf;
+ const notes=[];
+ const pageList=indices=>indices.length>3?
+  '第 '+indices.slice(0,3).join('、')+' 页等 '+indices.length+' 页':'第 '+indices.join('、')+' 页';
+ if(!L){
+  notes.push(!paperSpec()?'自定义纸张宽高需在 60–420 mm 之间。':
+   !(Number($('#gapMm').value)>=1&&Number($('#gapMm').value)<=12)?'卡片间距需在 1–12 mm 之间。':
+   '当前纸张放不下所选成品，请改用更大的纸张或调整方向。');
+ }else{
+  if(pending)notes.push(pending+' 张照片未解码，请重新导入。');
+  if(outside.length)notes.push(pageList(outside)+'成品超出纸面，请检查打印补偿或改用更大的纸张。');
+  if(bad.length)notes.push(pageList(bad)+'方向冲突，请调整卡片方向或照片的固定朝向。');
+  if(risk.length&&!outside.length)notes.push(pageList(risk)+'可能因进纸偏差截边，建议先试印。');
+  if(noPdf)notes.push('浏览器不支持无损 PDF，可改用 JPEG 编码或导出 PNG。');
+ }
+ const compatible=overLimit&&OUTPUT_PPIS.filter(p=>p<ppi&&outputFits(L,p)).pop();
+ if(overLimit)notes.unshift(compatible?'当前精度超出本机画布限制。':'本机无法按此纸型生成文件，请改用较小纸型或电脑。');
+ adjust.hidden=!compatible;
+ if(compatible){
+  adjust.textContent='改用 '+compatible+' PPI';
+  adjust.onclick=()=>{
+   if(archiveBusy())return;
+   $('#outputPpi').value=String(compatible);
+   saveOutputQuality();
+  };
+ }
+ encoding.hidden=!L||!noPdf;
+ const checkPages=blockers.length?blockers:risk;
+ const other=checkPages.find(n=>n>pageIndex+1)||checkPages[0];
+ issue.hidden=!other||other===pageIndex+1;
+ if(!issue.hidden){
+  issue.textContent='查看第 '+other+' 页';
+  issue.onclick=()=>setPage(other-1);
+ }
+ $('#printPreflight97').dataset.state=blocked?'blocked':needsCheck?'review':'ready';
+ status.textContent=blocked?'待调整':needsCheck?'请检查':'可导出';
+ summary.textContent=L?total+' 张照片 · '+pages+' 页 · 每页最多 '+L.count+' 张':'排版不可用';
+ warning.textContent=notes.join(' ');
+ warning.hidden=!notes.length;
+ const size=(w,h)=>dimStr(w)+' × '+dimStr(h)+' mm';
+ $('#sheetSize').textContent=L?'纸张 '+size(L.PW,L.PH)+' · '+(L.PW>=L.PH?'横向':'竖向'):'成品 '+size(film().w,film().h);
+ $('#sheetSize').title='成品 '+size(film().w,film().h);
+ $('#printScaleNote').textContent='成品 '+size(film().w,film().h)+'。打印选 100% 实际大小，关闭适合页面和无边距放大。';
+ $('#pdfBtn').textContent=pages>1?'导出 PDF · '+pages+' 页':'导出 PDF';
+ $('#printBtn').textContent=pages>1?'整批打印':'系统打印';
+ proof.hidden=count<=1;
+ proof.disabled=blocked||noPdf||!inside||exportInProgress;
+ proof.textContent='试印第 '+(pageIndex+1)+' 页 PDF';
+ $('#editOnSheet').disabled=!selectedPreviewRecord?.img||!L||exportInProgress;
+ $('#editOnSheet').textContent=selectedPreviewRecord?'编辑第 '+(records.filter(r=>r.img).indexOf(selectedPreviewRecord)+1)+' 张':'编辑所选';
+ $('#proofView').disabled=!L||exportInProgress;
+ jump.disabled=exportInProgress;
+ return {overLimit,noPdf};
+}
+initPrintDesk();

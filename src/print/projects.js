@@ -1,7 +1,7 @@
 function persistPrintJobs(){try{testStorage86.setItem(PRINT_JOBS_KEY,JSON.stringify(printJobs.slice(0,400)));return true;}catch(e){return false;}}
 function recordPrintJob(format,singlePage=null){
  const rows=singlePage===null?records.filter(r=>r.file&&r.img):pageRecords(singlePage).filter(r=>r?.file&&r.img);
- const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format==='PDF整批'?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
+ const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format.startsWith('PDF')?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
  printJobs.unshift(job);printJobs=printJobs.slice(0,400);persistPrintJobs();refreshPrintJobs();
 }
 function refreshPrintJobs(){const box=$('#printJobList');if(!box)return;box.replaceChildren();if(!printJobs.length){box.textContent='尚无打印批次。';return;}
@@ -36,7 +36,11 @@ function refreshProjectGallery(){lastDupScan=null;renderDuplicates();const box=$
   const sub=document.createElement('div');sub.className='orderSub';sub.textContent=`${r.date||''}`;
   const tools=document.createElement('div');tools.className='miniBtns';
   for(const [sym,dir] of [['↑',-1],['↓',1]]){const btn=document.createElement('button');btn.type='button';btn.className='minor';btn.textContent=sym;btn.title=dir<0?'前移一位':'后移一位';btn.disabled=(dir<0&&i===0)||(dir>0&&i===items.length-1);btn.onclick=()=>moveRecord(i,i+dir);tools.appendChild(btn);}
-  const locate=document.createElement('button');locate.type='button';locate.className='minor';locate.textContent='编辑';locate.onclick=()=>{const ix=records.indexOf(r);if(ix<0)return;setPage(Math.floor(ix/getPageCapacity()));document.querySelector(`[data-slot="${ix}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});};tools.appendChild(locate);
+  const locate=document.createElement('button');locate.type='button';locate.className='minor';locate.textContent='编辑';locate.onclick=()=>{
+   if(archiveBusy()||!records.includes(r)||!r.img)return;
+   choosePreviewPhoto(r);
+   canvasOpen82('frame');
+  };tools.appendChild(locate);
   card.addEventListener('dragstart',e=>{dragRecordIndex=i;card.classList.add('dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i));}});
   card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-target');});
   card.addEventListener('dragleave',()=>card.classList.remove('drag-target'));
@@ -71,7 +75,7 @@ function renderDuplicates(){const box=$('#duplicateResults');if(!box)return;box.
   for(const item of rows.slice(0,50)){
    const a=records[item.a],b=records[item.b];if(!a?.file||!b?.file)continue;
    const row=document.createElement('div');row.className='dupRow';const descr=document.createElement('span');descr.textContent=`第 ${item.a+1} 张 ${a.file.name} ↔ 第 ${item.b+1} 张 ${b.file.name}${item.distance===undefined?'':` · 差异 ${item.distance}/64`}`;
-   const btn=document.createElement('button');btn.type='button';btn.className='minor';btn.textContent='移除后者';btn.onclick=()=>{if(!confirm(`将第 ${item.b+1} 张从当前项目移除？原始照片文件不会被删除。`))return;clearSlot(item.b);compactAndOrder(records.filter(r=>r.file));lastDupScan=dupAnalysis();renderDuplicates();msg('已移除项目中的照片副本；原文件未改动。');};
+   const btn=document.createElement('button');btn.type='button';btn.className='minor';btn.textContent='移除后者';btn.onclick=()=>{if(archiveBusy()||records[item.b]!==b||!confirm(`将第 ${item.b+1} 张从当前项目移除？原始照片文件不会被删除。`))return;rememberRemoval([item.b]);compactAndOrder(records.filter(r=>r.file));lastDupScan=dupAnalysis();renderDuplicates();msg('已移除项目中的照片副本；原文件未改动。');};
    row.append(descr,btn);box.appendChild(row);
   }
   if(rows.length>50){const more=document.createElement('div');more.textContent=`另有 ${rows.length-50} 对未展开，请分批检查。`;box.appendChild(more);}
@@ -148,6 +152,7 @@ async function importProject(file){if(isProjectWorking||exportInProgress||isBatc
    if(k%4===0){$('#projectStatus').textContent=`正在恢复原照片：${k+1}/${photos.length} ……`;await new Promise(resolve=>setTimeout(resolve,0));}
   }
   // Commit only after all photos decode; do not destroy an earlier project on partial failure.
+  lastRemoval=null;
   for(const r of records)if(r?.url)URL.revokeObjectURL(r.url);
   records=[];const needed=Math.max(0,...photos.map(x=>x.slot+1));ensureRecords(needed);
   for(const item of temp)records[item.metadata.slot]=item.r;
@@ -198,9 +203,10 @@ $('#sortPhotos').onclick=()=>{const method=$('#sortMethod').value,dir=$('#sortDi
 $('#reversePhotos').onclick=()=>{compactAndOrder(records.filter(r=>r.file).reverse());msg('已反转全部照片顺序。');};
 $('#scanDuplicates').onclick=()=>{lastDupScan=dupAnalysis();renderDuplicates();msg('重复照片检查完成；视觉相似仅供参考。');};
 $('#removeExactDuplicates').onclick=()=>{
+ if(archiveBusy())return;
  const {exact}=dupAnalysis();if(!exact.length)return msg('当前没有检测到同指纹的文件副本。');
  const remove=new Set(exact.map(x=>x.b));if(!confirm(`将从当前项目移除 ${remove.size} 张相同文件副本，保留较早出现的照片。原始照片文件不会被删除。确定？`))return;
- const kept=records.filter((r,i)=>r.file&&!remove.has(i));for(const i of remove)if(records[i]?.url)URL.revokeObjectURL(records[i].url);
+ const kept=records.filter((r,i)=>r.file&&!remove.has(i));rememberRemoval([...remove]);
  compactAndOrder(kept);lastDupScan=dupAnalysis();renderDuplicates();msg(`已从当前项目移除 ${remove.size} 张副本；原文件未删除。`);
 };
 $('#exportJobs').onclick=()=>downloadBlob(new Blob([JSON.stringify({version:20,exportedAt:new Date().toISOString(),jobs:printJobs},null,2)],{type:'application/json'}),'instant_film_v20_print_jobs.json');

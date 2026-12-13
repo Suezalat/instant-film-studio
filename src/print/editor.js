@@ -17,14 +17,14 @@ function initCanvasEditor76(){
  if(Object.values(stageButtons).some(x=>!x))return;
  const create=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
  const btn=(name,cls,fn)=>{const n=create('button',cls,name);n.type='button';n.onclick=fn;return n;};
- const top=create('div','canvasActions76'),save=btn('排版打印','primary canvasSave76',()=>open('output')),undo=btn('撤销','minor',()=>travelPrint82(false)),redo=btn('重做','minor',()=>travelPrint82(true));
+ const top=create('div','canvasActions76'),save=btn('排版打印','primary canvasSave76',()=>open(active==='output'?'idle':'output')),undo=btn('撤销','minor',()=>travelPrint82(false)),redo=btn('重做','minor',()=>travelPrint82(true));
  top.append(undo,redo,save);bar.append(top);
  const strip=create('div','photoStrip76');strip.setAttribute('aria-label','照片缩略图，左右滑动切换');strip.setAttribute('role','group');head.append(strip);
  const dock=create('nav','canvasDock76');dock.setAttribute('aria-label','照片编辑工具');root.insertBefore(dock,nav);
- const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor',()=>open('idle'));
+ const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor closeTool',()=>open('idle'));
  context.append(contextName,scope,close);scroll.prepend(context);
  const moreTools=create('div','moreTools76');moreTools.hidden=true;const batchEntry=btn('整批独立设置','minor',()=>open('batch')),allEntry=btn('完整编辑工具','minor',()=>open('all'));moreTools.append(batchEntry,allEntry);context.after(moreTools);
- const toolNames={copy:'批量复制效果',crop:'构图',frame:'相框',filter:'滤镜',text:'文字',frameText:'相框日期与文字',stamp:'印戳',font:'字体',stampSticker:'旅行印戳贴纸',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'保存与输出',all:'全部工具'};
+ const toolNames={copy:'批量复制效果',crop:'构图',frame:'相框',filter:'滤镜',text:'文字',frameText:'相框日期与文字',stamp:'印戳',font:'字体',stampSticker:'旅行印戳贴纸',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'排版打印',all:'全部工具'};
  const icons={crop:'<path d="M7 3v14h14M3 7h14v14"/>',frame:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="10"/><path d="M8 18h8"/>',filter:'<circle cx="12" cy="7" r="4"/><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/>',text:'<path d="M5 5h14M12 5v14M8 19h8"/>',stamp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m5 16 4-6 4 6m2-5h4m-4 4h4"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-8 0v10"/>',pen:'<path d="m5 19 3-8L18 2l4 4-10 10-7 3Zm3-8 4 5M15 5l4 4"/>',sticker:'<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm8 18v-7h7"/><path d="M8 9h.01M15 9h.01M8 13q3 4 6 0"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
  icons.font='<path d="M3 19 9 5l6 14M5.2 14h7.6M16 10h5m-2.5 0v9"/>';
  const toolButtons=new Map();
@@ -34,8 +34,8 @@ function initCanvasEditor76(){
  function stageFor(key){return key==='filter'?'color':key==='output'?'output':key==='more'?'project':'appearance';}
  function open(key){
   if(archiveBusy())return;
-
-  active=key;scroll.dataset.tool76=key;head.dataset.tool76=key;
+  if(key==='output'&&active!=='output')msg('');
+  active=key;save.textContent=key==='output'?'返回编辑':'排版打印';scroll.dataset.tool76=key;head.dataset.tool76=key;
   if(key==='idle'){if(head.dataset.view==='paper')$('#workflowViewToggle').click();}
   else{
    const stage=stageFor(key);stageButtons[stage]?.click();
@@ -58,9 +58,19 @@ function initCanvasEditor76(){
  function resize76(){if(!head.classList.contains('hasPhoto76'))return;if(head.dataset.view==='paper')previewSizing();else sharedViewSizing();}
  function thumbnail(r){let uri=thumbCache.get(r.img);if(uri)return uri;try{const c=document.createElement('canvas');c.width=c.height=84;const t=c.getContext('2d'),w=r.img.naturalWidth,h=r.img.naturalHeight,k=Math.max(84/w,84/h);t.drawImage(r.img,(84-w*k)/2,(84-h*k)/2,w*k,h*k);uri=c.toDataURL('image/jpeg',.78);c.width=c.height=1;thumbCache.set(r.img,uri);return uri;}catch(e){return r.url||'';}}
  function sync76(){
+  syncRemovalNotice();
   const list=records.filter(r=>r.img),has=list.length>0,selection=selectedPreviewRecord;
   head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');moreTools.hidden=!has||active!=='more';dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=false;if(['frame','crop','filter','stamp','text','font','frameText','all'].includes(active)){const i=list.indexOf(selection);scope.textContent=i>=0?'当前照片 '+(i+1)+'/'+list.length:'未选中照片';}
-  if(!has){if(lastLoaded){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;}lastLoaded=false;lastSelection=null;stripSignature='';strip.replaceChildren();return;}
+  if(!has){
+   if(lastLoaded){
+    active='idle';
+    head.dataset.tool76=scroll.dataset.tool76='idle';
+    context.hidden=true;moreTools.hidden=true;
+    stageButtons.appearance.click();
+   }
+   save.textContent='排版打印';lastLoaded=false;lastSelection=null;stripSignature='';strip.replaceChildren();
+   return;
+  }
   if(!lastLoaded){lastLoaded=true;if(head.dataset.view==='paper')requestAnimationFrame(()=>{if(active==='idle'&&head.dataset.view==='paper')$('#workflowViewToggle').click();});}
   for(const [k,b] of toolButtons){b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(active===k));}
   save.disabled=archiveBusy();undo.disabled=archiveBusy()||!canPrint82(false);redo.disabled=archiveBusy()||!canPrint82(true);
@@ -107,11 +117,12 @@ function initCanvasEditor76(){
  }
  // A click in the physical metadata band is a direct editing shortcut. Inverse preview rotation accounts for landscape photos.
  $('#sharedPhotoCanvas').addEventListener('click',e=>{
-  if(archiveBusy()||!selectedPreviewRecord?.img||head.dataset.view!=='frame')return;
+  if(archiveBusy()||active==='copy'||!selectedPreviewRecord?.img||head.dataset.view!=='frame')return;
   const c=e.currentTarget,b=c.getBoundingClientRect(),q=sharedViewAngle*Math.PI/180,w=c.clientWidth,h=c.clientHeight;
   if(!w||!h)return;const dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2),nx=(dx*Math.cos(q)+dy*Math.sin(q))/w+.5,ny=(-dx*Math.sin(q)+dy*Math.cos(q))/h+.5;
   const f=film(),native=sharedFrameMode(selectedPreviewRecord)===f.native,fx=native?nx*f.w:(1-ny)*f.w,fy=native?ny*f.h:nx*f.h;
-  if(f.photoY+f.imgH>=f.h-.05||fx<0||fx>f.w||fy<0||fy>f.h)return;
+  if(fx<0||fx>f.w||fy<0||fy>f.h)return;
+  if(f.photoY+f.imgH>=f.h-.05){if(active==='idle')open('crop');return;}
   if(fy>=f.photoY+f.imgH)open(TRAVEL_STAMPS64[selectedPreviewRecord.numberReplacement]&&fx>=frameRows103(f,selectedPreviewRecord,selectedPreviewRecord.frameStyle,true).stamp.x?'stamp':'text');else if(active==='idle')open('crop');
  });
  const oldSync=syncUnified;syncUnified=function(){oldSync();observePrint82();sync76();};

@@ -1,27 +1,29 @@
 function draw(){reconcileSelection();try{drawPrint();}finally{syncUnified();renderSharedEditor();}}
-function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[]){
- const summary=$('#preflightSummary97'),warning=$('#preflightRisk97'),fallback=$('#compatiblePpi98');if(!summary||!warning||!fallback)return;
- fallback.hidden=true;if(!L){summary.textContent='纸张配置无效，请调整纸型。';warning.textContent='';return;}
- const pages=occupiedPageIndices96().length,area=film().w*film().h,usage=pages?Math.min(100,total*area/(pages*L.PW*L.PH)*100):0;
- const ppi=outputPpi(),fits=outputFits(L,ppi),compatible=OUTPUT_PPIS.filter(p=>p<ppi&&outputFits(L,p)).pop();
- summary.textContent=total?`${total} 张 · ${pages} 张打印纸 · 成品 ${dimStr(film().w)}×${dimStr(film().h)} mm · 纸面成品面积占比 ${usage.toFixed(1)}%`:'尚未导入照片。';
- warning.textContent=[pending?`${pending} 张照片尚未解码`:'',bad.length?`第 ${bad.join('、')} 页方向不匹配`:'',outside.length?`第 ${outside.join('、')} 页超出纸面`:'',risk.length?`第 ${risk.join('、')} 页存在预计进纸截断风险`:'',!fits?'当前分辨率超出本机画布限制':''].filter(Boolean).join('；')||(total?'未发现当前几何配置问题；打印机实际误差仍需试印。':'');
- if(!fits&&compatible){fallback.textContent=`改用 ${compatible} PPI`;fallback.hidden=false;fallback.onclick=()=>{if(archiveBusy())return;$('#outputPpi').value=String(compatible);$('#outputPpi').dispatchEvent(new Event('change'));};}
-}
 // Editing a single photo must not rasterize a hidden sheet on every slider event.
-let paperPreviewDirty=true;
+let paperPreviewDirty=true,sheetPreviewPpi=300;
 function refreshPaperPreview(){
  if(!currentLayout)return;
  if(paperPreviewDirty){
-  renderCanvas(false,pageIndex);
-  paperPreviewDirty=false;
+  // A large custom sheet must remain editable even if its requested export cannot fit.
+  const previous=renderPpi;
+  const area=currentLayout.PW*currentLayout.PH;
+  sheetPreviewPpi=Math.min(300,Math.floor(25.4*Math.sqrt(12000000/area)));
+  try{
+   renderPpi=sheetPreviewPpi;
+   renderCanvas(false,pageIndex);
+   paperPreviewDirty=false;
+  }finally{renderPpi=previous;}
  }
  previewSizing();
 }
 function drawPrint(){
  paperPreviewDirty=true;
  const L=currentLayout;syncPreviewPhoto();gradeSyncControls();
- if(!L){showOutputQuality();cv.width=900;cv.height=500;ctx.fillStyle='#fff';ctx.fillRect(0,0,900,500);$('#status').textContent='纸张过小或尺寸无效。';
+ if(!records.some(r=>r.file))syncStartSheet(L);
+ if(!L){updatePageNavigation();showOutputQuality();cv.width=900;cv.height=500;ctx.fillStyle='#1d2025';ctx.fillRect(0,0,900,500);
+ ctx.fillStyle='#f1d0aa';ctx.textAlign='center';ctx.font='40px sans-serif';
+ ctx.fillText('请调整打印纸或排版设置',450,265);
+ $('#status').textContent='纸张过小或尺寸无效。';
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=true;$('#overflowWarning').textContent='';showClearance();preflight97(null);previewSizing();return;}
  updatePageNavigation();
  const head=$('#pinnedPreview');
@@ -33,11 +35,11 @@ function drawPrint(){
  $('#layoutInfo').textContent=`${film().name} · ${dimStr(L.PW)}×${dimStr(L.PH)} mm · 每页最多 ${L.count} 张 · 第 ${pageIndex+1} / ${getPageCount()} 页`;
  $('#status').textContent=total?`已导入 ${total} 张照片；当前页 ${inside} 张。打印稿自动跳过空槽。`:'选择照片后即可导出打印文件。';
  $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的成品可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
- preflight97(L,total,pending,bad,outside,risk);
- const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress;
+ const limits=preflight97(L,total,pending,bad,outside,risk,inside);
+ const ready=total>0&&!limits?.overLimit&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress;
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=!ready;
  $('#pngBtn').disabled=!ready||!inside;
- $('#pdfBtn').disabled=!ready;
+ $('#pdfBtn').disabled=!ready||!!limits?.noPdf;
 }
 
 function checkNumbers(){return {ok:true,errors:[],warnings:[]};}

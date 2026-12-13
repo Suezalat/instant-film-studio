@@ -38,10 +38,14 @@ function initCanvasUX82(){
  document.addEventListener('input',historyGroup,true);document.addEventListener('pointerdown',e=>{closeHistoryGroup82();},true);
 
  // V77: task-specific tools and direct entry to frame text. Only common actions on primary dock.
- const extras=node('div','contextExtras82');const frameText=button('相框日期与文字',()=>open('frameText'));const next=button('',()=>{const k=scroll.dataset.tool76,target=nextPrintTool106(k);if(target&&!archiveBusy())open(target);});next.hidden=true;const help=button('使用提示',()=>{const on=!hint.hidden;hint.hidden=on;help.setAttribute('aria-expanded',String(!on));});help.setAttribute('aria-expanded','false');
- const hint=node('p','hint82');hint.hidden=true;extras.append(frameText,next,help);$('.context76').after(extras,hint);
+ const extras=node('div','contextExtras82');const next=button('',()=>{const k=scroll.dataset.tool76,target=nextPrintTool106(k);if(target&&!archiveBusy())open(target);});next.hidden=true;const help=button('使用提示',()=>{const on=!hint.hidden;hint.hidden=on;help.setAttribute('aria-expanded',String(!on));});help.setAttribute('aria-expanded','false');
+ const hint=node('p','hint82');hint.hidden=true;help.textContent='提示';
+ help.setAttribute('aria-label','查看当前工具的使用提示');
+ extras.append(next,help);
+ $('.context76').append(extras);
+ $('.context76').after(hint);
  const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字，下一步可统一相框与印戳字体。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再编辑相框标题、日期与纪念文字，最后统一字体。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
- function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=k==='idle'||!root.classList.contains('hasPhoto76');frameText.hidden=true;const target=nextPrintTool106(k);next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'下一步：文字',font:'下一步：字体',output:'下一步：排版打印'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
+ function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=['idle','copy','more','output','all'].includes(k)||!root.classList.contains('hasPhoto76');const target=nextPrintTool106(k);next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'文字 →',font:'字体 →',output:'打印 →'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
  // V78: real font samples + frame samples drawn through the actual frame metadata renderer.
  const previewed=new WeakSet();
  function visualSelect(el,kind){

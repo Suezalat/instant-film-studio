@@ -27,8 +27,18 @@ $('#historySearch').addEventListener('input',refreshHistory);
 $('#applySequence').onclick=()=>{ applySequence($('#seriesStart').value); msg('已按起始编号重排。'); };
 $('#useNext').onclick=()=>{ applySequence(nextBase()); msg('已根据历史记录分配新编号。'); };
 $('#saveSeriesStart').onclick=()=>{ const n=Math.max(1, Number($('#seriesStart').value)||1); if(!confirm(`将全局自动编号起点设置为 ${'No.'+String(n).padStart(3,'0')}，之后新的自动编号会从这里开始继续。确定继续？`)) return; ledger.highWater=n-1; persistLedger(); applySequence(n); refreshHistory(); updateSequenceSummary(); msg('已保存全局默认起始号，并按该起始号重排当前页面。'); };
-$('#newBatch').onclick=()=>{ records.forEach((r,i)=>{ if(r.url) URL.revokeObjectURL(r.url); records[i]=makeRecord(i); }); applySequence(nextBase()); relayout(); msg('已新建下一批。'); };
-$('#clearAll').onclick=()=>{records.forEach((_,i)=>clearSlot(i));relayout();msg('已清空当前页面所有照片。');};
+$('#newBatch').onclick=()=>{
+ if(archiveBusy())return;
+ const count=records.filter(r=>r.file).length;
+ if((count||lastRemoval)&&!confirm('新建批次将清空全部 '+count+' 张照片和移除恢复记录。未保存的修改将丢失，原文件保留。继续吗？'))return;
+ lastRemoval=null;
+ records.forEach((_,i)=>clearSlot(i));
+ setSelection(null);
+ pageIndex=0;
+ relayout();
+ msg('已新建空白批次。');
+};
+$('#clearAll').onclick=clearCurrentSheet;
 let selectedFilmBatch='warm';
 function renderFilmPresetButtons(){
  const box=$('#filmPresetButtons');box.replaceChildren();
@@ -104,7 +114,7 @@ function saveOutputQuality(){try{testStorage86.setItem('instant_film_v25_quality
 $('#outputPpi').onchange=saveOutputQuality;$('#pdfEncoding').onchange=saveOutputQuality;
 $('#pngBtn').onclick=exportPNG;
 $('#zipBtn').onclick=exportZIP;
-$('#pdfBtn').onclick=exportPDF;
+$('#pdfBtn').onclick=()=>exportPDF();
 $('#printBtn').onclick=openPrintPage;
 $('#printCalibration').onclick=openCalibrationPage;
 $('#applyCalibration').onclick=applyCalibration;

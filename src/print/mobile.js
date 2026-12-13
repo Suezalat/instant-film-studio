@@ -140,7 +140,7 @@ function initPrintFirst92(){
  style.textContent=`
 
  .container[data-print-only92]:not(.hasPhoto76) #pinnedPreview #workflowViewToggle{display:none!important}
- .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:12px!important}
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding:12px!important}
  .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{width:100%;max-width:480px;margin:auto!important;padding:clamp(16px,4vw,28px);box-sizing:border-box}
  .container[data-print-only92] .guideStart75 .guideSteps75{line-height:1.7}
  .container[data-print-only92][data-layout91=stack].hasPhoto76.editing76:not([data-keyboard91=true]) #pinnedPreview{flex:0 1 52%;max-height:52%;min-height:min(150px,42%)}
@@ -149,11 +149,7 @@ function initPrintFirst92(){
  .container[data-print-only92][data-layout91=desktop].hasPhoto76{grid-template-columns:74px 108px minmax(0,1fr) clamp(320px,27vw,440px)}
  @media(min-width:760px) and (min-height:500px){
  .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,1fr);gap:12px 36px;align-items:center;max-width:900px;padding:clamp(28px,5vw,64px)}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{grid-column:1;grid-row:1;font-size:clamp(26px,3vw,42px);margin:0}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 p:not(.guideSteps75){grid-column:1;grid-row:2;font-size:16px;line-height:1.8;margin:0}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 .guideSteps75{grid-column:1;grid-row:3;text-align:left;margin:0}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button{grid-column:2;margin:0;min-height:48px}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button.primary{grid-row:1}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{font-size:clamp(24px,2.4vw,34px);margin:0 0 20px}
  }
  @media(max-height:499px){.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{justify-content:flex-start}.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{margin:0 auto!important}}
  `;
@@ -296,15 +292,6 @@ function initMobilePreview108(){
   .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75 h2{font-size:24px;letter-spacing:.02em}
   .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75 p{font-size:14px}
   .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75 .guideSteps75{font-size:12px;margin:6px 0 16px}
- }
- @media(max-width:759px) and (min-height:610px){
-  .guideStart75 h2::before{
-   content:"";display:block;margin:5px auto 24px;width:68px;height:82px;transform:rotate(6deg);
-   border:6px solid #f6eddd;border-bottom-width:19px;box-shadow:-12px 6px 0 -1px #a8afa2,0 6px 20px #0007;
-   background:radial-gradient(circle at 68% 28%,#ffdbad 0 9%,transparent 10%),
-     linear-gradient(145deg,transparent 56%,#425b52 57%),
-     linear-gradient(35deg,#657a6c 39%,transparent 40%),linear-gradient(#8babae,#efc599)
-  }
  }
  @media(max-width:359px){
   .container[data-layout91=stack].hasPhoto76 #pinnedPreview .workflowBar .canvasActions76{gap:2px}

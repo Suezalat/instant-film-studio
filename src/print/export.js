@@ -95,16 +95,26 @@ function createMultiPagePDF(pages,L){
  append(`trailer\n<< /Size ${maxObj+1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
  return new Blob(parts,{type:'application/pdf'});
 }
-async function exportPDF(){
+async function exportPDF(singlePage=null){
+ const single=singlePage!==null;
+ if(single&&(!Number.isInteger(singlePage)||singlePage<0||singlePage>=getPageCount()||
+  !pageRecords(singlePage).some(r=>r?.img)))return msg('此页没有可打印的照片。');
  if(!startBatchExport(true))return;
  try{
-  await prepareFonts72(records);const images=[],indices=occupiedPageIndices96(),pages=indices.length,L=currentLayout;let encoded=0;
+  const indices=single?[singlePage]:occupiedPageIndices96(),pages=indices.length,L=currentLayout;
+  await prepareFonts72(single?pageRecords(singlePage):records);
+  const images=[];
+  let encoded=0;
   for(const [index,pg] of indices.entries()){
    const image=await pdfImage(pg);encoded=checkEncodedBudget98(encoded,image.bytes.byteLength);images.push(image);
    msg(`正在生成PDF：${index+1} / ${pages} 页`);
   }
-  downloadBlob(createMultiPagePDF(images,L),printName(`${pages}_pages_${exportPpi}ppi`,'pdf'));
-  registerBatch();recordPrintJob('PDF整批');msg(`整批 ${pages} 页PDF已生成，纸张尺寸为 ${dimStr(L.PW)}×${dimStr(L.PH)} mm。`);
+  const stem=single?'proof_page_'+String(singlePage+1).padStart(3,'0'):pages+'_pages';
+  downloadBlob(createMultiPagePDF(images,L),printName(stem+'_'+exportPpi+'ppi','pdf'));
+  registerBatch(single?'page':'all');
+  recordPrintJob(single?'PDF试印 · 第 '+(singlePage+1)+' 页':'PDF整批',singlePage);
+  const scope=single?'第 '+(singlePage+1)+' 页试印':'整批 '+pages+' 页';
+  msg(scope+' PDF 已生成。请按 '+dimStr(L.PW)+' × '+dimStr(L.PH)+' mm、100% 实际尺寸打印。');
  }catch(e){reportExportError(e);}finally{finishBatchExport();}
 }
 async function openPrintPage(){

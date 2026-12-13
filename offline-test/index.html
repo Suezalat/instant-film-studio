@@ -3,7 +3,7 @@
 <html lang="zh-CN" data-pwa="yes">
 <head>
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100-rc10-l.0.4"/>
+<meta name="ifs-release" content="v100-rc10-l.0.5"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>Instant Film Studio · V100-RC10-L 实体打印测试</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
@@ -111,7 +111,148 @@
 @media(max-width:700px){.unifiedNav{padding:9px}.unifiedNav button{font-size:12px}.controls select,.controls input:not([type=checkbox]):not([type=range]):not([type=file]){font-size:16px;min-height:42px}.unifiedNav .navBtns{gap:5px}.panel{min-width:0}}
 </style><style>.draftPanel{padding:12px;border:1px solid #51483f;border-radius:12px;margin:12px 0;background:#1c1d22}.draftPanel summary{cursor:pointer;color:#e4c6a7;font-weight:600;min-height:32px}.draftPanel .miniBtns{flex-wrap:wrap}#signaturePad{display:block;width:100%;height:auto;touch-action:none;background-color:#b6b0a7;background-image:conic-gradient(#d6d0c7 25%,#b6b0a7 0 50%,#d6d0c7 0 75%,#b6b0a7 0);background-size:20px 20px;border-radius:8px;border:1px solid #766d63;margin-bottom:8px}.draftPanel button,#themeOne,#themeAll,#themeAuto,#signatureSave{min-height:44px}</style><style>
 .grid{display:block;max-width:860px;margin:auto}.grid>.controls{width:100%;padding:12px;min-width:0}.controls>.preview{position:static;width:100%;max-width:none;margin:16px 0;padding:12px;box-shadow:none}.editorFirst{min-width:0;scroll-margin-top:12px}.editorFirst .quickEditor{margin-top:10px}.editorFirst .previewEdit{margin:10px 0}.editorFirst #previewPhoto{display:none}.editorFirst #photoSlots{margin-top:8px}.editorFirst #photoSlots:has(.currentPhotoSlot)>.slot:not(.currentPhotoSlot){display:none}#sharedDetail{margin:12px 0;border:1px solid #51483f;border-radius:12px;padding:10px}#sharedDetail>summary{font-weight:650;color:#e4c6a7;cursor:pointer;padding:8px 0}#sharedPhotoStage{overflow:auto;max-height:58vh;padding:8px;background:#101216;border-radius:10px;min-height:140px}#sharedPhotoSheet{position:relative;margin:auto}#sharedPhotoCanvas{position:absolute;left:50%;top:50%;max-width:none;display:block;transform-origin:center center}#sharedOrientation{width:100%;font-size:16px;min-height:44px}.editorFirst button{min-height:44px}.controls>.secHead{margin-top:16px}.editorFirst .previewTools{flex-wrap:wrap}#sharedViewStatus{font-size:12px}#sharedEditorFirst .slot{max-width:100%}.modeSwitch{position:static!important}.appBar{margin-bottom:5px}.lead{margin-bottom:8px}@media(max-width:700px){.grid>.controls,.controls>.preview{padding:10px}.editorFirst .previewTools button{min-width:44px}.unifiedNav .navBtns button{min-height:40px}.editorFirst .previewTools{gap:5px}}
-</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"></head>
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><style>/* Touch layout, with a warm paper accent against charcoal. */
+:root{
+ --studio-paper:#f1d0aa;--studio-line:#3b3e43;--studio-surface:#1c1f23;
+ --studio-quiet:#bcbfc4;--studio-focus:#ffdaad;--studio-success:#a8dec4
+}
+#workflowScroll button,#pinnedPreview button,.canvasDock76 button{touch-action:manipulation}
+#workflowScroll :is(button,input,select,summary):focus-visible,
+#pinnedPreview :is(select,summary):focus-visible{outline:2px solid var(--studio-focus);outline-offset:-2px}
+#workflowScroll .context76 .contextExtras82{margin:0;gap:4px;align-items:center;flex:0 0 auto}
+#workflowScroll .context76 .closeTool{order:2;color:var(--studio-paper);background:#332d27;border-color:#715844}
+#workflowScroll .context76 button{padding:5px 9px;min-width:44px;font-size:13px;white-space:nowrap}
+#workflowScroll .context76 .contextExtras82 button{background:transparent;color:#d2d3d6;border-color:transparent}
+#workflowScroll .context76 .contextExtras82 button[aria-expanded=true]{background:#393027;color:var(--studio-paper)}
+#workflowScroll .context76 .contextExtras82 button:first-child{color:var(--studio-paper)}
+.container[data-layout91] #workflowScroll .context76{padding:4px 6px;gap:5px;background:#181b1f;border-color:var(--studio-line)}
+.container[data-layout91] #workflowScroll .context76 strong{font-size:15px;line-height:1.4}
+.container[data-layout91] #workflowScroll .scope76{color:var(--studio-quiet);font-size:12px}
+#workflowScroll .hint82{padding:8px 12px;background:#28282b;border-left:2px solid #c69b6d;margin:2px 0 6px}
+#pinnedPreview .canvasActions76 .canvasSave76{background:var(--studio-paper);border-color:var(--studio-paper);color:#231c15}
+#pinnedPreview[data-tool76=copy] :is(#workflowViewToggle,.canvasActions76){display:none!important}
+#pinnedPreview[data-tool76=output] .workflowBar,
+#workflowScroll[data-step47=output] :is(#flowFilm,#flowOutput>h2,.guideHub75),
+#workflowScroll[data-tool76=output] .guideHub75{display:none!important}
+.container[data-layout91=stack][data-preview-large108=true].hasPhoto76 #pinnedPreview .workflowBar{display:none!important}
+.container[data-layout91=stack][data-preview-large108=true] #pinnedPreview #message:empty{display:none}
+.container[data-layout91] #workflowScroll[data-step47=output] #flowOutput{padding:0 3px;margin:0}
+#workflowScroll #physicalOutput{min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+#workflowScroll #physicalOutput [hidden],#pinnedPreview #paperPinned46 [hidden]{display:none!important}
+#physicalOutput #sheetOptions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#sheetOptions>div{min-width:0}
+#sheetOptions label.fieldlabel{font-size:12px;display:block;color:var(--studio-quiet);margin:0 0 4px}
+#workflowScroll #sheetOptions .select{height:auto;min-height:44px;line-height:1.25;padding:8px 7px;background:#1d2025;border-color:#464950}
+#sheetMarks{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#sheetMarks .checkbox{display:flex;align-items:center;gap:7px;min-height:44px;margin:0;color:#f0dfcc;font-size:13px;cursor:pointer}
+#sheetMarks #cropMarks{margin:0;accent-color:#e7bd8d;width:18px;height:18px}
+#sheetSize{font-size:12px;color:#c1c2c6;line-height:1.5}
+#physicalOutput #printPreflight97{
+ --check:var(--studio-success);border-left:3px solid var(--check);padding:8px 10px;
+ background:#1b2825;border-radius:3px 8px 8px 3px;margin:0 0 10px;color:#e2ebe7
+}
+#physicalOutput #printPreflight97[data-state=blocked]{--check:#ffb19e;background:#302222;color:#f9d0c7}
+#physicalOutput #printPreflight97[data-state=review]{--check:#f4c889;background:#31291f;color:#f9dec0}
+#sheetOverview{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:baseline}
+#sheetState{font-weight:650;font-size:13px;color:var(--check)}
+#physicalOutput #preflightSummary97,#physicalOutput #preflightRisk97{font-size:12px;line-height:1.55;color:inherit;margin:0;overflow-wrap:anywhere}
+#physicalOutput #preflightRisk97{font-size:13px;margin-top:5px}
+#physicalOutput #printPreflight97 button{min-height:44px;margin:6px 6px 0 0;font-size:13px;color:var(--check);border-color:currentColor;background:transparent;white-space:normal}
+#physicalOutput .actionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#physicalOutput .actionGrid button{min-height:46px;line-height:1.4;white-space:normal;font-size:14px;min-width:0;padding:7px 3px}
+#physicalOutput #pdfBtn{background:var(--studio-paper);color:#211913}
+#physicalOutput #proofPdfBtn{color:var(--studio-paper);border-color:#866c4f;background:#342d25}
+#physicalOutput .actionGrid:has(#proofPdfBtn:not([hidden])) #printBtn{grid-column:1/-1;grid-row:3}
+#physicalOutput #printScaleNote{font-size:12px;line-height:1.6;color:var(--studio-quiet);margin:9px 0 14px}
+#physicalOutput .line2.singleField{grid-template-columns:minmax(0,1fr)}
+#physicalOutput .foldGroup>summary strong{font-size:14px}
+#physicalOutput .foldGroup>summary .compactValue46{flex-shrink:0}
+#pinnedPreview #paperPinned46 .pageNavigator{gap:7px;margin:0;align-items:center}
+#pinnedPreview #paperPinned46 .pageNavigator :is(#nextPage,#prevPage){
+ min-width:44px;min-height:44px;padding:0;line-height:1;font-size:25px;background:transparent;border-color:transparent
+}
+#pinnedPreview #paperPinned46 #pageIndicator{min-height:32px;display:flex;align-items:center;font-size:13px}
+#sheetJump{color:#f4e2c9;font:inherit;font-size:16px;border:1px solid #46474b;background:#202228;border-radius:9px;min-height:44px;min-width:0;padding:5px;max-width:54%}
+#pinnedPreview #paperPinned46 #viewStage{background:#0e1013;border:1px solid #2d3035;border-radius:8px;overscroll-behavior:contain}
+#paperPinned46 #viewSheet{box-shadow:0 3px 16px #0009}
+#paperPinned46 #sheetViewBar{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;min-width:0;max-height:45%;overflow:auto}
+#pinnedPreview #sheetViewBar :is(button,summary){
+ display:flex;align-items:center;justify-content:center;min-height:44px;padding:5px 7px;line-height:1.3;
+ font-size:12px;color:#eadcc9;white-space:normal;background:#202329;border:1px solid #393d44;border-radius:8px
+}
+#pinnedPreview #sheetViewBar #proofView[aria-pressed=true]{background:#3b3125;border-color:#795f42;color:var(--studio-paper)}
+#pinnedPreview #sheetViewBar #paperViewTools46{margin:0}
+#pinnedPreview #sheetViewBar summary::after{content:'⌄';margin-left:4px}
+#pinnedPreview #sheetViewBar summary::-webkit-details-marker{display:none}
+#pinnedPreview #sheetViewBar #paperViewTools46[open]{flex:1 0 100%;min-width:0;max-height:none}
+#pinnedPreview #sheetViewBar #paperViewTools46[open] summary::after{content:'⌃'}
+#pinnedPreview #sheetViewBar .previewTools{justify-content:center}
+#pinnedPreview #sheetViewBar .previewTools button{min-width:44px}
+@container (max-width:430px){
+ #workflowScroll .context76 .scope76{display:none}
+ #workflowScroll .context76 .contextExtras82 button{padding:4px 6px}
+}
+@media(max-width:359px){
+ #pinnedPreview #sheetViewBar :is(button,summary){font-size:12px;padding:4px}
+ #physicalOutput .actionGrid button{font-size:13px}
+}
+@media(max-height:565px){
+ #paperPinned46 #sheetViewBar{max-height:38%}
+}
+#pinnedPreview #removalNotice:not([hidden]){
+ display:flex;align-items:center;gap:6px;padding:2px 6px 2px 10px;border-radius:9px;
+ font-size:13px;color:#eddbc8;background:#2d2926;line-height:1.5
+}
+#pinnedPreview #removedCount{flex:1;min-width:0}
+#pinnedPreview #removalNotice button{min-height:44px;min-width:44px;padding:5px 10px;color:var(--studio-paper);background:transparent;border:0}
+#pinnedPreview #restoreRemoved{font-weight:700}
+#pinnedPreview #forgetRemoved{font-size:21px}
+
+/* A to-scale sample appears before photos are selected. */
+.container:not(.hasPhoto76):has(#workflowScroll.empty75) .workflowShortcuts{display:none!important}
+#workflowScroll.empty75 .guideStart75{flex:none;text-align:center}
+#workflowScroll .guideStart75 .startPreview{min-width:0;--edge:min(62vw,23vh,210px)}
+#workflowScroll .guideStart75 .startSample{
+ width:calc(var(--edge) * var(--sample-w));height:calc(var(--edge) * var(--sample-h));
+ position:relative;margin:0 auto 14px;background:#e0dbce;border-radius:2px;box-shadow:0 6px 20px #0006
+}
+.startSample>i{position:absolute;background:#fffaf0;box-shadow:0 1px 3px #3124134a;overflow:hidden}
+.startSample>i::before{
+ content:"";position:absolute;inset:6% 8% 21%;
+ background:radial-gradient(circle at 68% 26%,#ffe4b3 0 9%,transparent 10%),
+   linear-gradient(145deg,transparent 56%,#3a5756 57%),
+   linear-gradient(35deg,#729183 39%,transparent 40%),linear-gradient(#8babb2,#efc89e)
+}
+.startSample>i.wide::before{inset:8% 15% 8% 6%}
+.startSample>i:nth-child(3n+2)::before{
+ background:radial-gradient(circle at 35% 38%,#fff1c8 0 13%,transparent 14%),
+   linear-gradient(30deg,#61555a 30%,transparent 31%),
+   linear-gradient(155deg,transparent 54%,#ad705e 55%),linear-gradient(#d89b82,#fcd4ae)
+}
+.startSample>i:nth-child(3n)::before{
+ background:linear-gradient(153deg,transparent 62%,#405167 63%),
+   linear-gradient(45deg,#768697 40%,transparent 41%),linear-gradient(#97afca,#ecdbc7)
+}
+#workflowScroll.empty75 .guideStart75 .startInfo{font-size:13px;color:#e2cbb1;line-height:1.6;margin:0 0 14px;text-wrap:balance}
+#workflowScroll .guideStart75 .startActions{min-width:0}
+#workflowScroll .guideStart75 :is(.startPapers,.startSaved){display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#workflowScroll .guideStart75 .startSaved{grid-template-columns:repeat(2,minmax(0,1fr))}
+#workflowScroll .guideStart75 .startPapers{margin:14px 0 8px}
+#workflowScroll .guideStart75 :is(.startSaved,.startPapers) button{
+ margin:0;min-width:0;min-height:44px;padding:6px 2px;font-size:13px;line-height:1.4;
+ border-radius:10px;color:#d9d8d6;background:transparent;border-color:#48474a;white-space:normal
+}
+#workflowScroll .guideStart75 .startPapers button[aria-pressed=true]{background:#3b3128;color:#ffdfba;border-color:#e2b98e}
+#workflowScroll .guideStart75 .startSaved button{border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#787572}
+@media(min-width:760px) and (min-height:500px){
+ #workflowScroll .guideStart75 .startPreview{--edge:min(32vw,42vh,310px)}
+ #workflowScroll.empty75 .guideStart75 .startInfo{margin:18px 0 0;font-size:14px}
+}
+@media(max-height:549px){
+ #workflowScroll .guideStart75 .startSample{display:none}
+}
+</style>
+</head>
 <body>
 <div class="container">
 <div class="eyebrow">INSTANT FILM STUDIO / AUTO FILL LAYOUT</div>
@@ -182,7 +323,7 @@
 <div><label class="fieldlabel" for="gapMm">卡片间距（mm）</label><input class="textInput" id="gapMm" max="12" min="1" step="0.5" type="number" value="4"/></div>
 </div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="safeMargin">期望成品边距（mm，不减容量）</label><input class="textInput" id="safeMargin" type="number" min="3.2" max="25" step="0.1" value="6.5"/></div><div><label class="fieldlabel">期望边距快捷选项</label><div class="miniBtns"><button class="minor" type="button" data-margin="3.2">紧凑</button><button class="minor" type="button" data-margin="6.5">安全</button><button class="minor" type="button" data-margin="10">宽松</button></div></div></div>
-<p class="filmNote">保持 V20 的 3.2 mm 容量计算基准与原始卡片间距；在此容量内尽量扩大四周余量，并在不明显损失外侧余量的情况下增加卡片间距。期望边距仅用于安全提示，不会减少容量或缩小照片。</p>
+<p class="filmNote">排版按 3.2 mm 最小边距计算容量，再尽量扩大留白。期望边距只用于提示，不会缩小成品。</p>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="cutGapTarget">期望裁切间距（mm）</label><input class="textInput" id="cutGapTarget" type="number" min="1" max="12" step="0.5" value="6"/></div><div><label class="fieldlabel" for="skewReserve">预计随机进纸歪斜（±°）</label><input class="textInput" id="skewReserve" type="number" min="0" max="5" step="0.1" value="1"/></div></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="feedReserve">预计随机进纸偏移（±mm）</label><input class="textInput" id="feedReserve" type="number" min="0" max="10" step="0.1" value="1"/></div><div><label class="fieldlabel" for="printerBorder">打印机非打印区（mm，四边）</label><input class="textInput" id="printerBorder" type="number" min="0" max="15" step="0.1" value="2"/></div></div>
 <p class="filmNote">仅从成品四角向外延伸虚线至纸边，成品及白边内不绘制；遇到其他成品自动截断，不可沿被截断的方向整页直切。打印机非打印区可能截去最外侧虚线。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
@@ -260,7 +401,7 @@
 <section class="box" style="margin-top:12px">
 <div class="itemHead"><strong>高清输出设置</strong><span class="smallTag">OUTPUT / V25</span></div>
 <div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="outputPpi">输出分辨率（PPI）</label><select id="outputPpi" class="select"><option value="300">300 · 兼容模式</option><option value="450">450 · 精细</option><option value="600" selected>600 · 高清（默认）</option><option value="720">720 · 超高清</option><option value="1200">1200 · 桌面极限</option></select></div><div><label class="fieldlabel" for="pdfEncoding">PDF 图像编码</label><select id="pdfEncoding" class="select"><option value="lossless" selected>无损 RGB（Flate）</option><option value="jpeg">高质量 JPEG（1.0）</option></select></div></div>
-<p id="qualityStatus" class="filmNote" role="status"></p><p class="filmNote">从原图重新渲染，PNG 无损；PDF 无损模式不做 JPEG 二次压缩。预览仍以 300 PPI 绘制。有效源图 PPI 受裁切、缩放和校准影响；提高输出像素不会创造原图细节。大纸型或高分辨率可能超出设备内存限制，请降低 PPI 或拆分批次。</p></section>
+<p id="qualityStatus" class="filmNote" role="status"></p><p class="filmNote">从原图重新渲染，PNG 无损；PDF 无损模式不做 JPEG 二次压缩。预览分辨率独立于导出。有效源图 PPI 受裁切、缩放和校准影响；提高输出像素不会创造原图细节。大纸型或高分辨率可能超出设备内存限制，请降低 PPI 或拆分批次。</p></section>
 <section id="printPreflight97" class="box" aria-label="打印预检"><strong>打印预检</strong><p id="preflightSummary97" class="filmNote">导入照片后计算实际排版。</p><p id="preflightRisk97" class="filmNote"></p><button type="button" class="minor" id="compatiblePpi98" hidden>使用兼容分辨率</button><p class="filmNote">实际尺寸 100% · 禁用适合页面和无边距自动放大。未试印的打印机建议先打印校准标尺。</p></section>
 <div class="actionGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px">
 <button class="primary alt" disabled="" id="pngBtn">当前页 PNG</button>
@@ -269,7 +410,12 @@
 <button class="primary" disabled="" id="printBtn">整批打印 / 另存PDF</button>
 </div>
 <p class="statusText" id="message" role="status"></p>
-<p class="help">PNG 按所选 PPI 输出并写入分辨率信息。整批PNG以ZIP压缩包下载；PDF直接生成与纸张尺寸相匹配的多页文件。不会输出空白槽位。打印时必须选择100%实际尺寸，关闭无边距放大。批量输出不分配照片编号。</p>
+<div id="removalNotice" hidden>
+ <span id="removedCount" role="status"></span>
+ <button type="button" id="restoreRemoved" class="minor">撤销移除</button>
+ <button type="button" id="forgetRemoved" class="minor" aria-label="关闭并放弃恢复">×</button>
+</div>
+<p class="help" id="outputHelp">PNG 按所选 PPI 输出并写入分辨率信息。整批PNG以ZIP压缩包下载；PDF直接生成与纸张尺寸相匹配的多页文件。不会输出空白槽位。打印时必须选择100%实际尺寸，关闭无边距放大。批量输出不分配照片编号。</p>
 <section class="box" style="margin-top:14px">
 <div class="itemHead"><strong>06 / 当前页面照片位</strong><span class="smallTag" id="slotSummary">0 SLOTS</span></div>
 <div class="footerHint" id="slotsMeta">请先选择规格。</div>
@@ -380,7 +526,7 @@ function fitCanvas91(w,h,angle,aw,ah,pad={x:0,y:0}){
 function previewAllocation108(w,h,tool,keyboard=false){
  if(keyboard)return h<420?36:40;
  if(tool==='copy'||tool==='batch'||tool==='more'||tool==='all')return h<540?42:48;
- if(tool==='output')return h<540?49:55;
+ if(tool==='output')return h<540?48:51;
  return h<540?56:h<700?59:64;
 }
 function previewLongEdge108(w,h,dpr){return Math.round(Math.max(720,Math.min(1440,Math.max(w,h)*Math.min(2,Math.max(1,dpr||1)))));}
@@ -1133,7 +1279,51 @@ function buildSlots(){
 }
 // V110: remove a photo by identity, preserving the other record objects and their settings.
 function removalPlan110(list,source){const live=list.filter(r=>r?.file),i=live.indexOf(source);if(i<0)return null;const rest=live.filter(r=>r!==source);return {rest,next:rest[Math.min(i,rest.length-1)]||null,index:i};}
-function removeCurrent110(){const source=selectedPreviewRecord;if(archiveBusy()||!source?.img)return;if(records.some(r=>r.file&&!r.img))return msg('请先等待照片导入完成。');const p=removalPlan110(records,source);if(!p)return;if(!confirm('将照片 '+(p.index+1)+'（'+source.file.name+'）从当前项目移除？此操作会移除该照片的项目编辑记录，不删除手机或电脑里的原始文件。'))return;if(archiveBusy()||selectedPreviewRecord!==source||!records.includes(source))return;const i=records.indexOf(source);clearSlot(i);setSelection(p.next);compactAndOrder(p.rest);msg('已移除项目中的照片，原始文件未删除。');}
+// A single recovery point holds files and edit records, never decoded bitmaps.
+let lastRemoval=null;
+function rememberRemoval(indices){
+ const before=records.slice(),removed=indices.map(i=>before[i]);
+ const survivors=before.filter(r=>r.file&&!removed.includes(r)).map(r=>[r,r.file]);
+ lastRemoval={before,removed,survivors,selection:selectedPreviewRecord};
+ for(const i of indices){
+  clearSlot(i);
+  const r=before[i];
+  r.url=null;r.img=null;r._lutCanvas=null;r._lutSig='';
+ }
+}
+function removalStillValid(item){
+ if(!item||item!==lastRemoval)return false;
+ const current=records.filter(r=>r.file);
+ return current.length===item.survivors.length&&item.survivors.every(([r,file],i)=>r===current[i]&&file===r.file);
+}
+function removeCurrent110(){
+ const source=selectedPreviewRecord;
+ if(archiveBusy()||!source?.img)return;
+ if(records.some(r=>r.file&&!r.img))return msg('请先等待照片导入完成。');
+ const plan=removalPlan110(records,source);
+ if(!plan||!confirm('移除第 '+(plan.index+1)+' 张照片「'+source.file.name+'」？原文件保留。'))return;
+ if(archiveBusy()||selectedPreviewRecord!==source||!records.includes(source))return;
+ rememberRemoval([records.indexOf(source)]);
+ setSelection(plan.next);
+ compactAndOrder(plan.rest);
+ msg('');
+}
+function clearCurrentSheet(){
+ if(archiveBusy()||!currentLayout)return;
+ const page=pageIndex,cap=getPageCapacity(),offset=page*cap;
+ const indices=pageRecords(page).flatMap((r,i)=>r?.file?[offset+i]:[]);
+ if(!indices.length)return msg('当前页没有照片。');
+ if(!confirm('移除第 '+(page+1)+' 页的 '+indices.length+' 张照片？其余页面将依次前移，原文件保留。'))return;
+ if(archiveBusy()||pageIndex!==page||getPageCapacity()!==cap)return;
+ rememberRemoval(indices);
+ // Splice a full page, including vacant slots, so subsequent sheets stay intact.
+ records.splice(offset,cap);
+ records.forEach((r,i)=>r.slot=i);
+ pageIndex=Math.min(page,getPageCount()-1);
+ setSelection(pageRecords(pageIndex).find(r=>r?.img)||null);
+ refreshUI();
+ msg('');
+}
 function changeFrame110(list,source,key,value,busy=false){return setSingleAppearance109(list,source,source,list.indexOf(source),key,value,busy);}
 function clearSlot(i){const r=records[i];if(r?.url)URL.revokeObjectURL(r.url);records[i]=makeRecord(i);}
 function relayout(){
@@ -1377,6 +1567,9 @@ function drawFullSheetCutGuides(all){
  }
  ctx.restore();
 }
+function cleanSheetPreview(){
+ return typeof previewWithoutGuides!=='undefined'&&previewWithoutGuides;
+}
 function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
  const L=currentLayout;if(!L)return;
  cv.width=Math.round(PX(L.PW));cv.height=Math.round(PX(L.PH));
@@ -1398,35 +1591,37 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
  for(let j=0;j<L.count;j++){
   const c=cards[j],r=rs[j];if(c&&visible.includes(c))drawFrame(c,r,n*L.count+j,c.mode);
  }
- if(!printOnly&&selectedPreviewRecord){const j=rs.indexOf(selectedPreviewRecord),c=cards[j];if(c&&selectedPreviewRecord.img){ctx.save();ctx.strokeStyle='#b77b35';ctx.lineWidth=PX(.45);ctx.setLineDash([PX(1.5),PX(.8)]);ctx.strokeRect(PX(c.x),PX(c.y),PX(c.w),PX(c.h));ctx.restore();}}
+ if(!printOnly&&selectedPreviewRecord&&!cleanSheetPreview()){const j=rs.indexOf(selectedPreviewRecord),c=cards[j];if(c&&selectedPreviewRecord.img){ctx.save();ctx.strokeStyle='#b77b35';ctx.lineWidth=PX(.45);ctx.setLineDash([PX(1.5),PX(.8)]);ctx.strokeRect(PX(c.x),PX(c.y),PX(c.w),PX(c.h));ctx.restore();}}
  ctx.restore();
- if(!printOnly&&$('#showSafeGuides').checked){ctx.save();ctx.strokeStyle='#a27643';ctx.lineWidth=1.5;ctx.setLineDash([7,7]);const r=reserveSettings(),a=r.angle*Math.PI/180;const gx=r.border+r.shift+L.PW/2*(1-Math.cos(a))+L.PH/2*Math.sin(a),gy=r.border+r.shift+L.PH/2*(1-Math.cos(a))+L.PW/2*Math.sin(a);if(L.PW>2*gx&&L.PH>2*gy)ctx.strokeRect(PX(gx),PX(gy),PX(L.PW-2*gx),PX(L.PH-2*gy));ctx.restore();}
+ if(!printOnly&&$('#showSafeGuides').checked&&!cleanSheetPreview()){ctx.save();ctx.strokeStyle='#a27643';ctx.lineWidth=1.5;ctx.setLineDash([7,7]);const r=reserveSettings(),a=r.angle*Math.PI/180;const gx=r.border+r.shift+L.PW/2*(1-Math.cos(a))+L.PH/2*Math.sin(a),gy=r.border+r.shift+L.PH/2*(1-Math.cos(a))+L.PW/2*Math.sin(a);if(L.PW>2*gx&&L.PH>2*gy)ctx.strokeRect(PX(gx),PX(gy),PX(L.PW-2*gx),PX(L.PH-2*gy));ctx.restore();}
 }
 
 function draw(){reconcileSelection();try{drawPrint();}finally{syncUnified();renderSharedEditor();}}
-function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[]){
- const summary=$('#preflightSummary97'),warning=$('#preflightRisk97'),fallback=$('#compatiblePpi98');if(!summary||!warning||!fallback)return;
- fallback.hidden=true;if(!L){summary.textContent='纸张配置无效，请调整纸型。';warning.textContent='';return;}
- const pages=occupiedPageIndices96().length,area=film().w*film().h,usage=pages?Math.min(100,total*area/(pages*L.PW*L.PH)*100):0;
- const ppi=outputPpi(),fits=outputFits(L,ppi),compatible=OUTPUT_PPIS.filter(p=>p<ppi&&outputFits(L,p)).pop();
- summary.textContent=total?`${total} 张 · ${pages} 张打印纸 · 成品 ${dimStr(film().w)}×${dimStr(film().h)} mm · 纸面成品面积占比 ${usage.toFixed(1)}%`:'尚未导入照片。';
- warning.textContent=[pending?`${pending} 张照片尚未解码`:'',bad.length?`第 ${bad.join('、')} 页方向不匹配`:'',outside.length?`第 ${outside.join('、')} 页超出纸面`:'',risk.length?`第 ${risk.join('、')} 页存在预计进纸截断风险`:'',!fits?'当前分辨率超出本机画布限制':''].filter(Boolean).join('；')||(total?'未发现当前几何配置问题；打印机实际误差仍需试印。':'');
- if(!fits&&compatible){fallback.textContent=`改用 ${compatible} PPI`;fallback.hidden=false;fallback.onclick=()=>{if(archiveBusy())return;$('#outputPpi').value=String(compatible);$('#outputPpi').dispatchEvent(new Event('change'));};}
-}
 // Editing a single photo must not rasterize a hidden sheet on every slider event.
-let paperPreviewDirty=true;
+let paperPreviewDirty=true,sheetPreviewPpi=300;
 function refreshPaperPreview(){
  if(!currentLayout)return;
  if(paperPreviewDirty){
-  renderCanvas(false,pageIndex);
-  paperPreviewDirty=false;
+  // A large custom sheet must remain editable even if its requested export cannot fit.
+  const previous=renderPpi;
+  const area=currentLayout.PW*currentLayout.PH;
+  sheetPreviewPpi=Math.min(300,Math.floor(25.4*Math.sqrt(12000000/area)));
+  try{
+   renderPpi=sheetPreviewPpi;
+   renderCanvas(false,pageIndex);
+   paperPreviewDirty=false;
+  }finally{renderPpi=previous;}
  }
  previewSizing();
 }
 function drawPrint(){
  paperPreviewDirty=true;
  const L=currentLayout;syncPreviewPhoto();gradeSyncControls();
- if(!L){showOutputQuality();cv.width=900;cv.height=500;ctx.fillStyle='#fff';ctx.fillRect(0,0,900,500);$('#status').textContent='纸张过小或尺寸无效。';
+ if(!records.some(r=>r.file))syncStartSheet(L);
+ if(!L){updatePageNavigation();showOutputQuality();cv.width=900;cv.height=500;ctx.fillStyle='#1d2025';ctx.fillRect(0,0,900,500);
+ ctx.fillStyle='#f1d0aa';ctx.textAlign='center';ctx.font='40px sans-serif';
+ ctx.fillText('请调整打印纸或排版设置',450,265);
+ $('#status').textContent='纸张过小或尺寸无效。';
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=true;$('#overflowWarning').textContent='';showClearance();preflight97(null);previewSizing();return;}
  updatePageNavigation();
  const head=$('#pinnedPreview');
@@ -1438,11 +1633,11 @@ function drawPrint(){
  $('#layoutInfo').textContent=`${film().name} · ${dimStr(L.PW)}×${dimStr(L.PH)} mm · 每页最多 ${L.count} 张 · 第 ${pageIndex+1} / ${getPageCount()} 页`;
  $('#status').textContent=total?`已导入 ${total} 张照片；当前页 ${inside} 张。打印稿自动跳过空槽。`:'选择照片后即可导出打印文件。';
  $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的成品可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
- preflight97(L,total,pending,bad,outside,risk);
- const ready=total>0&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress;
+ const limits=preflight97(L,total,pending,bad,outside,risk,inside);
+ const ready=total>0&&!limits?.overLimit&&!pending&&!bad.length&&!outside.length&&chk.ok&&!exportInProgress;
  for(const id of ['pngBtn','zipBtn','pdfBtn','printBtn'])$('#'+id).disabled=!ready;
  $('#pngBtn').disabled=!ready||!inside;
- $('#pdfBtn').disabled=!ready;
+ $('#pdfBtn').disabled=!ready||!!limits?.noPdf;
 }
 
 function checkNumbers(){return {ok:true,errors:[],warnings:[]};}
@@ -1547,16 +1742,26 @@ function createMultiPagePDF(pages,L){
  append(`trailer\n<< /Size ${maxObj+1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
  return new Blob(parts,{type:'application/pdf'});
 }
-async function exportPDF(){
+async function exportPDF(singlePage=null){
+ const single=singlePage!==null;
+ if(single&&(!Number.isInteger(singlePage)||singlePage<0||singlePage>=getPageCount()||
+  !pageRecords(singlePage).some(r=>r?.img)))return msg('此页没有可打印的照片。');
  if(!startBatchExport(true))return;
  try{
-  await prepareFonts72(records);const images=[],indices=occupiedPageIndices96(),pages=indices.length,L=currentLayout;let encoded=0;
+  const indices=single?[singlePage]:occupiedPageIndices96(),pages=indices.length,L=currentLayout;
+  await prepareFonts72(single?pageRecords(singlePage):records);
+  const images=[];
+  let encoded=0;
   for(const [index,pg] of indices.entries()){
    const image=await pdfImage(pg);encoded=checkEncodedBudget98(encoded,image.bytes.byteLength);images.push(image);
    msg(`正在生成PDF：${index+1} / ${pages} 页`);
   }
-  downloadBlob(createMultiPagePDF(images,L),printName(`${pages}_pages_${exportPpi}ppi`,'pdf'));
-  registerBatch();recordPrintJob('PDF整批');msg(`整批 ${pages} 页PDF已生成，纸张尺寸为 ${dimStr(L.PW)}×${dimStr(L.PH)} mm。`);
+  const stem=single?'proof_page_'+String(singlePage+1).padStart(3,'0'):pages+'_pages';
+  downloadBlob(createMultiPagePDF(images,L),printName(stem+'_'+exportPpi+'ppi','pdf'));
+  registerBatch(single?'page':'all');
+  recordPrintJob(single?'PDF试印 · 第 '+(singlePage+1)+' 页':'PDF整批',singlePage);
+  const scope=single?'第 '+(singlePage+1)+' 页试印':'整批 '+pages+' 页';
+  msg(scope+' PDF 已生成。请按 '+dimStr(L.PW)+' × '+dimStr(L.PH)+' mm、100% 实际尺寸打印。');
  }catch(e){reportExportError(e);}finally{finishBatchExport();}
 }
 async function openPrintPage(){
@@ -1613,7 +1818,7 @@ setupButtons();
 function persistPrintJobs(){try{testStorage86.setItem(PRINT_JOBS_KEY,JSON.stringify(printJobs.slice(0,400)));return true;}catch(e){return false;}}
 function recordPrintJob(format,singlePage=null){
  const rows=singlePage===null?records.filter(r=>r.file&&r.img):pageRecords(singlePage).filter(r=>r?.file&&r.img);
- const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format==='PDF整批'?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
+ const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format.startsWith('PDF')?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
  printJobs.unshift(job);printJobs=printJobs.slice(0,400);persistPrintJobs();refreshPrintJobs();
 }
 function refreshPrintJobs(){const box=$('#printJobList');if(!box)return;box.replaceChildren();if(!printJobs.length){box.textContent='尚无打印批次。';return;}
@@ -1648,7 +1853,11 @@ function refreshProjectGallery(){lastDupScan=null;renderDuplicates();const box=$
   const sub=document.createElement('div');sub.className='orderSub';sub.textContent=`${r.date||''}`;
   const tools=document.createElement('div');tools.className='miniBtns';
   for(const [sym,dir] of [['↑',-1],['↓',1]]){const btn=document.createElement('button');btn.type='button';btn.className='minor';btn.textContent=sym;btn.title=dir<0?'前移一位':'后移一位';btn.disabled=(dir<0&&i===0)||(dir>0&&i===items.length-1);btn.onclick=()=>moveRecord(i,i+dir);tools.appendChild(btn);}
-  const locate=document.createElement('button');locate.type='button';locate.className='minor';locate.textContent='编辑';locate.onclick=()=>{const ix=records.indexOf(r);if(ix<0)return;setPage(Math.floor(ix/getPageCapacity()));document.querySelector(`[data-slot="${ix}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});};tools.appendChild(locate);
+  const locate=document.createElement('button');locate.type='button';locate.className='minor';locate.textContent='编辑';locate.onclick=()=>{
+   if(archiveBusy()||!records.includes(r)||!r.img)return;
+   choosePreviewPhoto(r);
+   canvasOpen82('frame');
+  };tools.appendChild(locate);
   card.addEventListener('dragstart',e=>{dragRecordIndex=i;card.classList.add('dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i));}});
   card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-target');});
   card.addEventListener('dragleave',()=>card.classList.remove('drag-target'));
@@ -1683,7 +1892,7 @@ function renderDuplicates(){const box=$('#duplicateResults');if(!box)return;box.
   for(const item of rows.slice(0,50)){
    const a=records[item.a],b=records[item.b];if(!a?.file||!b?.file)continue;
    const row=document.createElement('div');row.className='dupRow';const descr=document.createElement('span');descr.textContent=`第 ${item.a+1} 张 ${a.file.name} ↔ 第 ${item.b+1} 张 ${b.file.name}${item.distance===undefined?'':` · 差异 ${item.distance}/64`}`;
-   const btn=document.createElement('button');btn.type='button';btn.className='minor';btn.textContent='移除后者';btn.onclick=()=>{if(!confirm(`将第 ${item.b+1} 张从当前项目移除？原始照片文件不会被删除。`))return;clearSlot(item.b);compactAndOrder(records.filter(r=>r.file));lastDupScan=dupAnalysis();renderDuplicates();msg('已移除项目中的照片副本；原文件未改动。');};
+   const btn=document.createElement('button');btn.type='button';btn.className='minor';btn.textContent='移除后者';btn.onclick=()=>{if(archiveBusy()||records[item.b]!==b||!confirm(`将第 ${item.b+1} 张从当前项目移除？原始照片文件不会被删除。`))return;rememberRemoval([item.b]);compactAndOrder(records.filter(r=>r.file));lastDupScan=dupAnalysis();renderDuplicates();msg('已移除项目中的照片副本；原文件未改动。');};
    row.append(descr,btn);box.appendChild(row);
   }
   if(rows.length>50){const more=document.createElement('div');more.textContent=`另有 ${rows.length-50} 对未展开，请分批检查。`;box.appendChild(more);}
@@ -1760,6 +1969,7 @@ async function importProject(file){if(isProjectWorking||exportInProgress||isBatc
    if(k%4===0){$('#projectStatus').textContent=`正在恢复原照片：${k+1}/${photos.length} ……`;await new Promise(resolve=>setTimeout(resolve,0));}
   }
   // Commit only after all photos decode; do not destroy an earlier project on partial failure.
+  lastRemoval=null;
   for(const r of records)if(r?.url)URL.revokeObjectURL(r.url);
   records=[];const needed=Math.max(0,...photos.map(x=>x.slot+1));ensureRecords(needed);
   for(const item of temp)records[item.metadata.slot]=item.r;
@@ -1810,9 +2020,10 @@ $('#sortPhotos').onclick=()=>{const method=$('#sortMethod').value,dir=$('#sortDi
 $('#reversePhotos').onclick=()=>{compactAndOrder(records.filter(r=>r.file).reverse());msg('已反转全部照片顺序。');};
 $('#scanDuplicates').onclick=()=>{lastDupScan=dupAnalysis();renderDuplicates();msg('重复照片检查完成；视觉相似仅供参考。');};
 $('#removeExactDuplicates').onclick=()=>{
+ if(archiveBusy())return;
  const {exact}=dupAnalysis();if(!exact.length)return msg('当前没有检测到同指纹的文件副本。');
  const remove=new Set(exact.map(x=>x.b));if(!confirm(`将从当前项目移除 ${remove.size} 张相同文件副本，保留较早出现的照片。原始照片文件不会被删除。确定？`))return;
- const kept=records.filter((r,i)=>r.file&&!remove.has(i));for(const i of remove)if(records[i]?.url)URL.revokeObjectURL(records[i].url);
+ const kept=records.filter((r,i)=>r.file&&!remove.has(i));rememberRemoval([...remove]);
  compactAndOrder(kept);lastDupScan=dupAnalysis();renderDuplicates();msg(`已从当前项目移除 ${remove.size} 张副本；原文件未删除。`);
 };
 $('#exportJobs').onclick=()=>downloadBlob(new Blob([JSON.stringify({version:20,exportedAt:new Date().toISOString(),jobs:printJobs},null,2)],{type:'application/json'}),'instant_film_v20_print_jobs.json');
@@ -1847,8 +2058,18 @@ $('#historySearch').addEventListener('input',refreshHistory);
 $('#applySequence').onclick=()=>{ applySequence($('#seriesStart').value); msg('已按起始编号重排。'); };
 $('#useNext').onclick=()=>{ applySequence(nextBase()); msg('已根据历史记录分配新编号。'); };
 $('#saveSeriesStart').onclick=()=>{ const n=Math.max(1, Number($('#seriesStart').value)||1); if(!confirm(`将全局自动编号起点设置为 ${'No.'+String(n).padStart(3,'0')}，之后新的自动编号会从这里开始继续。确定继续？`)) return; ledger.highWater=n-1; persistLedger(); applySequence(n); refreshHistory(); updateSequenceSummary(); msg('已保存全局默认起始号，并按该起始号重排当前页面。'); };
-$('#newBatch').onclick=()=>{ records.forEach((r,i)=>{ if(r.url) URL.revokeObjectURL(r.url); records[i]=makeRecord(i); }); applySequence(nextBase()); relayout(); msg('已新建下一批。'); };
-$('#clearAll').onclick=()=>{records.forEach((_,i)=>clearSlot(i));relayout();msg('已清空当前页面所有照片。');};
+$('#newBatch').onclick=()=>{
+ if(archiveBusy())return;
+ const count=records.filter(r=>r.file).length;
+ if((count||lastRemoval)&&!confirm('新建批次将清空全部 '+count+' 张照片和移除恢复记录。未保存的修改将丢失，原文件保留。继续吗？'))return;
+ lastRemoval=null;
+ records.forEach((_,i)=>clearSlot(i));
+ setSelection(null);
+ pageIndex=0;
+ relayout();
+ msg('已新建空白批次。');
+};
+$('#clearAll').onclick=clearCurrentSheet;
 let selectedFilmBatch='warm';
 function renderFilmPresetButtons(){
  const box=$('#filmPresetButtons');box.replaceChildren();
@@ -1924,7 +2145,7 @@ function saveOutputQuality(){try{testStorage86.setItem('instant_film_v25_quality
 $('#outputPpi').onchange=saveOutputQuality;$('#pdfEncoding').onchange=saveOutputQuality;
 $('#pngBtn').onclick=exportPNG;
 $('#zipBtn').onclick=exportZIP;
-$('#pdfBtn').onclick=exportPDF;
+$('#pdfBtn').onclick=()=>exportPDF();
 $('#printBtn').onclick=openPrintPage;
 $('#printCalibration').onclick=openCalibrationPage;
 $('#applyCalibration').onclick=applyCalibration;
@@ -2002,7 +2223,7 @@ $('#viewZoom').oninput=e=>setViewZoom(e.target.value);$('#viewMinus').onclick=()
 $('#viewFit').onclick=()=>{setViewZoom(100);viewStage.scrollLeft=viewStage.scrollTop=0;};$('#viewPixel').onclick=()=>{viewIsPixel=true;previewSizing();};$('#viewReset').onclick=()=>{viewRotation=0;setViewZoom(100);viewStage.scrollLeft=viewStage.scrollTop=0;};
 function syncPreviewPhoto(){
  const rs=currentLayout?pageRecords(pageIndex):[],loaded=rs.filter(r=>r?.img);
- if(!loaded.includes(selectedPreviewRecord))selectedPreviewRecord=null;
+ if(currentLayout&&!loaded.includes(selectedPreviewRecord))selectedPreviewRecord=null;
  const sel=$('#previewPhoto'),offset=pageIndex*(currentLayout?.count||0);
  sel.replaceChildren(new Option('请选择或点击照片',''));
  rs.forEach((r,j)=>{if(r?.img)sel.add(new Option(`照片 ${offset+j+1} · ${r.date||""}`,String(j)));});
@@ -2013,20 +2234,20 @@ function syncPreviewPhoto(){
 }
 function setSelection(r){selectedPreviewRecord=r?.img&&records.includes(r)?r:null;}
 function choosePreviewPhoto(r){if(archiveBusy())return;setSelection(r);if(selectedPreviewRecord&&getPageCapacity()){const p=Math.floor(records.indexOf(selectedPreviewRecord)/getPageCapacity());if(pageIndex!==p){pageIndex=p;ensureCurrentPageRecords();buildSlots();}}gradeSyncControls(true);draw();}
-function reconcileSelection(){const local=currentLayout?pageRecords(pageIndex).filter(r=>r?.img):[];if(!local.includes(selectedPreviewRecord))setSelection(local[0]||null);}
+function reconcileSelection(){const local=(currentLayout?pageRecords(pageIndex):records).filter(r=>r?.img);if(!local.includes(selectedPreviewRecord))setSelection(local[0]||null);}
 function syncUnified(){const list=records.filter(r=>r.img),sel=$('#uPhoto'),sig=JSON.stringify(list.map(r=>[records.indexOf(r),r.file?.name]));if(sel.dataset.sig!==sig){sel.replaceChildren(new Option(list.length?'选择照片':'尚未导入照片',''));for(const r of list)sel.add(new Option('照片 '+(records.indexOf(r)+1)+' · '+r.file.name,String(records.indexOf(r))));sel.dataset.sig=sig;}const i=list.indexOf(selectedPreviewRecord);sel.value=i>=0?String(records.indexOf(selectedPreviewRecord)):'';sel.disabled=!list.length||archiveBusy();$('#uPrev').disabled=i<=0||archiveBusy();$('#uNext').disabled=i<0||i>=list.length-1||archiveBusy();$('#uDetail').disabled=i<0||archiveBusy();}
 
 $('#previewPhoto').onchange=e=>choosePreviewPhoto(e.target.value===''?null:pageRecords(pageIndex)[Number(e.target.value)]);
 viewCanvas.addEventListener('click',e=>{
- if(exportInProgress||!currentLayout)return;
+ if(archiveBusy()||!currentLayout||$('#workflowScroll').dataset.tool76==='copy')return;
  const rect=viewCanvas.getBoundingClientRect(),theta=viewRotation*Math.PI/180,dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2);
  const scale=parseFloat(viewCanvas.style.width)/viewCanvas.width;if(!scale)return;
  const px=(Math.cos(theta)*dx+Math.sin(theta)*dy)/scale+viewCanvas.width/2,py=(-Math.sin(theta)*dx+Math.cos(theta)*dy)/scale+viewCanvas.height/2;
- const L=currentLayout,mm=25.4/renderPpi,a=(Number(calibration.angle)||0)*Math.PI/180,s=Math.max(.95,Math.min(1.05,Number(calibration.scale)||1));
+ const L=currentLayout,mm=25.4/sheetPreviewPpi,a=(Number(calibration.angle)||0)*Math.PI/180,s=Math.max(.95,Math.min(1.05,Number(calibration.scale)||1));
  const x0=px*mm-L.PW/2-calibration.dx,y0=py*mm-L.PH/2-calibration.dy;
  const x=(Math.cos(a)*x0+Math.sin(a)*y0)/s+L.PW/2,y=(-Math.sin(a)*x0+Math.cos(a)*y0)/s+L.PH/2;
  const cards=centeredCardsForPage(pageIndex),rs=pageRecords(pageIndex),j=cards.findIndex((c,i)=>c&&rs[i]?.img&&x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h);
- choosePreviewPhoto(j<0?null:rs[j]);
+ if(j>=0)choosePreviewPhoto(rs[j]);
 });
 function editPreviewPhoto(action,value){
  const r=selectedPreviewRecord;if(archiveBusy()||!r?.img)return;
@@ -2208,10 +2429,10 @@ function initWorkflow44(){
  document.head.append(style);
  const group=(id,title)=>{const g=document.createElement('section');g.id=id;g.className='flowSection';const h=document.createElement('h2');h.textContent=title;g.append(h);return g;};
  const edit=group('flowEdit','01 / 编辑当前照片'),paper=group('flowFilm','02 / 选择相纸'),batch=group('flowBatch','03 / 批量整理与统一设置'),output=group('flowOutput','04 / 预览与输出'),project=group('flowProject','05 / 项目与备份'),maintenance=group('flowMaintenance','06 / 高级设置');
- const filmPanel=$('#filmButtons').closest('section.box'),paperPanel=$('#paperType').closest('section.box'),batchPanel=$('#batchInput').closest('section.box'),outputPanel=$('#outputPpi').closest('section.box'),crop=$('#cropMarks').closest('label'),actions=$('.actionGrid'),help=actions.nextElementSibling.nextElementSibling;
+ const filmPanel=$('#filmButtons').closest('section.box'),paperPanel=$('#paperType').closest('section.box'),batchPanel=$('#batchInput').closest('section.box'),outputPanel=$('#outputPpi').closest('section.box'),crop=$('#cropMarks').closest('label'),actions=$('.actionGrid'),help=$('#outputHelp');
  const batchSubs=['#batchRotate90','#captionSettings','#frameStyleBox','#filmBox'].map(s=>$(s).closest('div.box'));
  const shortcuts=document.createElement('nav');shortcuts.className='workflowShortcuts';shortcuts.setAttribute('aria-label','制作步骤');for(const [g,name] of [[edit,'编辑'],[paper,'相纸'],[batch,'批量'],[output,'输出'],[project,'项目']]){const b=document.createElement('button');b.type='button';b.className='minor';b.textContent=name;b.onclick=()=>quickJump(g);shortcuts.append(b);}
- importBtn.addEventListener('click',()=>{if(!archiveBusy())scroll.scrollTop=0;});root.append(shortcuts);panel.append(edit,paper,batch,output,project,maintenance);edit.append(top);paper.append(filmPanel,paperPanel);batch.append($('#archiveGlobal'),batchPanel,...batchSubs);output.append(preview);const phys=document.createElement('div');phys.id='physicalOutput';phys.append(outputPanel,crop,$('#printPreflight97'),actions,help);output.append(phys);head.append($('#message'));project.append($('#projectBox'),$('#draftPanel'),$('#printJobBox'));maintenance.append($('#calibrationBox'));
+ root.append(shortcuts);panel.append(edit,paper,batch,output,project,maintenance);edit.append(top);paper.append(filmPanel,paperPanel);batch.append($('#archiveGlobal'),batchPanel,...batchSubs);output.append(preview);const phys=document.createElement('div');phys.id='physicalOutput';phys.append(outputPanel,crop,$('#printPreflight97'),actions,help);output.append(phys);head.append($('#message'),$('#removalNotice'));project.append($('#projectBox'),$('#draftPanel'),$('#printJobBox'));maintenance.append($('#calibrationBox'));
  const settings=document.createElement('details');settings.id='workflowSettings';settings.innerHTML='<summary>应用安装与更新</summary>';settings.append($('.appBar'),$('#appHelp'),$('#releaseSources85'));maintenance.append(settings,$('.foldActions'));
  // Remove only empty wrappers; keep all legacy controls and their handlers.
  const old=panel.querySelector(':scope > .secHead');if(old)old.hidden=true;for(const n of [...panel.children])if(n.tagName==='SECTION'&&n.classList.contains('box')&&!n.querySelector('input,button,select,textarea,canvas'))n.hidden=true;
@@ -2270,8 +2491,8 @@ function initWorkflow46(){
  const summaries=[];function compactGroup(node,summary,buttons=[],select=null){const d=node?.querySelector(':scope>details.foldGroup');if(!d)return;const h=d.querySelector('summary .itemHead');if(!h)return;const tag=h.querySelector('.smallTag');if(tag)tag.hidden=true;const v=document.createElement('span');v.className='compactValue46';h.append(v);const update=()=>{v.textContent=summary();};summaries.push(update);update();for(const id of buttons){const el=$('#'+id);if(el)el.addEventListener('click',()=>{if(!archiveBusy()){update();if(compactUI104())d.open=false;}});}if(select){select.addEventListener('change',()=>{update();if(select.value!=='custom'&&compactUI104())d.open=false;});}d.open=false;}
  const loadedValues=(k,map)=>{const rs=records.filter(r=>r.img);if(!rs.length)return'尚未导入';const vals=[...new Set(rs.map(r=>map(r[k],r)))];return vals.length===1?vals[0]:'多种设置';};
  compactGroup($('#archiveGlobal'),()=>archiveDefault?'归档':'非归档',['archiveAll','casualAll','resetArchiveMode']);
- compactGroup(paperPanel,()=>selectedLabel($('#paperType'))+' · '+(currentLayout?currentLayout.count+' 张/页':'待调整'),[],$('#paperType'));
- compactGroup($('#outputPpi').closest('section.box'),()=>$('#outputPpi').value+' PPI');
+ compactGroup(paperPanel,()=>currentLayout?currentLayout.count+' 张/页':'待调整');
+ compactGroup($('#outputPpi').closest('section.box'),()=>pdfEncoding()==='jpeg'?'JPEG':'无损');
  // Caption batch actions now live inside each current-photo caption editor.
  // V63: retain batch caption editor for the appearance workspace.
  compactGroup($('#frameStyleBox'),()=>loadedValues('frameStyle',x=>FRAME_STYLES[x]?.name||'经典')+' · '+loadedValues('borderColor',x=>BORDER_COLORS[x]?.name||'纯白'),['applyAppearanceBatch','resetAppearanceBatch','applyFrameStyleBatch','resetFrameStyleBatch']);
@@ -2289,7 +2510,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC10-L · 修订 4 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC10-L · 修订 5 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2314,7 +2535,7 @@ function initWorkflow47(){
  for(const [k,label] of items){const b=document.createElement('button');b.type='button';b.className='minor';b.textContent=label;b.setAttribute('aria-label',labelMap[k]);b.onclick=()=>go(k);tabs.set(k,b);nav.append(b);}
 
  const prevJump=quickJump;quickJump=function(el){if(!el)return;const c=el.closest('.choice46'),id=c?.dataset.choice46;let k=el.closest('#quickEditor,#lutPanel47')||['look','strength','lut'].includes(id)?'color':el.closest('#flowBatch')||['photo-manage'].includes(id)?'organize':el.closest('#flowOutput,#flowFilm')?'output':el.closest('#flowProject,#flowMaintenance')?'project':el.closest('#flowEdit,#filmPriority46')?'appearance':null;if(k)go(k,false);prevJump(el);};
- $('#frontImport').addEventListener('click',()=>{if(!archiveBusy())go('appearance');});
+ // Opening or cancelling the file picker must not switch the active editor.
  // Only close competing single-photo choices when the user explicitly opens another; inputs retain focus.
  scroll.addEventListener('click',e=>{const summary=e.target.closest('.choice46>summary');if(!summary||summary.parentElement.open||!compactUI104())return;for(const d of $$('.currentPhotoSlot .choice46[open]'))if(d!==summary.parentElement)d.open=false;});
 
@@ -2616,6 +2837,29 @@ function initTravelStamps64(){
 initTravelStamps64();
 {const css83=document.createElement('style');css83.textContent="\n .stampFlow83 [hidden]{display:none!important}.stampFlow83{padding:3px 0;min-width:0}.stampScope83{margin:3px 0 8px}.stampStatus83{font-size:12px;color:#e6c7a8;margin:5px 0 8px;overflow-wrap:anywhere}.stampRow83{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px}.stampRow83 strong{flex:1 1 100px;min-width:0;overflow-wrap:anywhere;font-size:14px}.stampRow83 button{min-height:44px;padding:7px 10px;font-size:12px}\n .stampTabs83{display:flex;gap:5px;margin:5px 0;flex-wrap:wrap}.stampTabs83 button{flex:1 1 80px;min-height:44px;padding:7px 4px;font-size:13px;white-space:normal}.stampTabs83 button[aria-pressed=true]{color:#fff1de;background:#4c3a2f;border-color:#dfc0a1}.stampLibrary83>select{width:100%;min-height:44px;font-size:16px;margin:5px 0}.stampResults83{grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr))}.stampResults83 button canvas{max-width:90px}.stampResults83 button{min-height:76px}\n .stampActual83{width:100%;height:auto;max-width:360px;display:block;margin:4px auto 10px;border:1px solid #48474b;border-radius:4px}.stampField83{display:block;margin:8px 0}.stampField83 .textInput,.stampField83 .select{width:100%;min-height:44px;font-size:16px}.stampField83 input[type=range]{width:100%;min-height:36px;accent-color:#dfc0a1}.stampAdvanced83{border:1px solid #48474b;border-radius:8px;padding:0 9px;margin:10px 0}.stampAdvanced83 summary{min-height:44px;box-sizing:border-box;padding:12px 0;cursor:pointer;color:#dfc7ad;font-size:13px}.stampEditor83>button{width:100%;min-height:44px;margin:6px 0}.stampWarning83{border:1px solid #766049;padding:8px;border-radius:7px;margin:8px 0}.stampWarning83 button{min-height:44px;width:100%}\n #workflowScroll[data-tool76=stamp] .currentPhotoSlot .choice46[data-choice46=stamp]>summary{display:none!important}#workflowScroll[data-tool76=stamp] .currentPhotoSlot .choice46[data-choice46=stamp]{border:0;background:transparent}#workflowScroll[data-tool76=stamp] .currentPhotoSlot .choice46[data-choice46=stamp]>.choiceBody46{border:0;padding:0 4px}\n @media(max-width:360px){.stampResults83{grid-template-columns:repeat(3,minmax(0,1fr))}.stampRow83 button{padding:6px 7px}.stampTabs83 button{font-size:12px}}\n";css83.textContent+=".stampVariants83{display:flex!important;overflow-x:auto;gap:6px;overscroll-behavior-x:contain;padding:3px 0 6px}.stampVariants83[hidden]{display:none!important}.stampVariants83 button{flex:0 0 72px;min-height:64px}.stampVariants83 button canvas{width:50px;max-width:100%}";document.head.append(css83);}
 
+// The start screen uses the same placement plan as the print renderer, without loading a demo file.
+function syncStartSheet(L){
+ const sample=$('.startSample');
+ if(!sample)return;
+ const key=$('#paperType').value;
+ for(const b of document.querySelectorAll('.startPapers button'))b.setAttribute('aria-pressed',String(key===b.dataset.paper));
+ const name=key==='custom'?'自定义':key.toUpperCase();
+ $('.startInfo').textContent=L?
+  name+' 纸 · 每页最多 '+L.count+' 张 · 成品 '+dimStr(film().w)+' × '+dimStr(film().h)+' mm':
+  '当前设置无法排版，请换纸或在导入后调整。';
+ sample.hidden=!L;
+ sample.replaceChildren();
+ if(!L)return;
+ const long=Math.max(L.PW,L.PH);
+ sample.style.setProperty('--sample-w',String(L.PW/long));
+ sample.style.setProperty('--sample-h',String(L.PH/long));
+ for(const c of L.cards){
+  const card=document.createElement('i');
+  if(c.w>c.h)card.className='wide';
+  Object.assign(card.style,{left:c.x/L.PW*100+'%',top:c.y/L.PH*100+'%',width:c.w/L.PW*100+'%',height:c.h/L.PH*100+'%'});
+  sample.append(card);
+ }
+}
 // V75: task-oriented navigation with progressive disclosure. Existing renderers and data remain unchanged.
 function initGuide75(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts');
@@ -2627,11 +2871,30 @@ function initGuide75(){
  tabs.organize.classList.add('secondary75');tabs.project.classList.add('secondary75');
  $('#frontImport').textContent='添加照片';
  const start=make('section','guideStart75');start.setAttribute('aria-label','开始制作');
- const intro=make('p','','选相框、调色，按相纸尺寸自动排版。');
+ const preview=make('div','startPreview'),actions=make('div','startActions');
+ const sample=make('div','startSample'),info=make('p','startInfo');
+ sample.setAttribute('aria-hidden','true');
+ info.setAttribute('aria-live','polite');
+ const sizes=make('div','startPapers');
+ sizes.setAttribute('role','group');sizes.setAttribute('aria-label','选择打印纸');
+ for(const [key,label] of [['4r','4R · 6 寸'],['5r','5R · 7 寸'],['a4','A4']]){
+  const btn=make('button','minor',label);
+  btn.type='button';btn.dataset.paper=key;
+  btn.onclick=()=>{
+   if(archiveBusy()||records.some(r=>r.file))return;
+   const select=$('#paperType');
+   select.value=key;
+   select.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  sizes.append(btn);
+ }
+ preview.append(sample,info);
  const importBtn=make('button','primary','选择照片');importBtn.type='button';importBtn.onclick=()=>$('#frontImport').click();
- const restore=make('button','minor','打开已保存的项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
+ const restore=make('button','minor','打开项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
  const recover=make('button','minor','恢复本机草稿');recover.type='button';recover.onclick=()=>go('project','#draftPanel');
- start.append(make('h2','','制作拍立得相片'),intro,importBtn,make('p','guideSteps75','支持多选 · 照片仅在本机处理'),restore,recover);scroll.prepend(start);
+ const saved=make('div','startSaved');saved.append(restore,recover);
+ actions.append(make('h2','','制作拍立得相片'),sizes,importBtn,make('p','guideSteps75','可多选 · 照片仅在本机处理'),saved);
+ start.append(preview,actions);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}
  function go(k,target){tabs[k].click();requestAnimationFrame(()=>{const el=typeof target==='function'?target():target?$(target):null;jump(el);});}
@@ -2665,7 +2928,7 @@ function initGuide75(){
    task('胶片滤镜','预设、强度与颗粒',()=>go(k,'#pFilmThumbs54'));
    task('基础调色','亮度、冷暖等微调',()=>go(k,'#pGrade54-exposure'));
   }else if(k==='output'){
-   task('打印纸与排版','纸张大小、每页照片数',()=>go(k,()=>$('#paperType').closest('.box')));
+   task('打印纸与排版','纸张大小、每页照片数',()=>go(k,'#sheetOptions'));
    task('打印 / 保存 PDF','打印整批照片',()=>go(k,'#printBtn'));
    task('下载图片文件','当前页或整批图片',()=>go(k,'#pngBtn'));
   }else if(k==='project'){
@@ -2738,10 +3001,14 @@ function initCanvasUX82(){
  document.addEventListener('input',historyGroup,true);document.addEventListener('pointerdown',e=>{closeHistoryGroup82();},true);
 
  // V77: task-specific tools and direct entry to frame text. Only common actions on primary dock.
- const extras=node('div','contextExtras82');const frameText=button('相框日期与文字',()=>open('frameText'));const next=button('',()=>{const k=scroll.dataset.tool76,target=nextPrintTool106(k);if(target&&!archiveBusy())open(target);});next.hidden=true;const help=button('使用提示',()=>{const on=!hint.hidden;hint.hidden=on;help.setAttribute('aria-expanded',String(!on));});help.setAttribute('aria-expanded','false');
- const hint=node('p','hint82');hint.hidden=true;extras.append(frameText,next,help);$('.context76').after(extras,hint);
+ const extras=node('div','contextExtras82');const next=button('',()=>{const k=scroll.dataset.tool76,target=nextPrintTool106(k);if(target&&!archiveBusy())open(target);});next.hidden=true;const help=button('使用提示',()=>{const on=!hint.hidden;hint.hidden=on;help.setAttribute('aria-expanded',String(!on));});help.setAttribute('aria-expanded','false');
+ const hint=node('p','hint82');hint.hidden=true;help.textContent='提示';
+ help.setAttribute('aria-label','查看当前工具的使用提示');
+ extras.append(next,help);
+ $('.context76').append(extras);
+ $('.context76').after(hint);
  const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字，下一步可统一相框与印戳字体。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再编辑相框标题、日期与纪念文字，最后统一字体。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
- function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=k==='idle'||!root.classList.contains('hasPhoto76');frameText.hidden=true;const target=nextPrintTool106(k);next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'下一步：文字',font:'下一步：字体',output:'下一步：排版打印'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
+ function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=['idle','copy','more','output','all'].includes(k)||!root.classList.contains('hasPhoto76');const target=nextPrintTool106(k);next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'文字 →',font:'字体 →',output:'打印 →'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
  // V78: real font samples + frame samples drawn through the actual frame metadata renderer.
  const previewed=new WeakSet();
  function visualSelect(el,kind){
@@ -2870,14 +3137,14 @@ function initCanvasEditor76(){
  if(Object.values(stageButtons).some(x=>!x))return;
  const create=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
  const btn=(name,cls,fn)=>{const n=create('button',cls,name);n.type='button';n.onclick=fn;return n;};
- const top=create('div','canvasActions76'),save=btn('排版打印','primary canvasSave76',()=>open('output')),undo=btn('撤销','minor',()=>travelPrint82(false)),redo=btn('重做','minor',()=>travelPrint82(true));
+ const top=create('div','canvasActions76'),save=btn('排版打印','primary canvasSave76',()=>open(active==='output'?'idle':'output')),undo=btn('撤销','minor',()=>travelPrint82(false)),redo=btn('重做','minor',()=>travelPrint82(true));
  top.append(undo,redo,save);bar.append(top);
  const strip=create('div','photoStrip76');strip.setAttribute('aria-label','照片缩略图，左右滑动切换');strip.setAttribute('role','group');head.append(strip);
  const dock=create('nav','canvasDock76');dock.setAttribute('aria-label','照片编辑工具');root.insertBefore(dock,nav);
- const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor',()=>open('idle'));
+ const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor closeTool',()=>open('idle'));
  context.append(contextName,scope,close);scroll.prepend(context);
  const moreTools=create('div','moreTools76');moreTools.hidden=true;const batchEntry=btn('整批独立设置','minor',()=>open('batch')),allEntry=btn('完整编辑工具','minor',()=>open('all'));moreTools.append(batchEntry,allEntry);context.after(moreTools);
- const toolNames={copy:'批量复制效果',crop:'构图',frame:'相框',filter:'滤镜',text:'文字',frameText:'相框日期与文字',stamp:'印戳',font:'字体',stampSticker:'旅行印戳贴纸',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'保存与输出',all:'全部工具'};
+ const toolNames={copy:'批量复制效果',crop:'构图',frame:'相框',filter:'滤镜',text:'文字',frameText:'相框日期与文字',stamp:'印戳',font:'字体',stampSticker:'旅行印戳贴纸',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'排版打印',all:'全部工具'};
  const icons={crop:'<path d="M7 3v14h14M3 7h14v14"/>',frame:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="10"/><path d="M8 18h8"/>',filter:'<circle cx="12" cy="7" r="4"/><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/>',text:'<path d="M5 5h14M12 5v14M8 19h8"/>',stamp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m5 16 4-6 4 6m2-5h4m-4 4h4"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-8 0v10"/>',pen:'<path d="m5 19 3-8L18 2l4 4-10 10-7 3Zm3-8 4 5M15 5l4 4"/>',sticker:'<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm8 18v-7h7"/><path d="M8 9h.01M15 9h.01M8 13q3 4 6 0"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
  icons.font='<path d="M3 19 9 5l6 14M5.2 14h7.6M16 10h5m-2.5 0v9"/>';
  const toolButtons=new Map();
@@ -2887,8 +3154,8 @@ function initCanvasEditor76(){
  function stageFor(key){return key==='filter'?'color':key==='output'?'output':key==='more'?'project':'appearance';}
  function open(key){
   if(archiveBusy())return;
-
-  active=key;scroll.dataset.tool76=key;head.dataset.tool76=key;
+  if(key==='output'&&active!=='output')msg('');
+  active=key;save.textContent=key==='output'?'返回编辑':'排版打印';scroll.dataset.tool76=key;head.dataset.tool76=key;
   if(key==='idle'){if(head.dataset.view==='paper')$('#workflowViewToggle').click();}
   else{
    const stage=stageFor(key);stageButtons[stage]?.click();
@@ -2911,9 +3178,19 @@ function initCanvasEditor76(){
  function resize76(){if(!head.classList.contains('hasPhoto76'))return;if(head.dataset.view==='paper')previewSizing();else sharedViewSizing();}
  function thumbnail(r){let uri=thumbCache.get(r.img);if(uri)return uri;try{const c=document.createElement('canvas');c.width=c.height=84;const t=c.getContext('2d'),w=r.img.naturalWidth,h=r.img.naturalHeight,k=Math.max(84/w,84/h);t.drawImage(r.img,(84-w*k)/2,(84-h*k)/2,w*k,h*k);uri=c.toDataURL('image/jpeg',.78);c.width=c.height=1;thumbCache.set(r.img,uri);return uri;}catch(e){return r.url||'';}}
  function sync76(){
+  syncRemovalNotice();
   const list=records.filter(r=>r.img),has=list.length>0,selection=selectedPreviewRecord;
   head.classList.toggle('hasPhoto76',has);root.classList.toggle('hasPhoto76',has);root.classList.toggle('idle76',has&&active==='idle');root.classList.toggle('editing76',has&&active!=='idle');moreTools.hidden=!has||active!=='more';dock.hidden=!has;strip.hidden=!has;top.hidden=!has;undo.hidden=redo.hidden=false;if(['frame','crop','filter','stamp','text','font','frameText','all'].includes(active)){const i=list.indexOf(selection);scope.textContent=i>=0?'当前照片 '+(i+1)+'/'+list.length:'未选中照片';}
-  if(!has){if(lastLoaded){active='idle';head.dataset.tool76=scroll.dataset.tool76='idle';context.hidden=true;moreTools.hidden=true;}lastLoaded=false;lastSelection=null;stripSignature='';strip.replaceChildren();return;}
+  if(!has){
+   if(lastLoaded){
+    active='idle';
+    head.dataset.tool76=scroll.dataset.tool76='idle';
+    context.hidden=true;moreTools.hidden=true;
+    stageButtons.appearance.click();
+   }
+   save.textContent='排版打印';lastLoaded=false;lastSelection=null;stripSignature='';strip.replaceChildren();
+   return;
+  }
   if(!lastLoaded){lastLoaded=true;if(head.dataset.view==='paper')requestAnimationFrame(()=>{if(active==='idle'&&head.dataset.view==='paper')$('#workflowViewToggle').click();});}
   for(const [k,b] of toolButtons){b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(active===k));}
   save.disabled=archiveBusy();undo.disabled=archiveBusy()||!canPrint82(false);redo.disabled=archiveBusy()||!canPrint82(true);
@@ -2960,11 +3237,12 @@ function initCanvasEditor76(){
  }
  // A click in the physical metadata band is a direct editing shortcut. Inverse preview rotation accounts for landscape photos.
  $('#sharedPhotoCanvas').addEventListener('click',e=>{
-  if(archiveBusy()||!selectedPreviewRecord?.img||head.dataset.view!=='frame')return;
+  if(archiveBusy()||active==='copy'||!selectedPreviewRecord?.img||head.dataset.view!=='frame')return;
   const c=e.currentTarget,b=c.getBoundingClientRect(),q=sharedViewAngle*Math.PI/180,w=c.clientWidth,h=c.clientHeight;
   if(!w||!h)return;const dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2),nx=(dx*Math.cos(q)+dy*Math.sin(q))/w+.5,ny=(-dx*Math.sin(q)+dy*Math.cos(q))/h+.5;
   const f=film(),native=sharedFrameMode(selectedPreviewRecord)===f.native,fx=native?nx*f.w:(1-ny)*f.w,fy=native?ny*f.h:nx*f.h;
-  if(f.photoY+f.imgH>=f.h-.05||fx<0||fx>f.w||fy<0||fy>f.h)return;
+  if(fx<0||fx>f.w||fy<0||fy>f.h)return;
+  if(f.photoY+f.imgH>=f.h-.05){if(active==='idle')open('crop');return;}
   if(fy>=f.photoY+f.imgH)open(TRAVEL_STAMPS64[selectedPreviewRecord.numberReplacement]&&fx>=frameRows103(f,selectedPreviewRecord,selectedPreviewRecord.frameStyle,true).stamp.x?'stamp':'text');else if(active==='idle')open('crop');
  });
  const oldSync=syncUnified;syncUnified=function(){oldSync();observePrint82();sync76();};
@@ -3141,7 +3419,7 @@ function initPrintFirst92(){
  style.textContent=`
 
  .container[data-print-only92]:not(.hasPhoto76) #pinnedPreview #workflowViewToggle{display:none!important}
- .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:12px!important}
+ .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding:12px!important}
  .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{width:100%;max-width:480px;margin:auto!important;padding:clamp(16px,4vw,28px);box-sizing:border-box}
  .container[data-print-only92] .guideStart75 .guideSteps75{line-height:1.7}
  .container[data-print-only92][data-layout91=stack].hasPhoto76.editing76:not([data-keyboard91=true]) #pinnedPreview{flex:0 1 52%;max-height:52%;min-height:min(150px,42%)}
@@ -3150,11 +3428,7 @@ function initPrintFirst92(){
  .container[data-print-only92][data-layout91=desktop].hasPhoto76{grid-template-columns:74px 108px minmax(0,1fr) clamp(320px,27vw,440px)}
  @media(min-width:760px) and (min-height:500px){
  .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,1fr);gap:12px 36px;align-items:center;max-width:900px;padding:clamp(28px,5vw,64px)}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{grid-column:1;grid-row:1;font-size:clamp(26px,3vw,42px);margin:0}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 p:not(.guideSteps75){grid-column:1;grid-row:2;font-size:16px;line-height:1.8;margin:0}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 .guideSteps75{grid-column:1;grid-row:3;text-align:left;margin:0}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button{grid-column:2;margin:0;min-height:48px}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 button.primary{grid-row:1}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{font-size:clamp(24px,2.4vw,34px);margin:0 0 20px}
  }
  @media(max-height:499px){.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{justify-content:flex-start}.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{margin:0 auto!important}}
  `;
@@ -3298,15 +3572,6 @@ function initMobilePreview108(){
   .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75 p{font-size:14px}
   .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75 .guideSteps75{font-size:12px;margin:6px 0 16px}
  }
- @media(max-width:759px) and (min-height:610px){
-  .guideStart75 h2::before{
-   content:"";display:block;margin:5px auto 24px;width:68px;height:82px;transform:rotate(6deg);
-   border:6px solid #f6eddd;border-bottom-width:19px;box-shadow:-12px 6px 0 -1px #a8afa2,0 6px 20px #0007;
-   background:radial-gradient(circle at 68% 28%,#ffdbad 0 9%,transparent 10%),
-     linear-gradient(145deg,transparent 56%,#425b52 57%),
-     linear-gradient(35deg,#657a6c 39%,transparent 40%),linear-gradient(#8babae,#efc599)
-  }
- }
  @media(max-width:359px){
   .container[data-layout91=stack].hasPhoto76 #pinnedPreview .workflowBar .canvasActions76{gap:2px}
   .container[data-layout91=stack].hasPhoto76 #pinnedPreview #workflowCount{white-space:normal;min-width:0;flex:0 1 auto}
@@ -3344,6 +3609,223 @@ function initFrameEditor110(){
  const css=n('style');css.textContent="\n #workflowScroll[data-tool76=frame] #frameEditor110{display:block!important}\n #workflowScroll[data-tool76=frame] > .grid{display:none!important}\n #frameEditor110[hidden]{display:none!important}\n #frameEditor110{padding:8px 6px;min-width:0}\n #frameEditor110 h3{font-size:14px;margin:10px 0 6px;color:#ecd9c4}\n #frameEditor110 .frameBank110{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}\n #frameEditor110 .frameChoice110,#frameEditor110 .colorChoice110{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1px solid #4b494d;background:#27292f;color:#eee2d5;border-radius:8px;padding:5px;font-size:12px;white-space:normal}\n #frameEditor110 .frameChoice110 canvas{width:54px;height:72px;object-fit:contain}\n #frameEditor110 button[aria-pressed=true]{border:2px solid #e0c3a6;background:#493a30}\n #frameEditor110 .colorBank110{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}\n #frameEditor110 .swatch110{width:24px;height:24px;border:1px solid #777;border-radius:50%}\n #frameEditor110 .filmSpec110{margin:10px 0;border:1px solid #4b494d;padding:8px;border-radius:8px}\n #frameEditor110 .filmSpec110 summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:#ecd9c4;font-size:13px}\n #frameEditor110 .filmSpec110 #filmPriority46{display:block!important;margin:6px 0}\n #frameEditor110 .filmNote{overflow-wrap:anywhere}\n #frameEditor110>button{min-height:44px;width:100%;margin-top:10px}\n .photoStrip76 .thumbRemove110{flex:0 0 44px;min-width:44px;min-height:44px;padding:3px;color:#f0c4b5;background:#312524;border-color:#7c5045}\n .photoStrip76.vertical91 .thumbRemove110{top:0;left:auto;flex:0 0 auto;width:100%}\n .photoStrip76 .thumbRemove110[hidden]{display:none!important}\n ";document.head.append(css);
 }
 initFrameEditor110();
+
+// Reuse the bound paper, encoder and crop controls. There is one source for each setting.
+let previewWithoutGuides=false;
+function initPrintDesk(){
+ const desk=$('#physicalOutput'),paper=$('#paperType'),ppi=$('#outputPpi');
+ const layout=paper.closest('section.box'),quality=ppi.closest('section.box');
+ const crop=$('#cropMarks').closest('label'),preflight=$('#printPreflight97');
+ const actions=desk.querySelector('.actionGrid'),help=desk.querySelector('.help');
+ const add=(tag,id,label)=>{
+  const node=document.createElement(tag);
+  if(id)node.id=id;
+  if(label)node.textContent=label;
+  if(tag==='button')node.type='button';
+  return node;
+ };
+ const controls=add('div','sheetOptions');
+ const paperField=paper.parentElement,ppiField=ppi.parentElement;
+ paperField.querySelector('label').textContent='打印纸';
+ ppiField.querySelector('label').textContent='输出精度';
+ for(const [key,p] of Object.entries(PAPERS)){
+  const opt=Array.from(paper.options).find(o=>o.value===key);
+  if(opt)opt.textContent=key==='4r'?'4R · 6 寸':p.name.split(' / ')[0];
+ }
+ for(const opt of ppi.options)opt.textContent=opt.value+' PPI';
+ controls.append(paperField,ppiField);
+ layout.querySelector('summary strong').textContent='方向、间距与留白';
+ quality.querySelector('summary strong').textContent='PDF 编码与原图清晰度';
+ for(const box of [layout,quality]){
+  box.querySelector('details').open=false;
+  box.querySelector('.line2').classList.add('singleField');
+ }
+ const strip=add('div','sheetOverview');
+ const status=add('span','sheetState');
+ const summary=$('#preflightSummary97'),warning=$('#preflightRisk97');
+ const paperInfo=add('span','sheetSize');
+ const marks=add('div','sheetMarks');
+ crop.querySelector('span').textContent='裁切线';
+ marks.append(paperInfo,crop);
+ const adjust=$('#compatiblePpi98');
+ const encoding=add('button','compatiblePdf','改用高质量 JPEG 编码');
+ encoding.className='minor';
+ encoding.onclick=()=>{
+  if(archiveBusy())return;
+  $('#pdfEncoding').value='jpeg';
+  saveOutputQuality();
+ };
+ const issue=add('button','visitPrintIssue');
+ issue.className='minor';
+ strip.append(status,summary);
+ preflight.className='sheetCheck';
+ preflight.setAttribute('aria-live','polite');
+ preflight.replaceChildren(strip,warning,adjust,encoding,issue);
+ const proof=add('button','proofPdfBtn','本页试印 PDF');
+ proof.className='minor';
+ proof.onclick=()=>exportPDF(pageIndex);
+ const pdf=$('#pdfBtn'),print=$('#printBtn'),png=$('#pngBtn'),zip=$('#zipBtn');
+ print.textContent='系统打印';
+ print.className='minor';
+ png.className=zip.className='minor';
+ zip.textContent='整批 PNG 包';
+ actions.removeAttribute('style');
+ actions.replaceChildren(pdf,proof,print,png,zip);
+ const notice=add('p','printScaleNote','打印选 100% 实际大小，关闭适合页面和无边距放大。');
+ help.textContent='PDF 按实际纸张尺寸生成。PNG 标注输出分辨率，批量 PNG 打包为 ZIP。编号、选中框与安全辅助线不会印出。';
+ quality.querySelector('.foldBody').append(help);
+ desk.replaceChildren(controls,$('#customPaperBox'),marks,preflight,actions,notice,layout,quality);
+ $('#flowFilm').hidden=true;
+ const jump=add('select','sheetJump');
+ jump.setAttribute('aria-label','跳转到打印页');
+ jump.onchange=()=>{if(!archiveBusy())setPage(Number(jump.value));};
+ $('#pageIndicator').after(jump);
+ for(const [id,name,arrow] of [['prevPage','上一页','‹'],['nextPage','下一页','›']]){
+  const btn=$('#'+id);
+  btn.setAttribute('aria-label',name);
+  btn.textContent=arrow;
+ }
+ const tools=$('#paperViewTools46');
+ const viewBar=add('div','sheetViewBar');
+ const proofView=add('button','proofView','隐藏辅助线');
+ proofView.className='minor';
+ proofView.setAttribute('aria-pressed','false');
+ proofView.onclick=()=>{
+  if(archiveBusy())return;
+  previewWithoutGuides=!previewWithoutGuides;
+  proofView.setAttribute('aria-pressed',String(previewWithoutGuides));
+  proofView.textContent=previewWithoutGuides?'显示辅助线':'隐藏辅助线';
+  paperPreviewDirty=true;
+  refreshPaperPreview();
+ };
+ const edit=add('button','editOnSheet','编辑所选');
+ edit.className='minor';
+ edit.onclick=()=>{
+  if(archiveBusy()||!selectedPreviewRecord?.img)return;
+  canvasOpen82('crop');
+ };
+ tools.querySelector('summary').textContent='旋转与缩放';
+ tools.before(viewBar);
+ viewBar.append(edit,proofView,tools);
+ $('#paper').setAttribute('aria-label','整页排版预览，点照片可选中，再点编辑进入构图');
+}
+function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
+ const status=$('#sheetState'),summary=$('#preflightSummary97'),warning=$('#preflightRisk97');
+ const adjust=$('#compatiblePpi98'),encoding=$('#compatiblePdf'),issue=$('#visitPrintIssue');
+ const ppi=outputPpi(),overLimit=!!L&&!outputFits(L,ppi);
+ const noPdf=pdfEncoding()==='lossless'&&typeof CompressionStream==='undefined';
+ const pages=occupiedPageIndices96().length,proof=$('#proofPdfBtn');
+ const jump=$('#sheetJump'),count=getPageCount();
+ if(jump.options.length!==count){
+  jump.replaceChildren(...Array.from({length:count},(_,i)=>new Option('第 '+(i+1)+' / '+count+' 页',String(i))));
+ }
+ if(jump.value!==String(pageIndex))jump.value=String(pageIndex);
+ const clear=$('#clearAll');
+ const countOnSheet=pageRecords(pageIndex).filter(r=>r.file).length;
+ clear.disabled=!countOnSheet||exportInProgress;
+ clear.textContent=countOnSheet?'移除第 '+(pageIndex+1)+' 页的 '+countOnSheet+' 张照片':'移除当前页照片';
+ jump.hidden=count<=1;
+ $('#pageIndicator').hidden=!jump.hidden;
+ const blockers=outside.length?outside:bad;
+ const blocked=!L||!total||pending>0||blockers.length>0||overLimit;
+ const needsCheck=risk.length>0||noPdf;
+ const notes=[];
+ const pageList=indices=>indices.length>3?
+  '第 '+indices.slice(0,3).join('、')+' 页等 '+indices.length+' 页':'第 '+indices.join('、')+' 页';
+ if(!L){
+  notes.push(!paperSpec()?'自定义纸张宽高需在 60–420 mm 之间。':
+   !(Number($('#gapMm').value)>=1&&Number($('#gapMm').value)<=12)?'卡片间距需在 1–12 mm 之间。':
+   '当前纸张放不下所选成品，请改用更大的纸张或调整方向。');
+ }else{
+  if(pending)notes.push(pending+' 张照片未解码，请重新导入。');
+  if(outside.length)notes.push(pageList(outside)+'成品超出纸面，请检查打印补偿或改用更大的纸张。');
+  if(bad.length)notes.push(pageList(bad)+'方向冲突，请调整卡片方向或照片的固定朝向。');
+  if(risk.length&&!outside.length)notes.push(pageList(risk)+'可能因进纸偏差截边，建议先试印。');
+  if(noPdf)notes.push('浏览器不支持无损 PDF，可改用 JPEG 编码或导出 PNG。');
+ }
+ const compatible=overLimit&&OUTPUT_PPIS.filter(p=>p<ppi&&outputFits(L,p)).pop();
+ if(overLimit)notes.unshift(compatible?'当前精度超出本机画布限制。':'本机无法按此纸型生成文件，请改用较小纸型或电脑。');
+ adjust.hidden=!compatible;
+ if(compatible){
+  adjust.textContent='改用 '+compatible+' PPI';
+  adjust.onclick=()=>{
+   if(archiveBusy())return;
+   $('#outputPpi').value=String(compatible);
+   saveOutputQuality();
+  };
+ }
+ encoding.hidden=!L||!noPdf;
+ const checkPages=blockers.length?blockers:risk;
+ const other=checkPages.find(n=>n>pageIndex+1)||checkPages[0];
+ issue.hidden=!other||other===pageIndex+1;
+ if(!issue.hidden){
+  issue.textContent='查看第 '+other+' 页';
+  issue.onclick=()=>setPage(other-1);
+ }
+ $('#printPreflight97').dataset.state=blocked?'blocked':needsCheck?'review':'ready';
+ status.textContent=blocked?'待调整':needsCheck?'请检查':'可导出';
+ summary.textContent=L?total+' 张照片 · '+pages+' 页 · 每页最多 '+L.count+' 张':'排版不可用';
+ warning.textContent=notes.join(' ');
+ warning.hidden=!notes.length;
+ const size=(w,h)=>dimStr(w)+' × '+dimStr(h)+' mm';
+ $('#sheetSize').textContent=L?'纸张 '+size(L.PW,L.PH)+' · '+(L.PW>=L.PH?'横向':'竖向'):'成品 '+size(film().w,film().h);
+ $('#sheetSize').title='成品 '+size(film().w,film().h);
+ $('#printScaleNote').textContent='成品 '+size(film().w,film().h)+'。打印选 100% 实际大小，关闭适合页面和无边距放大。';
+ $('#pdfBtn').textContent=pages>1?'导出 PDF · '+pages+' 页':'导出 PDF';
+ $('#printBtn').textContent=pages>1?'整批打印':'系统打印';
+ proof.hidden=count<=1;
+ proof.disabled=blocked||noPdf||!inside||exportInProgress;
+ proof.textContent='试印第 '+(pageIndex+1)+' 页 PDF';
+ $('#editOnSheet').disabled=!selectedPreviewRecord?.img||!L||exportInProgress;
+ $('#editOnSheet').textContent=selectedPreviewRecord?'编辑第 '+(records.filter(r=>r.img).indexOf(selectedPreviewRecord)+1)+' 张':'编辑所选';
+ $('#proofView').disabled=!L||exportInProgress;
+ jump.disabled=exportInProgress;
+ return {overLimit,noPdf};
+}
+initPrintDesk();
+
+// A new import, project replacement or a changed order invalidates the previous snapshot.
+function syncRemovalNotice(){
+ if(lastRemoval&&!removalStillValid(lastRemoval))lastRemoval=null;
+ const notice=$('#removalNotice');
+ notice.hidden=!lastRemoval;
+ if(!lastRemoval)return;
+ $('#removedCount').textContent='已移除 '+lastRemoval.removed.length+' 张';
+ $('#restoreRemoved').disabled=$('#forgetRemoved').disabled=archiveBusy();
+}
+$('#forgetRemoved').onclick=()=>{
+ if(archiveBusy())return;
+ lastRemoval=null;
+ syncRemovalNotice();
+};
+$('#restoreRemoved').onclick=async()=>{
+ const saved=lastRemoval;
+ if(archiveBusy()||!removalStillValid(saved))return;
+ const staged=[];
+ isBatchImporting=true;
+ syncRemovalNotice();
+ try{
+  for(const r of saved.removed){
+   staged.push(await decodeProjectPhoto(r.file));
+  }
+  if(!removalStillValid(saved))throw new Error('照片列表已改变。');
+ }catch(error){
+  for(const {url} of staged)URL.revokeObjectURL(url);
+  msg('恢复未完成，当前照片已保留。'+error.message);
+  return;
+ }finally{
+  isBatchImporting=false;
+  syncRemovalNotice();
+ }
+ // All photos decoded. Preserve edits made to surviving records while the notice was visible.
+ saved.removed.forEach((r,i)=>Object.assign(r,staged[i]));
+ records=saved.before;
+ records.forEach((r,i)=>r.slot=i);
+ lastRemoval=null;
+ setSelection(saved.selection||saved.removed[0]);
+ refreshUI();
+ msg('已恢复 '+saved.removed.length+' 张照片及其编辑。');
+};
 
 if(typeof ResizeObserver!=='undefined'){let lastWidth=0;new ResizeObserver(()=>{const w=viewStage.clientWidth;if(w!==lastWidth){lastWidth=w;previewSizing();}}).observe(viewStage);}window.addEventListener('resize',previewSizing);
 

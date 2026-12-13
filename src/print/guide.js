@@ -1,3 +1,26 @@
+// The start screen uses the same placement plan as the print renderer, without loading a demo file.
+function syncStartSheet(L){
+ const sample=$('.startSample');
+ if(!sample)return;
+ const key=$('#paperType').value;
+ for(const b of document.querySelectorAll('.startPapers button'))b.setAttribute('aria-pressed',String(key===b.dataset.paper));
+ const name=key==='custom'?'自定义':key.toUpperCase();
+ $('.startInfo').textContent=L?
+  name+' 纸 · 每页最多 '+L.count+' 张 · 成品 '+dimStr(film().w)+' × '+dimStr(film().h)+' mm':
+  '当前设置无法排版，请换纸或在导入后调整。';
+ sample.hidden=!L;
+ sample.replaceChildren();
+ if(!L)return;
+ const long=Math.max(L.PW,L.PH);
+ sample.style.setProperty('--sample-w',String(L.PW/long));
+ sample.style.setProperty('--sample-h',String(L.PH/long));
+ for(const c of L.cards){
+  const card=document.createElement('i');
+  if(c.w>c.h)card.className='wide';
+  Object.assign(card.style,{left:c.x/L.PW*100+'%',top:c.y/L.PH*100+'%',width:c.w/L.PW*100+'%',height:c.h/L.PH*100+'%'});
+  sample.append(card);
+ }
+}
 // V75: task-oriented navigation with progressive disclosure. Existing renderers and data remain unchanged.
 function initGuide75(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts');
@@ -9,11 +32,30 @@ function initGuide75(){
  tabs.organize.classList.add('secondary75');tabs.project.classList.add('secondary75');
  $('#frontImport').textContent='添加照片';
  const start=make('section','guideStart75');start.setAttribute('aria-label','开始制作');
- const intro=make('p','','选相框、调色，按相纸尺寸自动排版。');
+ const preview=make('div','startPreview'),actions=make('div','startActions');
+ const sample=make('div','startSample'),info=make('p','startInfo');
+ sample.setAttribute('aria-hidden','true');
+ info.setAttribute('aria-live','polite');
+ const sizes=make('div','startPapers');
+ sizes.setAttribute('role','group');sizes.setAttribute('aria-label','选择打印纸');
+ for(const [key,label] of [['4r','4R · 6 寸'],['5r','5R · 7 寸'],['a4','A4']]){
+  const btn=make('button','minor',label);
+  btn.type='button';btn.dataset.paper=key;
+  btn.onclick=()=>{
+   if(archiveBusy()||records.some(r=>r.file))return;
+   const select=$('#paperType');
+   select.value=key;
+   select.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  sizes.append(btn);
+ }
+ preview.append(sample,info);
  const importBtn=make('button','primary','选择照片');importBtn.type='button';importBtn.onclick=()=>$('#frontImport').click();
- const restore=make('button','minor','打开已保存的项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
+ const restore=make('button','minor','打开项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
  const recover=make('button','minor','恢复本机草稿');recover.type='button';recover.onclick=()=>go('project','#draftPanel');
- start.append(make('h2','','制作拍立得相片'),intro,importBtn,make('p','guideSteps75','支持多选 · 照片仅在本机处理'),restore,recover);scroll.prepend(start);
+ const saved=make('div','startSaved');saved.append(restore,recover);
+ actions.append(make('h2','','制作拍立得相片'),sizes,importBtn,make('p','guideSteps75','可多选 · 照片仅在本机处理'),saved);
+ start.append(preview,actions);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}
  function go(k,target){tabs[k].click();requestAnimationFrame(()=>{const el=typeof target==='function'?target():target?$(target):null;jump(el);});}
@@ -47,7 +89,7 @@ function initGuide75(){
    task('胶片滤镜','预设、强度与颗粒',()=>go(k,'#pFilmThumbs54'));
    task('基础调色','亮度、冷暖等微调',()=>go(k,'#pGrade54-exposure'));
   }else if(k==='output'){
-   task('打印纸与排版','纸张大小、每页照片数',()=>go(k,()=>$('#paperType').closest('.box')));
+   task('打印纸与排版','纸张大小、每页照片数',()=>go(k,'#sheetOptions'));
    task('打印 / 保存 PDF','打印整批照片',()=>go(k,'#printBtn'));
    task('下载图片文件','当前页或整批图片',()=>go(k,'#pngBtn'));
   }else if(k==='project'){

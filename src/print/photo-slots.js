@@ -93,7 +93,51 @@ function buildSlots(){
 }
 // V110: remove a photo by identity, preserving the other record objects and their settings.
 function removalPlan110(list,source){const live=list.filter(r=>r?.file),i=live.indexOf(source);if(i<0)return null;const rest=live.filter(r=>r!==source);return {rest,next:rest[Math.min(i,rest.length-1)]||null,index:i};}
-function removeCurrent110(){const source=selectedPreviewRecord;if(archiveBusy()||!source?.img)return;if(records.some(r=>r.file&&!r.img))return msg('请先等待照片导入完成。');const p=removalPlan110(records,source);if(!p)return;if(!confirm('将照片 '+(p.index+1)+'（'+source.file.name+'）从当前项目移除？此操作会移除该照片的项目编辑记录，不删除手机或电脑里的原始文件。'))return;if(archiveBusy()||selectedPreviewRecord!==source||!records.includes(source))return;const i=records.indexOf(source);clearSlot(i);setSelection(p.next);compactAndOrder(p.rest);msg('已移除项目中的照片，原始文件未删除。');}
+// A single recovery point holds files and edit records, never decoded bitmaps.
+let lastRemoval=null;
+function rememberRemoval(indices){
+ const before=records.slice(),removed=indices.map(i=>before[i]);
+ const survivors=before.filter(r=>r.file&&!removed.includes(r)).map(r=>[r,r.file]);
+ lastRemoval={before,removed,survivors,selection:selectedPreviewRecord};
+ for(const i of indices){
+  clearSlot(i);
+  const r=before[i];
+  r.url=null;r.img=null;r._lutCanvas=null;r._lutSig='';
+ }
+}
+function removalStillValid(item){
+ if(!item||item!==lastRemoval)return false;
+ const current=records.filter(r=>r.file);
+ return current.length===item.survivors.length&&item.survivors.every(([r,file],i)=>r===current[i]&&file===r.file);
+}
+function removeCurrent110(){
+ const source=selectedPreviewRecord;
+ if(archiveBusy()||!source?.img)return;
+ if(records.some(r=>r.file&&!r.img))return msg('请先等待照片导入完成。');
+ const plan=removalPlan110(records,source);
+ if(!plan||!confirm('移除第 '+(plan.index+1)+' 张照片「'+source.file.name+'」？原文件保留。'))return;
+ if(archiveBusy()||selectedPreviewRecord!==source||!records.includes(source))return;
+ rememberRemoval([records.indexOf(source)]);
+ setSelection(plan.next);
+ compactAndOrder(plan.rest);
+ msg('');
+}
+function clearCurrentSheet(){
+ if(archiveBusy()||!currentLayout)return;
+ const page=pageIndex,cap=getPageCapacity(),offset=page*cap;
+ const indices=pageRecords(page).flatMap((r,i)=>r?.file?[offset+i]:[]);
+ if(!indices.length)return msg('当前页没有照片。');
+ if(!confirm('移除第 '+(page+1)+' 页的 '+indices.length+' 张照片？其余页面将依次前移，原文件保留。'))return;
+ if(archiveBusy()||pageIndex!==page||getPageCapacity()!==cap)return;
+ rememberRemoval(indices);
+ // Splice a full page, including vacant slots, so subsequent sheets stay intact.
+ records.splice(offset,cap);
+ records.forEach((r,i)=>r.slot=i);
+ pageIndex=Math.min(page,getPageCount()-1);
+ setSelection(pageRecords(pageIndex).find(r=>r?.img)||null);
+ refreshUI();
+ msg('');
+}
 function changeFrame110(list,source,key,value,busy=false){return setSingleAppearance109(list,source,source,list.indexOf(source),key,value,busy);}
 function clearSlot(i){const r=records[i];if(r?.url)URL.revokeObjectURL(r.url);records[i]=makeRecord(i);}
 function relayout(){

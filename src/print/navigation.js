@@ -2,7 +2,7 @@
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC10-L · 修订 4 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC10-L · 修订 5 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -27,7 +27,7 @@ function initWorkflow47(){
  for(const [k,label] of items){const b=document.createElement('button');b.type='button';b.className='minor';b.textContent=label;b.setAttribute('aria-label',labelMap[k]);b.onclick=()=>go(k);tabs.set(k,b);nav.append(b);}
 
  const prevJump=quickJump;quickJump=function(el){if(!el)return;const c=el.closest('.choice46'),id=c?.dataset.choice46;let k=el.closest('#quickEditor,#lutPanel47')||['look','strength','lut'].includes(id)?'color':el.closest('#flowBatch')||['photo-manage'].includes(id)?'organize':el.closest('#flowOutput,#flowFilm')?'output':el.closest('#flowProject,#flowMaintenance')?'project':el.closest('#flowEdit,#filmPriority46')?'appearance':null;if(k)go(k,false);prevJump(el);};
- $('#frontImport').addEventListener('click',()=>{if(!archiveBusy())go('appearance');});
+ // Opening or cancelling the file picker must not switch the active editor.
  // Only close competing single-photo choices when the user explicitly opens another; inputs retain focus.
  scroll.addEventListener('click',e=>{const summary=e.target.closest('.choice46>summary');if(!summary||summary.parentElement.open||!compactUI104())return;for(const d of $$('.currentPhotoSlot .choice46[open]'))if(d!==summary.parentElement)d.open=false;});
 
