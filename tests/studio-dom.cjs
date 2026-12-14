@@ -24,6 +24,10 @@ for(const key of ['width','height']){
 proto.getContext=function(type,opts){
   const g=canvas(this).getContext(type,opts);
   if(!g._draw){g._draw=g.drawImage;g.drawImage=function(img,...rest){return this._draw(img instanceof HTMLCanvasElement?canvas(img):img,...rest);};}
+  if(!g._pattern){
+    g._pattern=g.createPattern;
+    g.createPattern=function(img,repeat){return this._pattern(img instanceof HTMLCanvasElement?canvas(img):img,repeat);};
+  }
   return g;
 };
 proto.toBlob=function(...args){return canvas(this).toBlob(...args);};

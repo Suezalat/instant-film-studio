@@ -1,22 +1,64 @@
+// Render only the physical caption area. No placeholder photograph, no second layout engine.
+function renderBandSample(canvas,r,width=432){
+ const f=film(),base=f.photoY+f.imgH,height=f.h-base;
+ canvas.hidden=height<.05||!r?.img;
+ if(canvas.hidden)return null;
+ const key=JSON.stringify([filmKey,width,r.frameStyle,r.borderColor,r.fontStyle,r.frameTitle,r.date,
+  r.numberReplacement,r.stamp66,printableCaption(r),frameType73(r,r.frameStyle).family]);
+ if(canvas.bandKey===key)return canvas.bandPlan;
+ const oldCtx=ctx,oldPpi=renderPpi;
+ canvas.width=width;canvas.height=Math.ceil(height*width/f.w);
+ ctx=canvas.getContext('2d');renderPpi=25.4*width/f.w;
+ try{
+  ctx.fillStyle=borderPalette(r).fill;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  const L=drawBottomStyleNative(f,r,r.frameStyle,0,-base,true);
+  canvas.bandKey=key;canvas.bandPlan=L;
+  return L;
+ }finally{ctx=oldCtx;renderPpi=oldPpi;}
+}
+function bandHint(L,tool,r){
+ if(!L)return '无边框相纸不印文字和印戳。可在相框中更换相纸规格。';
+ if(tool==='text'&&r.frameStyle==='dateonly')return '纯日期版式不显示标题和纪念文字，切换版式可恢复显示。';
+ if(L.rows.some(row=>row.size<1.25)||L.stamp.rows?.some(row=>row.size*L.stamp.textScale<1.25))
+  return '部分文字印出来会很小。建议缩短标题或印戳文字，或换用更宽的相纸。';
+ return '';
+}
 function initFrameEditor110(){
  const scroll=$('#workflowScroll'),filmPanel=$('#filmPriority46'),context=scroll?.querySelector('.context76');if(!context||!filmPanel)return;
  const n=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
  const panel=n('section','frameEditor110'),status=n('p','filmNote'),warning=n('p','filmNote'),styleTitle=n('h3','','相框样式（当前照片）'),bank=n('div','frameBank110'),colorTitle=n('h3','','边框颜色（当前照片）'),colors=n('div','colorBank110'),desc=n('p','filmNote'),copy=n('button','minor','复制相框和边框颜色…');panel.id='frameEditor110';panel.hidden=true;status.setAttribute('role','status');warning.setAttribute('role','status');copy.type='button';
+ const detailBand=n('div','bandLoupe'),zoom=n('canvas'),advice=n('p','filmNote');
+ detailBand.hidden=true;zoom.setAttribute('aria-label','当前成品文字与印戳放大预览');
+ advice.setAttribute('role','status');detailBand.append(zoom,advice);
  let bound=null;const buttons=[],colorButtons=[];
  function change(key,value){if(!bound||bound!==selectedPreviewRecord||archiveBusy())return;if(!changeFrame110(records,bound,key,value))return;draw();msg('仅修改当前照片的'+(key==='frameStyle'?'相框样式':'边框颜色')+'。');}
- for(const [key,v] of Object.entries(FRAME_STYLES)){const b=n('button','frameChoice110');b.type='button';b.dataset.frame110=key;const c=n('canvas');c.width=108;c.height=144;const F={w:54,h:72,photoX:4,photoY:5,imgW:46,imgH:49,native:'portrait'},sc=2,t=c.getContext('2d'),r={date:'2026.12.08',captionMode:'title',captionText:'山间',numberReplacement:'none',frameStyle:key,borderColor:'white',fontStyle:'auto'};
-  t.fillStyle='#f8f5ee';t.fillRect(0,0,108,144);t.fillStyle='#89978b';t.fillRect(8,10,92,98);t.fillStyle='#657d70';t.beginPath();t.moveTo(8,108);t.lineTo(50,34);t.lineTo(100,108);t.fill();const old=[ctx,renderPpi,calibration];ctx=t;renderPpi=sc*25.4;calibration={scale:1,dx:0,dy:0,angle:0};try{drawBottomStyleNative(F,r,key,0,0,true);}finally{[ctx,renderPpi,calibration]=old;}
+ for(const [key,v] of Object.entries(FRAME_STYLES)){const b=n('button','frameChoice110');b.type='button';b.dataset.frame110=key;const c=n('canvas');
+  c.setAttribute('aria-hidden','true');
   b.append(c,n('span','',v.name.replace(/^\d+\s*/,'')));b.onclick=()=>change('frameStyle',key);bank.append(b);buttons.push(b);
  }
  for(const [key,v] of Object.entries(BORDER_COLORS)){const b=n('button','colorChoice110');b.type='button';b.dataset.color110=key;const swatch=n('span','swatch110');swatch.style.background=v.fill;swatch.setAttribute('aria-hidden','true');b.append(swatch,n('span','',v.name));b.onclick=()=>change('borderColor',key);colors.append(b);colorButtons.push(b);}
- const detail=n('details','filmSpec110'),summary=n('summary','','整批相纸规格（独立于相框样式）');detail.append(summary);detail.addEventListener('toggle',()=>{if(detail.open){const inner=filmPanel.querySelector('details');if(inner)inner.open=true;}});panel.append(status,warning,styleTitle,bank,desc,colorTitle,colors,copy,detail);context.after(panel);
+ const detail=n('details','filmSpec110'),summary=n('summary','','整批相纸规格（独立于相框样式）');detail.append(summary);detail.addEventListener('toggle',()=>{if(detail.open){const inner=filmPanel.querySelector('details');if(inner)inner.open=true;}});panel.append(status,warning,styleTitle,bank,desc,colorTitle,colors,copy,detail);context.after(panel,detailBand);
  // Move the existing specification selector (including its existing event handlers) into the frame panel only while editing.
  const anchor=document.createComment('film specification home');filmPanel.before(anchor);
  function sync(){const active=scroll.dataset.tool76==='frame',src=selectedPreviewRecord,loaded=records.filter(r=>r.img);panel.hidden=!active;if(active&&filmPanel.parentNode!==detail)detail.append(filmPanel);else if(!active&&filmPanel.parentNode===detail)anchor.after(filmPanel);
+  const tool=scroll.dataset.tool76;
+  detailBand.hidden=!src?.img||!['text','frameText','font','stamp'].includes(tool);
+  if(!detailBand.hidden){
+   const L=renderBandSample(zoom,src,1080);
+   advice.textContent=bandHint(L,tool,src);advice.hidden=!advice.textContent;
+  }
   if(!active){bound=null;return;}
   if(bound!==src)detail.open=false;bound=src?.img&&records.includes(src)?src:null;const noBand=film().photoY+film().imgH>=film().h-.05,busy=archiveBusy();
+  if(noBand&&panel.firstElementChild!==detail)panel.prepend(detail);
+  if(!noBand&&panel.lastElementChild!==detail)panel.append(detail);
+  for(const part of [styleTitle,bank,desc,colorTitle,colors])part.hidden=noBand;
   status.textContent=bound?'当前照片 '+(loaded.indexOf(bound)+1)+'/'+loaded.length+' · '+(bound.file?.name||''):'尚未选中照片';warning.hidden=!noBand;warning.textContent=noBand?'当前为无边框相纸，实际成品不显示相框文字或边框。请选择有留白的相纸规格后查看效果。':'';
-  desc.textContent=bound?FRAME_STYLES[bound.frameStyle]?.desc||'':'';for(const b of buttons){b.disabled=!bound||busy;b.setAttribute('aria-pressed',String(bound?.frameStyle===b.dataset.frame110));}for(const b of colorButtons){b.disabled=!bound||busy;b.setAttribute('aria-pressed',String(bound?.borderColor===b.dataset.color110));}copy.hidden=loaded.length<2;copy.disabled=!bound||busy;
+  desc.textContent=bound?FRAME_STYLES[bound.frameStyle]?.desc||'':'';
+  for(const b of buttons){
+   const sample=b.querySelector('canvas');
+   if(bound)renderBandSample(sample,{...bound,frameStyle:b.dataset.frame110});
+   b.disabled=!bound||busy||noBand;b.setAttribute('aria-pressed',String(bound?.frameStyle===b.dataset.frame110));}for(const b of colorButtons){b.disabled=!bound||busy||noBand;b.setAttribute('aria-pressed',String(bound?.borderColor===b.dataset.color110));}copy.hidden=noBand||loaded.length<2;copy.disabled=!bound||busy;
  }
  copy.onclick=()=>{
   if(!archiveBusy()&&bound===selectedPreviewRecord)copyFrameEffects?.();

@@ -43,7 +43,7 @@ const localFontKeys86=['notoSans','notoSerif','plexMono','maShan','xiaoWei','hum
 const FONT_ORDER104=['auto','mono','sans','serif','hand','humanist','rounded','condensed','slab','elegant','fangsong','brush','script','display','notoSans','notoSerif','plexMono','maShan','xiaoWei'];
 const handwriting104=k=>['hand','maShan','brush','script','xiaoWei','fangsong'].includes(k);
 const fontSignatures104=new Map();
-function fontSignature104(key){if(key==='auto')return 'auto';const family=FONT_FAMILIES[key];if(!family)return key;if(fontSignatures104.has(key))return fontSignatures104.get(key);try{const c=document.createElement('canvas');c.width=512;c.height=100;const g=c.getContext('2d',{willReadFrequently:true});if(!g)return family;g.fillStyle='#000';g.font=(handwriting104(key)?400:600)+' 23px '+family;g.textBaseline='top';g.fillText('山间日记 旅行 复古 2026.12.08',3,2);g.fillText('AaGg Rr 0123456789 MEMORY',3,42);const a=g.getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=3;i<a.length;i+=4){h=Math.imul(h^a[i],16777619);}const sig=(h>>>0).toString(16);fontSignatures104.set(key,sig);c.width=c.height=1;return sig;}catch(e){return family;}}
+function fontSignature104(key){if(key==='auto')return 'auto';const family=FONT_FAMILIES[key];if(!family)return key;if(fontSignatures104.has(key))return fontSignatures104.get(key);try{const c=document.createElement('canvas');c.width=512;c.height=100;const g=c.getContext('2d',{willReadFrequently:true});if(!g)return family;g.fillStyle='#000';g.font=(handwriting104(key)?400:600)+' 23px '+cjkFamily(key,family);g.textBaseline='top';g.fillText('山间日记 旅行 复古 2026.12.08',3,2);g.fillText('AaGg Rr 0123456789 MEMORY',3,42);const a=g.getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=3;i<a.length;i+=4){h=Math.imul(h^a[i],16777619);}const sig=(h>>>0).toString(16);fontSignatures104.set(key,sig);c.width=c.height=1;return sig;}catch(e){return family;}}
 function fontEntries104(current='auto'){const seen=new Set(),out=[];for(const k of FONT_ORDER104){const sig=fontSignature104(k);if(!seen.has(sig)||k===current){out.push([k,FONT_STYLES[k]]);seen.add(sig);}}return out;}
 function compactEditing104(layout,width,height,keyboard=false){return keyboard||layout==='stack'||height<530||width<760;}
 function compactUI104(){const r=$('.container'),w=r?.clientWidth||window.innerWidth,h=window.visualViewport?.height||window.innerHeight;return compactEditing104(r?.dataset.layout91||chooseLayout91(w,h),w,h,r?.dataset.keyboard91==='true');}
@@ -150,12 +150,19 @@ function stampOptions64(selected){
 // V66: a compact graphic plus name, optionally a second text line.
 // V69: only user-entered text on generic frame stamps; named landmarks stay intact.
 // V70: intrinsic stamp widths, uniform scaling, gentle ink weight and no default English on frames.
-function resolveStampFont71(cfg,rec,style,frame=true){const preset=style||rec?.frameStyle||'classic',preferred=preset==='diary'?'hand':preset==='darkroom'?'serif':'mono';const font=frame?(rec?.fontStyle||'auto'):cfg.font;return Object.hasOwn(FONT_FAMILIES,font)?font:preferred;}
+function resolveStampFont71(cfg,rec,style,frame=true){const preset=style||rec?.frameStyle||'classic',preferred=({diary:'hand',darkroom:'serif',minimal:'sans',cinema:'condensed',label:'slab'})[preset]||'mono';const font=frame?(rec?.fontStyle||'auto'):cfg.font;return Object.hasOwn(FONT_FAMILIES,font)?font:preferred;}
 function stampFont70(a){return FONT_FAMILIES[a.font]||FONT_FAMILIES.mono;}
 function frameType73(rec,style){const key=resolveStampFont71(cleanStamp66(rec?.stamp66),rec,style,true);const handwritten=handwriting104(key);return {key,family:FONT_FAMILIES[key],mainWeight:handwritten?400:600,subWeight:handwritten?400:500};}
-function typeCss73(t,role,px){return (role==='main'?t.mainWeight:t.subWeight)+' '+(Math.round(px*1000)/1000)+'px '+t.family;}
-function fitFrameText73(c,text,x,y,limit,px,t,role,ink,align='left'){if(!text||limit<=0||px<=0)return;c.save();c.textAlign=align;c.textBaseline='alphabetic';c.fillStyle=ink;c.font=typeCss73(t,role,px);const measured=c.measureText(text).width;if(measured>limit+.001)c.font=typeCss73(t,role,px*limit/measured);c.fillText(text,x,y);c.restore();}
-
+function cjkFamily(key,family){
+ const fallback=['serif','slab','notoSerif','elegant'].includes(key)||handwriting104(key)?
+  '"Songti SC","Noto Serif CJK SC","SimSun"':'"PingFang SC","Noto Sans CJK SC","Microsoft YaHei"';
+ return family.replace(/,(serif|sans-serif|cursive|monospace)$/,','+fallback+',$1');
+}
+function typeCss73(t,role,px,text){
+ // Keep the original Latin and date metrics. Mixed-script lines need a CJK fallback.
+ const family=/[㐀-鿿　-ヿ가-힣]/u.test(text)?cjkFamily(t.key,t.family):t.family;
+ return (role==='main'?t.mainWeight:t.subWeight)+' '+(Math.round(px*1000)/1000)+'px '+family;
+}
 function stampTextSizes71(a,two){return {main:25*a.fontScale,sub:(two?15:21)*a.fontScale,weight:a.fontWeight,subWeight:Math.max(400,a.fontWeight-(two?100:0))};}
 function stampMetrics70(c,a){
  const title=a.title,subtitle=a.layout==='standard'?a.subtitle:'',hasText=!!(title||subtitle),two=!!(title&&subtitle),family=stampFont70(a),sizes=stampTextSizes71(a,two);
@@ -179,40 +186,27 @@ function drawTravelStamp64(c,v,x,y,w,h,color,raw,frame=true,rec=null,style=null)
  }c.restore();
 }
 // Calculate a common visual block in physical millimetres for preview and print.
-function frameStampLayout70(f,style,hasSub,m){
- const base=f.photoY+f.imgH,A=Math.max(.1,f.h-base),pad=Math.max(3,f.photoX)+(style==='label'?1.4:0),inner=f.w-2*pad;
- const mainSize=(f.w<60?2.25:2.55)*(style==='archive'?.92:style==='cinema'?.85:1),subSize=f.w<60?1.45:1.65;
- const header= ['darkroom','archive','diary'].includes(style)&&A>=10;
- const top=base+(style==='label'?2.6:style==='darkroom'||style==='archive'?2.5:1),bottom=base+A-(style==='label'?2.6:1.15),room=Math.max(.3,bottom-top);
- const gap=Math.max(2.7,mainSize*.9+.85),blockH=hasSub?gap+mainSize*.83:Math.max(4.3,mainSize*1.8);
- const headSize=1.12,headRoom=header?2.25:0,bodyH=Math.min(blockH,Math.max(.3,room-headRoom)),whole=bodyH+headRoom;
- const blockTop=top+Math.max(0,(room-whole)/2)+headRoom,baseline=blockTop+bodyH;
- const maxStampW=Math.min(22,inner*.43),stampH=Math.min(bodyH*m.H/m.bottom,maxStampW*m.H/m.W),stampW=stampH*m.W/m.H;
- const stampX=f.w-pad-stampW,stampY=hasSub?baseline-stampH*m.bottom/m.H:blockTop+(bodyH-stampH)/2;
- return {pad,mainSize,subSize,header,headSize,headerY:blockTop-.65,mainY:hasSub?baseline-Math.min(gap,bodyH*.62):blockTop+bodyH/2+mainSize*.32,subY:baseline,stampX,stampY,stampW,stampH,leftW:Math.max(2,stampX-pad-Math.max(1.8,inner*.045)),right:f.w-pad,baseline,top,bottom,bodyH};
-}
-// V73: watermark and stamp text use the same output-space typography, without the old stamp canvas scaling.
-function frameStampGeometry73(c,f,L,a,t,hasSub,unit){
- const title=a.title,subtitle=a.layout==='standard'?a.subtitle:'',two=!!(title&&subtitle),hasText=!!(title||subtitle);
- const h=L.bodyH*76/74.9,inner=f.w-2*L.pad,maxW=Math.min(22,inner*.43),icon=Math.min(h*.98,5.7),leftInset=.65,rightInset=.75,textGap=.6;
- const mainPx=Math.min(L.mainSize*unit*a.fontScale,h*unit*(two?.43:.56)),subPx=Math.min(L.subSize*unit*a.fontScale,h*unit*.28);
- c.save();c.font=typeCss73(t,'main',mainPx);const tw=title?c.measureText(title).width/unit:0;c.font=typeCss73(t,two?'sub':'main',two?subPx:mainPx);const sw=subtitle?c.measureText(subtitle).width/unit:0;c.restore();
- const w=Math.min(maxW,hasText?icon+leftInset+rightInset+textGap+Math.max(2,tw,sw)+.15:icon+1.3);
- const x=f.w-L.pad-w,y=hasSub?L.subY-h*74.9/76:L.mainY-L.mainSize*.32-h/2;
- return {x,y,w,h,icon:Math.min(icon,w-1.3),title,subtitle,two,hasText,mainPx,subPx,leftW:Math.max(2,x-L.pad-Math.max(1.8,inner*.045)),textGap,leftInset,rightInset};
-}
 function drawFrameStamp73(c,a,G,t,unit,mainInk,subInk){
  const X=G.x*unit,Y=G.y*unit,W=G.w*unit,H=G.h*unit;
- c.save();c.strokeStyle=subInk;c.lineWidth=.085*unit;c.lineJoin='round';c.lineCap='round';c.strokeRect(X+.09*unit,Y+.09*unit,W-.18*unit,H-.18*unit);
- const iconW=G.icon*unit,iconCenter=G.hasText?X+G.leftInset*unit+iconW/2:X+W/2,k=Math.min(iconW/26,H/24);
- c.save();c.translate(iconCenter-12*k,Y+H/2-8*k);c.scale(k,k);c.lineWidth=.74;c.stroke(new Path2D(a.path));c.restore();
+ c.save();c.strokeStyle=subInk;c.lineWidth=.10*unit;c.lineJoin='round';c.lineCap='round';
+ c.strokeRect(X+.09*unit,Y+.09*unit,W-.18*unit,H-.18*unit);
+ const iconW=G.icon*unit,center=G.hasText?X+G.leftInset*unit+iconW/2:X+W/2;
+ const k=Math.min(iconW/26,H/24);
+ c.save();c.translate(center-12*k,Y+H/2-8*k);c.scale(k,k);c.lineWidth=.74;c.stroke(new Path2D(a.path));c.restore();
  if(G.hasText){
-  const divider=X+(G.leftInset+G.icon)*unit;c.beginPath();c.moveTo(divider,Y+.55*unit);c.lineTo(divider,Y+H-.55*unit);c.stroke();
-  const start=divider+G.textGap*unit,end=X+W-G.rightInset*unit,center=(start+end)/2,maxW=end-start;
-  const box=(y,h,size,role)=>({x:start/unit,y:(Y+y*H)/unit,w:maxW/unit,h:h*H/unit,size:size/unit,role,align:'center'});
-  if(G.two){drawAlignedText103(c,G.title,box(.12,.36,G.mainPx,'main'),unit,t,mainInk);drawAlignedText103(c,G.subtitle,box(.53,.35,G.subPx,'sub'),unit,t,subInk);}
-  else drawAlignedText103(c,G.title||G.subtitle,box(.10,.80,G.mainPx,'main'),unit,t,mainInk);
- }c.restore();
+  const divider=G.x+G.leftInset+G.icon;
+  c.beginPath();c.moveTo(divider*unit,Y+.7*unit);c.lineTo(divider*unit,Y+H-.7*unit);c.stroke();
+  const start=divider+G.textGap,w=G.x+G.w-G.rightInset-start;
+  const scale=G.textScale;
+  let y=G.y+(G.h-G.textH*scale)/2;
+  for(const row of G.rows){
+   const h=row.size*1.28*scale;
+   drawAlignedText103(c,row.text,{x:start,y,w,h,size:row.size*scale,role:row.role,align:'center'},
+    unit,t,row.role==='main'?mainInk:subInk);
+   y+=h;
+  }
+ }
+ c.restore();
 }
 function renderTravelSticker83(c,v,color='#9a4138',raw){
  const a=stampValue66(v,raw);c.width=480;c.height=300;const p=c.getContext('2d');p.strokeStyle=color;p.fillStyle=color;p.lineJoin='round';p.lineCap='round';p.lineWidth=5;
@@ -235,10 +229,10 @@ function swatchColor(k){return BORDER_COLORS[k]?.fill||BORDER_COLORS.white.fill;
 // V17 frame / caption style presets
 const FRAME_STYLES={
  classic:{name:'01 经典日期戳',desc:'原始两行拍立得风格'},
- darkroom:{name:'02 复古暗房',desc:'暗房冲印记录感'},
- archive:{name:'03 摄影档案',desc:'档案标签式排版'},
+ darkroom:{name:'02 复古暗房',desc:'衬线标题与细线，适合旅行记录'},
+ archive:{name:'03 摄影档案',desc:'侧边色标与等宽文字'},
  cinema:{name:'04 电影剧照',desc:'底部黑条与居中文字'},
- diary:{name:'05 手账日记',desc:'柔和纸感与手记标题'},
+ diary:{name:'05 手账日记',desc:'手写标题与居中日期'},
  minimal:{name:'06 极简标题',desc:'极简居中，信息克制'},
  label:{name:'07 作品标签',desc:'标签框与标题重点'},
  dateonly:{name:'08 纯日期',desc:'仅突出日期与印戳'}

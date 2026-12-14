@@ -46,18 +46,34 @@ function initCanvasUX82(){
  $('.context76').after(hint);
  const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字，下一步可统一相框与印戳字体。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再编辑相框标题、日期与纪念文字，最后统一字体。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
  function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=['idle','copy','more','output','all'].includes(k)||!root.classList.contains('hasPhoto76');const target=nextPrintTool106(k);next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'文字 →',font:'字体 →',output:'打印 →'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
- // V78: real font samples + frame samples drawn through the actual frame metadata renderer.
- const previewed=new WeakSet();
+ // Both banks show the selected photo's actual print band, including the stamp.
  function visualSelect(el,kind){
-  if(!el||previewed.has(el))return;previewed.add(el);const bank=node('div','visualBank82 '+(kind==='font'?'fontBank82':'frameBank82'));bank.setAttribute('role','group');bank.setAttribute('aria-label',kind==='font'?'选择文字字体':'选择相框样式');
-  for(const opt of el.options){const key=opt.value,b=button('',()=>{if(archiveBusy()||el.disabled||!el.isConnected||(!el.id&&!recordForControl109(el)))return;el.value=key;el.dispatchEvent(new Event(el.id?'input':'change',{bubbles:true}));mark();},'visualChoice82');b.dataset.value82=key;
-   if(kind==='font'){const sample=node('span','fontSample82','山间 12.03');const resolved=key==='auto'?resolveStampFont71(cleanStamp66({}),{fontStyle:'auto'},selectedPreviewRecord?.frameStyle,true):key;sample.style.fontFamily=FONT_FAMILIES[resolved]||FONT_FAMILIES.mono;sample.style.fontWeight=handwriting104(resolved)?400:600;b.append(sample);b.addEventListener('pointerenter',()=>fontTasks72(resolved,'山间 12.03'));if(key===el.value)fontTasks72(resolved,'山间 12.03');else if(typeof IntersectionObserver!=='undefined'){const watch=new IntersectionObserver(entries=>{if(!b.isConnected||entries.some(e=>e.isIntersecting)){watch.disconnect();if(b.isConnected)fontTasks72(resolved,'山间 12.03');}});watch.observe(b);}}
-   else{const c=node('canvas','frameSample82');c.width=148;c.height=196;const f={w:54,h:72,photoX:4,photoY:5,imgW:46,imgH:49,native:'portrait'},sc=c.width/f.w,t=c.getContext('2d'),rr={date:'2026.12.03',captionMode:'title',captionText:'山间',numberReplacement:'none',frameStyle:key,borderColor:'white',fontStyle:'auto'};
-    t.fillStyle='#f8f5ee';t.fillRect(0,0,c.width,c.height);t.fillStyle='#89978b';t.fillRect(4*sc,5*sc,46*sc,49*sc);t.fillStyle='#657d70';t.beginPath();t.moveTo(4*sc,54*sc);t.lineTo(25*sc,17*sc);t.lineTo(50*sc,54*sc);t.fill();
-    const old=[ctx,renderPpi,calibration];ctx=t;renderPpi=sc*25.4;calibration={scale:1,dx:0,dy:0,angle:0};try{drawBottomStyleNative(f,rr,key,0,0,true);}finally{[ctx,renderPpi,calibration]=old;}b.append(c);}
-   b.append(node('span','visualLabel82',opt.textContent.replace(/^\d+\s*/,'')));bank.append(b);}
-  function mark(){for(const b of bank.children)b.setAttribute('aria-pressed',String(b.dataset.value82===el.value));}
-  el.classList.add('visualNative82');el.tabIndex=-1;el.setAttribute('aria-hidden','true');el.after(bank);el.addEventListener('change',mark);el.addEventListener('input',mark);mark();
+  if(!el)return;
+  let bank=el.nextElementSibling;
+  if(!bank?.classList.contains('visualBank82')){
+   bank=node('div','visualBank82 '+(kind==='font'?'fontBank82':'frameBank82'));
+   bank.setAttribute('role','group');bank.setAttribute('aria-label',kind==='font'?'选择文字字体':'选择相框样式');
+   for(const opt of el.options){
+    const key=opt.value,b=button('',()=>{
+     if(archiveBusy()||el.disabled||!el.isConnected||!recordForControl109(el))return;
+     el.value=key;el.dispatchEvent(new Event('change',{bubbles:true}));
+    },'visualChoice82');
+    b.dataset.value82=key;
+    const sample=node('canvas','bandChoice');
+    sample.setAttribute('aria-hidden','true');
+    b.append(sample,node('span','visualLabel82',opt.textContent.replace(/^\d+\s*/,'')));
+    bank.append(b);
+   }
+   el.classList.add('visualNative82');el.tabIndex=-1;el.setAttribute('aria-hidden','true');el.after(bank);
+  }
+  const r=selectedPreviewRecord;
+  if(!r?.img)return;
+  for(const b of bank.children){
+   const key=b.dataset.value82;
+   b.disabled=archiveBusy()||el.disabled;
+   b.setAttribute('aria-pressed',String(key===el.value));
+   renderBandSample(b.querySelector('canvas'),{...r,[kind==='font'?'fontStyle':'frameStyle']:key});
+  }
  }
  function visualRefresh(){
   const k=scroll.dataset.tool76;

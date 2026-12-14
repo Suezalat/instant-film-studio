@@ -16,8 +16,8 @@ function buildSlots(){
         <div><label class="fieldlabel">编号</label><input class="textInput" data-number="${i}" value="${safe(r.number)}" placeholder="No.001" ${r.archive===false?'disabled':''}></div>
       </div>
       <div class="line2" style="margin-top:10px">
-        <div><label class="fieldlabel">日期下方显示内容</label><select class="select" data-captionmode="${i}"><option value="meta" ${r.captionMode==='meta'?'selected':''}>自动拍摄参数</option><option value="title" ${r.captionMode==='title'?'selected':''}>自定义短标题</option><option value="film" ${r.captionMode==='film'?'selected':''}>胶片风格名称</option><option value="none" ${r.captionMode==='none'?'selected':''}>留空</option></select></div>
-        <div><label class="fieldlabel">短标题（独立修改）</label><input class="textInput" data-captiontext="${i}" maxlength="48" value="${safe(r.captionText||'')}" placeholder="例如 MEMORY / 夏日 / FRAME"></div>
+        <div><label class="fieldlabel">纪念文字来源</label><select class="select" data-captionmode="${i}"><option value="meta" ${r.captionMode==='meta'?'selected':''}>自动拍摄参数</option><option value="title" ${r.captionMode==='title'?'selected':''}>自定义短标题</option><option value="film" ${r.captionMode==='film'?'selected':''}>胶片风格名称</option><option value="none" ${r.captionMode==='none'?'selected':''}>留空</option></select></div>
+        <div><label class="fieldlabel">自定义纪念文字</label><input class="textInput" data-captiontext="${i}" maxlength="48" value="${safe(r.captionText||'')}" placeholder="例如 MEMORY / 夏日 / FRAME"></div>
       </div>
       <div class="frameTitle103"><label class="fieldlabel" for="frameTitle103-${i}">相框标题（与纪念文字独立）</label><input id="frameTitle103-${i}" class="textInput" data-frametitle="${i}" maxlength="64" value="${safe(styleHeaderText(r,r.frameStyle))}" placeholder="留空不显示标题"><div class="miniBtns"><button class="minor" type="button" data-resetframetitle="${i}">恢复模板标题</button></div><p class="filmNote">自定义标题随照片保存；清空即隐藏，恢复后随样式变化。纯日期版不显示标题。</p></div>
       <div class="footerHint" data-exifinfo="${i}">EXIF: ${safe(r.metaText||'未读取到焦距/光圈；将显示 MEMORY')}</div>
@@ -62,7 +62,11 @@ function buildSlots(){
   box.querySelectorAll('[data-date]').forEach(el=>el.addEventListener('input',ev=>{ const r=recordForControl109(ev.target);if(!r)return;r.date=ev.target.value.trim()||'----.--.--'; draw(); }));
   box.querySelectorAll('[data-number]').forEach(el=>el.addEventListener('change',ev=>{ const i=+ev.target.dataset.number, p=parseNumber(ev.target.value); if(p){ records[i].number=p.label; ev.target.value=p.label; } draw(); }));
   box.querySelectorAll('[data-captionmode]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r)return;r.captionMode=el.value;draw();});
-  box.querySelectorAll('[data-captiontext]').forEach(el=>el.oninput=()=>{const r=recordForControl109(el);if(!r)return;r.captionText=el.value;draw();});
+  box.querySelectorAll('[data-captiontext]').forEach(el=>el.oninput=()=>{const r=recordForControl109(el);if(!r)return;r.captionText=el.value;
+   if(el.value.trim()&&r.captionMode!=='title'){
+    r.captionMode='title';el.closest('.slot').querySelector('[data-captionmode]').value='title';
+   }
+   draw();});
   box.querySelectorAll('[data-frametitle]').forEach(el=>el.oninput=()=>{if(archiveBusy())return;const r=recordForControl109(el);if(!r)return;r.frameTitle=cleanFrameTitle103(el.value);draw();});
   box.querySelectorAll('[data-resetframetitle]').forEach(el=>el.onclick=()=>{if(archiveBusy())return;const i=+el.dataset.resetframetitle,r=recordForControl109(el);if(!r)return;r.frameTitle=null;const input=box.querySelector('[data-frametitle="'+i+'"]');if(input)input.value=styleHeaderText(r,r.frameStyle);draw();});
   box.querySelectorAll('[data-framestyle]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r||!setSingleAppearance109(records,selectedPreviewRecord,r,+el.dataset.framestyle,'frameStyle',el.value,archiveBusy()))return;draw();msg(`仅照片 ${records.indexOf(r)+1} 已切换为「${FRAME_STYLES[r.frameStyle].name}」。`);});

@@ -1,5 +1,8 @@
 const FILM_LOOKS={
  original:{name:'原图 / 无滤镜',desc:'保留原始影像',sat:1,contrast:1,bright:1,sepia:0,hue:0,tint:[255,255,255,0],fade:0,vignette:0},
+ mist:{name:'晨雾负片',desc:'淡青暗部 · 柔暖亮部',curve:true,tint:[0,0,0,0]},
+ dusk:{name:'暮色电影',desc:'蓝调暗部 · 琥珀高光',curve:true,tint:[0,0,0,0]},
+ silver:{name:'银影黑白',desc:'中性灰阶 · 细腻亮部',curve:true,tint:[0,0,0,0]},
  warm:{name:'暖金负片',desc:'温暖肤色 · 轻复古',sat:1.10,contrast:1.06,bright:1.035,sepia:.19,hue:-5,tint:[244,166,90,.075],fade:.018,vignette:.16},
  fuji:{name:'日系清透',desc:'清淡绿色 · 柔光',sat:.91,contrast:.92,bright:1.075,sepia:.025,hue:7,tint:[164,219,198,.060],fade:.045,vignette:.07},
  vintage:{name:'复古褪色',desc:'偏暖灰 · 低反差',sat:.78,contrast:.86,bright:1.055,sepia:.18,hue:-3,tint:[235,195,136,.115],fade:.095,vignette:.18},
@@ -13,9 +16,52 @@ const FILM_LOOKS={
  instant:{name:'拍立得暖白',desc:'白边相纸感 · 轻微退色',sat:.96,contrast:.95,bright:1.04,sepia:.07,hue:-2,tint:[255,239,214,.07],fade:.05,vignette:.08},
  nocturne:{name:'夜色蓝调',desc:'夜景友好 · 稍冷偏蓝',sat:1.02,contrast:1.15,bright:.94,sepia:0,hue:14,tint:[92,118,164,.08],fade:0,vignette:.3}
 };
+// Each curve is sampled at 1/8 intervals of display-referred luma. The two
+// chroma offsets vary with luma, keeping midtones separate from the toe and shoulder.
+const printCurves={
+ mist:{steps:[13,40,73,107,141,174,205,231,249],low:[-5,4,6],high:[5,1,-7],sat:.86},
+ dusk:{steps:[7,26,53,87,125,163,199,229,250],low:[-7,1,14],high:[9,1,-9],sat:1.07},
+ silver:{steps:[5,23,54,92,131,169,203,232,249],low:[0,0,0],high:[0,0,0],sat:0}
+};
+const toneTables=new Map();
+function printToneTable(id){
+ if(toneTables.has(id))return toneTables.get(id);
+ const {steps,low,high,sat}=printCurves[id],table=new Float32Array(256*4);
+ for(let i=0;i<256;i++){
+  const u=i/255,q=u*8,j=Math.min(7,Math.floor(q)),t=q-j;
+  const a=steps[j],b=steps[j+1],m=(b-(steps[j-1]??(2*a-b)))/2,n=((steps[j+2]??(2*b-a))-a)/2;
+  const value=a+(b-a)*t*t*(3-2*t)+t*(1-t)*((1-t)*m-t*n);
+  const shadows=(1-u)**2,lights=u*u;
+  for(let k=0;k<3;k++)table[i*4+k]=value+low[k]*shadows+high[k]*lights;
+  table[i*4+3]=sat*(.72+1.12*u*(1-u));
+ }
+ toneTables.set(id,table);
+ return table;
+}
+function applyPrintTone(bytes,id,mix){
+ if(mix<=0)return;
+ const table=printToneTable(id);
+ for(let i=0;i<bytes.length;i+=4){
+  if(!bytes[i+3])continue;
+  const r=bytes[i],g=bytes[i+1],b=bytes[i+2];
+  const y=(54*r+183*g+19*b+128)>>8,j=y*4;
+  const R=table[j],G=table[j+1],B=table[j+2],dr=r-y,dg=g-y,db=b-y;
+  // Reduce chroma as a unit at the edge of the RGB gamut. Never clip just one channel.
+  let s=table[j+3];
+  if(dr)s=Math.min(s,dr>0?(255-R)/dr:-R/dr);
+  if(dg)s=Math.min(s,dg>0?(255-G)/dg:-G/dg);
+  if(db)s=Math.min(s,db>0?(255-B)/db:-B/db);
+  bytes[i]=r+mix*(R+s*dr-r);
+  bytes[i+1]=g+mix*(G+s*dg-g);
+  bytes[i+2]=b+mix*(B+s*db-b);
+ }
+}
+function printTone(rec){
+ return currentLook(rec).curve&&rec.filmStrength!==0?rec.filmPreset:null;
+}
 const lerp=(a,b,t)=>a+(b-a)*t;
 function currentLook(rec){return FILM_LOOKS[rec?.filmPreset]||FILM_LOOKS.original;}
-function filmFilter(rec){const p=currentLook(rec),t=Math.max(0,Math.min(1,(rec?.filmStrength??75)/100));if(p===FILM_LOOKS.original||t===0)return 'none';
+function filmFilter(rec){const p=currentLook(rec),t=Math.max(0,Math.min(1,(rec?.filmStrength??75)/100));if(p===FILM_LOOKS.original||p.curve||t===0)return 'none';
  return `saturate(${(100*lerp(1,p.sat,t)).toFixed(1)}%) contrast(${(100*lerp(1,p.contrast,t)).toFixed(1)}%) brightness(${(100*lerp(1,p.bright,t)).toFixed(1)}%) sepia(${(100*p.sepia*t).toFixed(1)}%) hue-rotate(${(p.hue*t).toFixed(2)}deg)`;
 }
 function numberBadgeText(rec){
@@ -32,7 +78,7 @@ function parseCubeLut(text,name){let size=0,title='',domainMin=[0,0,0],domainMax
 function lutIndex(lut,r,g,b){return ((b*lut.size+g)*lut.size+r)*3;}
 function sampleLut(lut,r,g,b){const n=lut.size,N=n-1,d=lut.data,lo=lut.domainMin||[0,0,0],hi=lut.domainMax||[1,1,1],norm=(v,i)=>Math.max(0,Math.min(N,(v-lo[i])/(hi[i]-lo[i])*N)),x=norm(r,0),y=norm(g,1),z=norm(b,2),a=Math.floor(x),c=Math.floor(y),e=Math.floor(z),b1=Math.min(N,a+1),d1=Math.min(N,c+1),f=Math.min(N,e+1),tx=x-a,ty=y-c,tz=z-e,i000=lutIndex(lut,a,c,e),i100=lutIndex(lut,b1,c,e),i010=lutIndex(lut,a,d1,e),i110=lutIndex(lut,b1,d1,e),i001=lutIndex(lut,a,c,f),i101=lutIndex(lut,b1,c,f),i011=lutIndex(lut,a,d1,f),i111=lutIndex(lut,b1,d1,f),out=[0,0,0];for(let k=0;k<3;k++)out[k]=lerp(lerp(lerp(d[i000+k],d[i100+k],tx),lerp(d[i010+k],d[i110+k],tx),ty),lerp(lerp(d[i001+k],d[i101+k],tx),lerp(d[i011+k],d[i111+k],tx),ty),tz);return out;}
 function applyLutPixels(c,lut,strength){const t=c.getContext('2d',{willReadFrequently:true}),im=t.getImageData(0,0,c.width,c.height),a=im.data;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,o=sampleLut(lut,r,g,b);a[i]=255*lerp(r,o[0],strength);a[i+1]=255*lerp(g,o[1],strength);a[i+2]=255*lerp(b,o[2],strength);}t.putImageData(im,0,0);return c;}
-function cropLutCanvas(rec,w,h,lut){const c=document.createElement('canvas'),factor=Math.max(1,Number(calibration.scale)||1);c.width=Math.max(1,Math.ceil(PX(w)*factor));c.height=Math.max(1,Math.ceil(PX(h)*factor));if(c.width*c.height>pixelLimit())throw new Error('LUT 画布超出本机限制，请降低输出 PPI。');const t=c.getContext('2d',{willReadFrequently:true}),img=rec.img,nw=img.naturalWidth,nh=img.naturalHeight,deg=rec.rotate||0,q=deg%180!==0,bw=q?nh:nw,bh=q?nw:nh,W=PX(w),H=PX(h),sc=Math.max(W/bw,H/bh)*rec.zoom;t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);return applyLutPixels(c,lut,Math.max(0,Math.min(1,(rec.lutStrength??100)/100)));}
+function cropLutCanvas(rec,w,h,lut){const c=document.createElement('canvas'),factor=Math.max(1,Number(calibration.scale)||1);c.width=Math.max(1,Math.ceil(PX(w)*factor));c.height=Math.max(1,Math.ceil(PX(h)*factor));if(c.width*c.height>pixelLimit())throw new Error('LUT 画布超出本机限制，请降低输出 PPI。');const t=c.getContext('2d',{willReadFrequently:true}),img=rec.img,nw=img.naturalWidth,nh=img.naturalHeight,deg=rec.rotate||0,q=deg%180!==0,bw=q?nh:nw,bh=q?nw:nh,W=PX(w),H=PX(h),sc=Math.max(W/bw,H/bh)*rec.zoom;t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);t.resetTransform();return applyLutPixels(c,lut,Math.max(0,Math.min(1,(rec.lutStrength??100)/100)));}
 function clearLutCache(target){
  const list=target? [target] : records; for(const r of list){ if(!r) continue; r._lutCanvas=null; r._lutSig=''; }
 }
@@ -85,7 +131,11 @@ function filmAtmosphere(rec,x,y,w,h){const p=currentLook(rec),t=Math.max(0,Math.
  if(p.fade){ctx.fillStyle=`rgba(246,235,216,${(p.fade*t).toFixed(4)})`;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));}
  if(p===FILM_LOOKS.cine){const g=ctx.createLinearGradient(PX(x),PX(y+h),PX(x+w),PX(y));g.addColorStop(0,`rgba(14,88,119,${.055*t})`);g.addColorStop(1,`rgba(255,150,77,${.065*t})`);ctx.fillStyle=g;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));}
  const grain=rec.filmGrain??18;
- if(grain>0){ctx.globalAlpha=.29*t*(grain/100);const pattern=getGrainPattern();if(pattern?.setTransform&&typeof DOMMatrix!=='undefined')pattern.setTransform(new DOMMatrix().scale(renderPpi/300));ctx.fillStyle=pattern;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));ctx.globalAlpha=1;}
+ if(grain>0){ctx.save();ctx.globalAlpha=.29*t*(grain/100);
+  const pattern=getGrainPattern();
+  // Anchor the texture to the image, not the sheet origin.
+  ctx.translate(PX(x),PX(y));ctx.scale(renderPpi/300,renderPpi/300);
+  ctx.fillStyle=pattern;ctx.fillRect(0,0,w*300/25.4,h*300/25.4);ctx.restore();}
  if(p.vignette){const cx=PX(x+w/2),cy=PX(y+h/2);const radius=Math.max(PX(w),PX(h))*.72;
  const g=ctx.createRadialGradient(cx,cy,radius*.24,cx,cy,radius);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.57,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(7,6,4,${(p.vignette*t).toFixed(3)})`);
  ctx.fillStyle=g;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));}
@@ -111,4 +161,10 @@ function applyGradeTable(a,tab,strength=1){if(strength<=0)return;const n=tab.siz
   for(let k=0;k<3;k++){const c0=lerp(lerp(d[i0+k],d[i1+k],tx),lerp(d[i2+k],d[i3+k],tx),ty),c1=lerp(lerp(d[i4+k],d[i5+k],tx),lerp(d[i6+k],d[i7+k],tx),ty);a[i+k]=lerp(a[i+k],255*lerp(c0,c1,tz),strength);}
  }}
 function gradeCropCanvas(rec,w,h,p,lut){const c=document.createElement('canvas'),factor=Math.max(1,Number(calibration.scale)||1),W=PX(w),H=PX(h);c.width=Math.max(1,Math.ceil(W*factor));c.height=Math.max(1,Math.ceil(H*factor));if(c.width*c.height>pixelLimit()||Math.max(c.width,c.height)>16384)throw new Error('调色画布超出本机限制，请降低输出 PPI。');const t=c.getContext('2d',{willReadFrequently:true}),img=rec.img,nw=img.naturalWidth,nh=img.naturalHeight,deg=((Number(rec.rotate)||0)%360+360)%360,q=deg%180!==0,bw=q?nh:nw,bh=q?nw:nh,sc=Math.max(W/bw,H/bh)*rec.zoom;
- try{t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);const im=t.getImageData(0,0,c.width,c.height),strength=clamp01((rec.lutStrength??100)/100);if(gradeColorActive(p))applyGradeTable(im.data,gradeColorTable(p,null,0));if(lut&&strength>0)applyGradeTable(im.data,lut,strength);t.putImageData(im,0,0);return c;}catch(e){c.width=c.height=1;throw e;}}
+ try{t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);
+ // Pixel operations use backing-store coordinates even on a rotated card.
+ t.resetTransform();
+ const im=t.getImageData(0,0,c.width,c.height),strength=clamp01((rec.lutStrength??100)/100);if(gradeColorActive(p))applyGradeTable(im.data,gradeColorTable(p,null,0));if(lut&&strength>0)applyGradeTable(im.data,lut,strength);
+ const tone=printTone(rec);
+ if(tone)applyPrintTone(im.data,tone,clamp01((rec.filmStrength??75)/100));
+ t.putImageData(im,0,0);return c;}catch(e){c.width=c.height=1;throw e;}}

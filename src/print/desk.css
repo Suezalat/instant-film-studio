@@ -138,3 +138,53 @@
 @media(max-height:549px){
  #workflowScroll .guideStart75 .startSample{display:none}
 }
+
+/* Film strip. Keep the strength controls within reach while browsing. */
+#pColor55 .filmActions{display:grid;grid-template-columns:1.2fr 1fr .85fr;gap:6px}
+#pColor55 :is(.filmActions,.filmStripHead) button{padding:5px;min-height:44px;min-width:0;font-size:13px;line-height:1.4;white-space:normal}
+#pColor55 #pCompare54{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#pColor55 .filmStripHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#pColor55 .filmStripHead strong{margin-right:auto;color:var(--studio-paper);font-size:15px}
+#pColor55 .filmStripHead .checkbox{display:flex;align-items:center;gap:5px;font-size:13px;min-height:44px;margin:0}
+#pColor55 .filmStripHead input{width:18px;height:18px;margin:0;accent-color:var(--studio-paper)}
+#pColor55 .filmStripHead button{border:0;color:#f2d8b9;background:transparent}
+#pColor55 #pFilmThumbs54{
+ position:relative;display:flex;align-items:stretch;gap:7px;min-width:0;overflow-x:auto;
+ overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 0 5px;padding-bottom:4px;scrollbar-width:thin
+}
+#pColor55 #pFilmThumbs54.expandedFilm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(86px,100%),1fr))}
+#pColor55 .thumb54{flex:0 0 92px;padding:4px;border-radius:8px;scroll-snap-align:start;font-size:12px;line-height:1.5}
+#pColor55 .thumb54 canvas{background:#121417;object-fit:contain;width:100%;height:90px}
+#pColor55 .thumb54[aria-pressed=true]{box-shadow:inset 0 0 0 1px #e9c29c;color:#fff1e3}
+#pColor55 #filmRecipe{font-size:13px;color:#ddcfbf;line-height:1.5;margin:0 0 8px}
+#pColor55 .filmFeedback:empty{display:none}
+#pColor55 label.fieldlabel output{float:right;font-variant-numeric:tabular-nums;color:var(--studio-paper)}
+#pColor55 input[type=range]{min-height:36px;margin:0;accent-color:var(--studio-paper)}
+
+/* Full-width, upright print-band detail, including when the card is rotated. */
+#workflowScroll :is(.bandLoupe,#frameEditor110,.visualBank82) [hidden],
+#workflowScroll .bandLoupe[hidden]{display:none!important}
+#workflowScroll .bandLoupe{padding:6px 8px 3px;max-width:470px;margin-inline:auto}
+#workflowScroll .bandLoupe canvas{display:block;width:100%;height:auto;border-radius:3px}
+#workflowScroll .bandLoupe .filmNote{margin:6px 0;color:#f6c997;line-height:1.5}
+#workflowScroll #frameEditor110 .frameBank110,
+#workflowScroll .currentPhotoSlot .visualBank82{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px
+}
+#workflowScroll #frameEditor110 .frameChoice110,
+#workflowScroll .currentPhotoSlot .visualBank82 .visualChoice82{
+ background:#22252a;padding:5px 5px 7px;border:1px solid #45484e;color:#ece5db;min-width:0;gap:6px
+}
+#workflowScroll #frameEditor110 .frameChoice110 canvas,
+#workflowScroll .currentPhotoSlot .visualBank82 .bandChoice{
+ display:block;width:100%;height:auto;border-radius:2px
+}
+#workflowScroll #frameEditor110 button[aria-pressed=true],
+#workflowScroll .currentPhotoSlot .visualBank82 .visualChoice82[aria-pressed=true]{
+ background:#3b3027;color:#ffddb3;border:1px solid #e9c19b;box-shadow:inset 0 0 0 1px #e9c19b
+}
+#workflowScroll .currentPhotoSlot .visualBank82 .visualLabel82{font-size:12px;white-space:normal;line-height:1.4}
+#workflowScroll #frameEditor110 .colorBank110{grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr))}
+#workflowScroll #frameEditor110 .colorChoice110{flex-direction:row;min-width:0}
+#workflowScroll #frameEditor110 .swatch110{width:18px;height:18px;flex:none}
+#workflowScroll #frameEditor110 .filmNote{margin:4px 0;color:var(--studio-quiet);font-size:12px}

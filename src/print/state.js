@@ -18,6 +18,7 @@ function previewAllocation108(w,h,tool,keyboard=false){
  if(keyboard)return h<420?36:40;
  if(tool==='copy'||tool==='batch'||tool==='more'||tool==='all')return h<540?42:48;
  if(tool==='output')return h<540?48:51;
+ if(['filter','frame','stamp','font','text'].includes(tool))return h<600?48:h<760?51:55;
  return h<540?56:h<700?59:64;
 }
 function previewLongEdge108(w,h,dpr){return Math.round(Math.max(720,Math.min(1440,Math.max(w,h)*Math.min(2,Math.max(1,dpr||1)))));}

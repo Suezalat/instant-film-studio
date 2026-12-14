@@ -3,7 +3,7 @@
 <html lang="zh-CN" data-pwa="yes">
 <head>
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100-rc10-l.0.5"/>
+<meta name="ifs-release" content="v100-rc10-l.0.6"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>Instant Film Studio · V100-RC10-L 实体打印测试</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
@@ -251,6 +251,56 @@
 @media(max-height:549px){
  #workflowScroll .guideStart75 .startSample{display:none}
 }
+
+/* Film strip. Keep the strength controls within reach while browsing. */
+#pColor55 .filmActions{display:grid;grid-template-columns:1.2fr 1fr .85fr;gap:6px}
+#pColor55 :is(.filmActions,.filmStripHead) button{padding:5px;min-height:44px;min-width:0;font-size:13px;line-height:1.4;white-space:normal}
+#pColor55 #pCompare54{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#pColor55 .filmStripHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#pColor55 .filmStripHead strong{margin-right:auto;color:var(--studio-paper);font-size:15px}
+#pColor55 .filmStripHead .checkbox{display:flex;align-items:center;gap:5px;font-size:13px;min-height:44px;margin:0}
+#pColor55 .filmStripHead input{width:18px;height:18px;margin:0;accent-color:var(--studio-paper)}
+#pColor55 .filmStripHead button{border:0;color:#f2d8b9;background:transparent}
+#pColor55 #pFilmThumbs54{
+ position:relative;display:flex;align-items:stretch;gap:7px;min-width:0;overflow-x:auto;
+ overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 0 5px;padding-bottom:4px;scrollbar-width:thin
+}
+#pColor55 #pFilmThumbs54.expandedFilm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(86px,100%),1fr))}
+#pColor55 .thumb54{flex:0 0 92px;padding:4px;border-radius:8px;scroll-snap-align:start;font-size:12px;line-height:1.5}
+#pColor55 .thumb54 canvas{background:#121417;object-fit:contain;width:100%;height:90px}
+#pColor55 .thumb54[aria-pressed=true]{box-shadow:inset 0 0 0 1px #e9c29c;color:#fff1e3}
+#pColor55 #filmRecipe{font-size:13px;color:#ddcfbf;line-height:1.5;margin:0 0 8px}
+#pColor55 .filmFeedback:empty{display:none}
+#pColor55 label.fieldlabel output{float:right;font-variant-numeric:tabular-nums;color:var(--studio-paper)}
+#pColor55 input[type=range]{min-height:36px;margin:0;accent-color:var(--studio-paper)}
+
+/* Full-width, upright print-band detail, including when the card is rotated. */
+#workflowScroll :is(.bandLoupe,#frameEditor110,.visualBank82) [hidden],
+#workflowScroll .bandLoupe[hidden]{display:none!important}
+#workflowScroll .bandLoupe{padding:6px 8px 3px;max-width:470px;margin-inline:auto}
+#workflowScroll .bandLoupe canvas{display:block;width:100%;height:auto;border-radius:3px}
+#workflowScroll .bandLoupe .filmNote{margin:6px 0;color:#f6c997;line-height:1.5}
+#workflowScroll #frameEditor110 .frameBank110,
+#workflowScroll .currentPhotoSlot .visualBank82{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px
+}
+#workflowScroll #frameEditor110 .frameChoice110,
+#workflowScroll .currentPhotoSlot .visualBank82 .visualChoice82{
+ background:#22252a;padding:5px 5px 7px;border:1px solid #45484e;color:#ece5db;min-width:0;gap:6px
+}
+#workflowScroll #frameEditor110 .frameChoice110 canvas,
+#workflowScroll .currentPhotoSlot .visualBank82 .bandChoice{
+ display:block;width:100%;height:auto;border-radius:2px
+}
+#workflowScroll #frameEditor110 button[aria-pressed=true],
+#workflowScroll .currentPhotoSlot .visualBank82 .visualChoice82[aria-pressed=true]{
+ background:#3b3027;color:#ffddb3;border:1px solid #e9c19b;box-shadow:inset 0 0 0 1px #e9c19b
+}
+#workflowScroll .currentPhotoSlot .visualBank82 .visualLabel82{font-size:12px;white-space:normal;line-height:1.4}
+#workflowScroll #frameEditor110 .colorBank110{grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr))}
+#workflowScroll #frameEditor110 .colorChoice110{flex-direction:row;min-width:0}
+#workflowScroll #frameEditor110 .swatch110{width:18px;height:18px;flex:none}
+#workflowScroll #frameEditor110 .filmNote{margin:4px 0;color:var(--studio-quiet);font-size:12px}
 </style>
 </head>
 <body>
@@ -527,6 +577,7 @@ function previewAllocation108(w,h,tool,keyboard=false){
  if(keyboard)return h<420?36:40;
  if(tool==='copy'||tool==='batch'||tool==='more'||tool==='all')return h<540?42:48;
  if(tool==='output')return h<540?48:51;
+ if(['filter','frame','stamp','font','text'].includes(tool))return h<600?48:h<760?51:55;
  return h<540?56:h<700?59:64;
 }
 function previewLongEdge108(w,h,dpr){return Math.round(Math.max(720,Math.min(1440,Math.max(w,h)*Math.min(2,Math.max(1,dpr||1)))));}
@@ -678,7 +729,7 @@ const localFontKeys86=['notoSans','notoSerif','plexMono','maShan','xiaoWei','hum
 const FONT_ORDER104=['auto','mono','sans','serif','hand','humanist','rounded','condensed','slab','elegant','fangsong','brush','script','display','notoSans','notoSerif','plexMono','maShan','xiaoWei'];
 const handwriting104=k=>['hand','maShan','brush','script','xiaoWei','fangsong'].includes(k);
 const fontSignatures104=new Map();
-function fontSignature104(key){if(key==='auto')return 'auto';const family=FONT_FAMILIES[key];if(!family)return key;if(fontSignatures104.has(key))return fontSignatures104.get(key);try{const c=document.createElement('canvas');c.width=512;c.height=100;const g=c.getContext('2d',{willReadFrequently:true});if(!g)return family;g.fillStyle='#000';g.font=(handwriting104(key)?400:600)+' 23px '+family;g.textBaseline='top';g.fillText('山间日记 旅行 复古 2026.12.08',3,2);g.fillText('AaGg Rr 0123456789 MEMORY',3,42);const a=g.getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=3;i<a.length;i+=4){h=Math.imul(h^a[i],16777619);}const sig=(h>>>0).toString(16);fontSignatures104.set(key,sig);c.width=c.height=1;return sig;}catch(e){return family;}}
+function fontSignature104(key){if(key==='auto')return 'auto';const family=FONT_FAMILIES[key];if(!family)return key;if(fontSignatures104.has(key))return fontSignatures104.get(key);try{const c=document.createElement('canvas');c.width=512;c.height=100;const g=c.getContext('2d',{willReadFrequently:true});if(!g)return family;g.fillStyle='#000';g.font=(handwriting104(key)?400:600)+' 23px '+cjkFamily(key,family);g.textBaseline='top';g.fillText('山间日记 旅行 复古 2026.12.08',3,2);g.fillText('AaGg Rr 0123456789 MEMORY',3,42);const a=g.getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=3;i<a.length;i+=4){h=Math.imul(h^a[i],16777619);}const sig=(h>>>0).toString(16);fontSignatures104.set(key,sig);c.width=c.height=1;return sig;}catch(e){return family;}}
 function fontEntries104(current='auto'){const seen=new Set(),out=[];for(const k of FONT_ORDER104){const sig=fontSignature104(k);if(!seen.has(sig)||k===current){out.push([k,FONT_STYLES[k]]);seen.add(sig);}}return out;}
 function compactEditing104(layout,width,height,keyboard=false){return keyboard||layout==='stack'||height<530||width<760;}
 function compactUI104(){const r=$('.container'),w=r?.clientWidth||window.innerWidth,h=window.visualViewport?.height||window.innerHeight;return compactEditing104(r?.dataset.layout91||chooseLayout91(w,h),w,h,r?.dataset.keyboard91==='true');}
@@ -785,12 +836,19 @@ function stampOptions64(selected){
 // V66: a compact graphic plus name, optionally a second text line.
 // V69: only user-entered text on generic frame stamps; named landmarks stay intact.
 // V70: intrinsic stamp widths, uniform scaling, gentle ink weight and no default English on frames.
-function resolveStampFont71(cfg,rec,style,frame=true){const preset=style||rec?.frameStyle||'classic',preferred=preset==='diary'?'hand':preset==='darkroom'?'serif':'mono';const font=frame?(rec?.fontStyle||'auto'):cfg.font;return Object.hasOwn(FONT_FAMILIES,font)?font:preferred;}
+function resolveStampFont71(cfg,rec,style,frame=true){const preset=style||rec?.frameStyle||'classic',preferred=({diary:'hand',darkroom:'serif',minimal:'sans',cinema:'condensed',label:'slab'})[preset]||'mono';const font=frame?(rec?.fontStyle||'auto'):cfg.font;return Object.hasOwn(FONT_FAMILIES,font)?font:preferred;}
 function stampFont70(a){return FONT_FAMILIES[a.font]||FONT_FAMILIES.mono;}
 function frameType73(rec,style){const key=resolveStampFont71(cleanStamp66(rec?.stamp66),rec,style,true);const handwritten=handwriting104(key);return {key,family:FONT_FAMILIES[key],mainWeight:handwritten?400:600,subWeight:handwritten?400:500};}
-function typeCss73(t,role,px){return (role==='main'?t.mainWeight:t.subWeight)+' '+(Math.round(px*1000)/1000)+'px '+t.family;}
-function fitFrameText73(c,text,x,y,limit,px,t,role,ink,align='left'){if(!text||limit<=0||px<=0)return;c.save();c.textAlign=align;c.textBaseline='alphabetic';c.fillStyle=ink;c.font=typeCss73(t,role,px);const measured=c.measureText(text).width;if(measured>limit+.001)c.font=typeCss73(t,role,px*limit/measured);c.fillText(text,x,y);c.restore();}
-
+function cjkFamily(key,family){
+ const fallback=['serif','slab','notoSerif','elegant'].includes(key)||handwriting104(key)?
+  '"Songti SC","Noto Serif CJK SC","SimSun"':'"PingFang SC","Noto Sans CJK SC","Microsoft YaHei"';
+ return family.replace(/,(serif|sans-serif|cursive|monospace)$/,','+fallback+',$1');
+}
+function typeCss73(t,role,px,text){
+ // Keep the original Latin and date metrics. Mixed-script lines need a CJK fallback.
+ const family=/[㐀-鿿　-ヿ가-힣]/u.test(text)?cjkFamily(t.key,t.family):t.family;
+ return (role==='main'?t.mainWeight:t.subWeight)+' '+(Math.round(px*1000)/1000)+'px '+family;
+}
 function stampTextSizes71(a,two){return {main:25*a.fontScale,sub:(two?15:21)*a.fontScale,weight:a.fontWeight,subWeight:Math.max(400,a.fontWeight-(two?100:0))};}
 function stampMetrics70(c,a){
  const title=a.title,subtitle=a.layout==='standard'?a.subtitle:'',hasText=!!(title||subtitle),two=!!(title&&subtitle),family=stampFont70(a),sizes=stampTextSizes71(a,two);
@@ -814,40 +872,27 @@ function drawTravelStamp64(c,v,x,y,w,h,color,raw,frame=true,rec=null,style=null)
  }c.restore();
 }
 // Calculate a common visual block in physical millimetres for preview and print.
-function frameStampLayout70(f,style,hasSub,m){
- const base=f.photoY+f.imgH,A=Math.max(.1,f.h-base),pad=Math.max(3,f.photoX)+(style==='label'?1.4:0),inner=f.w-2*pad;
- const mainSize=(f.w<60?2.25:2.55)*(style==='archive'?.92:style==='cinema'?.85:1),subSize=f.w<60?1.45:1.65;
- const header= ['darkroom','archive','diary'].includes(style)&&A>=10;
- const top=base+(style==='label'?2.6:style==='darkroom'||style==='archive'?2.5:1),bottom=base+A-(style==='label'?2.6:1.15),room=Math.max(.3,bottom-top);
- const gap=Math.max(2.7,mainSize*.9+.85),blockH=hasSub?gap+mainSize*.83:Math.max(4.3,mainSize*1.8);
- const headSize=1.12,headRoom=header?2.25:0,bodyH=Math.min(blockH,Math.max(.3,room-headRoom)),whole=bodyH+headRoom;
- const blockTop=top+Math.max(0,(room-whole)/2)+headRoom,baseline=blockTop+bodyH;
- const maxStampW=Math.min(22,inner*.43),stampH=Math.min(bodyH*m.H/m.bottom,maxStampW*m.H/m.W),stampW=stampH*m.W/m.H;
- const stampX=f.w-pad-stampW,stampY=hasSub?baseline-stampH*m.bottom/m.H:blockTop+(bodyH-stampH)/2;
- return {pad,mainSize,subSize,header,headSize,headerY:blockTop-.65,mainY:hasSub?baseline-Math.min(gap,bodyH*.62):blockTop+bodyH/2+mainSize*.32,subY:baseline,stampX,stampY,stampW,stampH,leftW:Math.max(2,stampX-pad-Math.max(1.8,inner*.045)),right:f.w-pad,baseline,top,bottom,bodyH};
-}
-// V73: watermark and stamp text use the same output-space typography, without the old stamp canvas scaling.
-function frameStampGeometry73(c,f,L,a,t,hasSub,unit){
- const title=a.title,subtitle=a.layout==='standard'?a.subtitle:'',two=!!(title&&subtitle),hasText=!!(title||subtitle);
- const h=L.bodyH*76/74.9,inner=f.w-2*L.pad,maxW=Math.min(22,inner*.43),icon=Math.min(h*.98,5.7),leftInset=.65,rightInset=.75,textGap=.6;
- const mainPx=Math.min(L.mainSize*unit*a.fontScale,h*unit*(two?.43:.56)),subPx=Math.min(L.subSize*unit*a.fontScale,h*unit*.28);
- c.save();c.font=typeCss73(t,'main',mainPx);const tw=title?c.measureText(title).width/unit:0;c.font=typeCss73(t,two?'sub':'main',two?subPx:mainPx);const sw=subtitle?c.measureText(subtitle).width/unit:0;c.restore();
- const w=Math.min(maxW,hasText?icon+leftInset+rightInset+textGap+Math.max(2,tw,sw)+.15:icon+1.3);
- const x=f.w-L.pad-w,y=hasSub?L.subY-h*74.9/76:L.mainY-L.mainSize*.32-h/2;
- return {x,y,w,h,icon:Math.min(icon,w-1.3),title,subtitle,two,hasText,mainPx,subPx,leftW:Math.max(2,x-L.pad-Math.max(1.8,inner*.045)),textGap,leftInset,rightInset};
-}
 function drawFrameStamp73(c,a,G,t,unit,mainInk,subInk){
  const X=G.x*unit,Y=G.y*unit,W=G.w*unit,H=G.h*unit;
- c.save();c.strokeStyle=subInk;c.lineWidth=.085*unit;c.lineJoin='round';c.lineCap='round';c.strokeRect(X+.09*unit,Y+.09*unit,W-.18*unit,H-.18*unit);
- const iconW=G.icon*unit,iconCenter=G.hasText?X+G.leftInset*unit+iconW/2:X+W/2,k=Math.min(iconW/26,H/24);
- c.save();c.translate(iconCenter-12*k,Y+H/2-8*k);c.scale(k,k);c.lineWidth=.74;c.stroke(new Path2D(a.path));c.restore();
+ c.save();c.strokeStyle=subInk;c.lineWidth=.10*unit;c.lineJoin='round';c.lineCap='round';
+ c.strokeRect(X+.09*unit,Y+.09*unit,W-.18*unit,H-.18*unit);
+ const iconW=G.icon*unit,center=G.hasText?X+G.leftInset*unit+iconW/2:X+W/2;
+ const k=Math.min(iconW/26,H/24);
+ c.save();c.translate(center-12*k,Y+H/2-8*k);c.scale(k,k);c.lineWidth=.74;c.stroke(new Path2D(a.path));c.restore();
  if(G.hasText){
-  const divider=X+(G.leftInset+G.icon)*unit;c.beginPath();c.moveTo(divider,Y+.55*unit);c.lineTo(divider,Y+H-.55*unit);c.stroke();
-  const start=divider+G.textGap*unit,end=X+W-G.rightInset*unit,center=(start+end)/2,maxW=end-start;
-  const box=(y,h,size,role)=>({x:start/unit,y:(Y+y*H)/unit,w:maxW/unit,h:h*H/unit,size:size/unit,role,align:'center'});
-  if(G.two){drawAlignedText103(c,G.title,box(.12,.36,G.mainPx,'main'),unit,t,mainInk);drawAlignedText103(c,G.subtitle,box(.53,.35,G.subPx,'sub'),unit,t,subInk);}
-  else drawAlignedText103(c,G.title||G.subtitle,box(.10,.80,G.mainPx,'main'),unit,t,mainInk);
- }c.restore();
+  const divider=G.x+G.leftInset+G.icon;
+  c.beginPath();c.moveTo(divider*unit,Y+.7*unit);c.lineTo(divider*unit,Y+H-.7*unit);c.stroke();
+  const start=divider+G.textGap,w=G.x+G.w-G.rightInset-start;
+  const scale=G.textScale;
+  let y=G.y+(G.h-G.textH*scale)/2;
+  for(const row of G.rows){
+   const h=row.size*1.28*scale;
+   drawAlignedText103(c,row.text,{x:start,y,w,h,size:row.size*scale,role:row.role,align:'center'},
+    unit,t,row.role==='main'?mainInk:subInk);
+   y+=h;
+  }
+ }
+ c.restore();
 }
 function renderTravelSticker83(c,v,color='#9a4138',raw){
  const a=stampValue66(v,raw);c.width=480;c.height=300;const p=c.getContext('2d');p.strokeStyle=color;p.fillStyle=color;p.lineJoin='round';p.lineCap='round';p.lineWidth=5;
@@ -870,10 +915,10 @@ function swatchColor(k){return BORDER_COLORS[k]?.fill||BORDER_COLORS.white.fill;
 // V17 frame / caption style presets
 const FRAME_STYLES={
  classic:{name:'01 经典日期戳',desc:'原始两行拍立得风格'},
- darkroom:{name:'02 复古暗房',desc:'暗房冲印记录感'},
- archive:{name:'03 摄影档案',desc:'档案标签式排版'},
+ darkroom:{name:'02 复古暗房',desc:'衬线标题与细线，适合旅行记录'},
+ archive:{name:'03 摄影档案',desc:'侧边色标与等宽文字'},
  cinema:{name:'04 电影剧照',desc:'底部黑条与居中文字'},
- diary:{name:'05 手账日记',desc:'柔和纸感与手记标题'},
+ diary:{name:'05 手账日记',desc:'手写标题与居中日期'},
  minimal:{name:'06 极简标题',desc:'极简居中，信息克制'},
  label:{name:'07 作品标签',desc:'标签框与标题重点'},
  dateonly:{name:'08 纯日期',desc:'仅突出日期与印戳'}
@@ -884,6 +929,9 @@ function currentFrameStyle(rec){return FRAME_STYLES[rec?.frameStyle]||FRAME_STYL
 
 const FILM_LOOKS={
  original:{name:'原图 / 无滤镜',desc:'保留原始影像',sat:1,contrast:1,bright:1,sepia:0,hue:0,tint:[255,255,255,0],fade:0,vignette:0},
+ mist:{name:'晨雾负片',desc:'淡青暗部 · 柔暖亮部',curve:true,tint:[0,0,0,0]},
+ dusk:{name:'暮色电影',desc:'蓝调暗部 · 琥珀高光',curve:true,tint:[0,0,0,0]},
+ silver:{name:'银影黑白',desc:'中性灰阶 · 细腻亮部',curve:true,tint:[0,0,0,0]},
  warm:{name:'暖金负片',desc:'温暖肤色 · 轻复古',sat:1.10,contrast:1.06,bright:1.035,sepia:.19,hue:-5,tint:[244,166,90,.075],fade:.018,vignette:.16},
  fuji:{name:'日系清透',desc:'清淡绿色 · 柔光',sat:.91,contrast:.92,bright:1.075,sepia:.025,hue:7,tint:[164,219,198,.060],fade:.045,vignette:.07},
  vintage:{name:'复古褪色',desc:'偏暖灰 · 低反差',sat:.78,contrast:.86,bright:1.055,sepia:.18,hue:-3,tint:[235,195,136,.115],fade:.095,vignette:.18},
@@ -897,9 +945,52 @@ const FILM_LOOKS={
  instant:{name:'拍立得暖白',desc:'白边相纸感 · 轻微退色',sat:.96,contrast:.95,bright:1.04,sepia:.07,hue:-2,tint:[255,239,214,.07],fade:.05,vignette:.08},
  nocturne:{name:'夜色蓝调',desc:'夜景友好 · 稍冷偏蓝',sat:1.02,contrast:1.15,bright:.94,sepia:0,hue:14,tint:[92,118,164,.08],fade:0,vignette:.3}
 };
+// Each curve is sampled at 1/8 intervals of display-referred luma. The two
+// chroma offsets vary with luma, keeping midtones separate from the toe and shoulder.
+const printCurves={
+ mist:{steps:[13,40,73,107,141,174,205,231,249],low:[-5,4,6],high:[5,1,-7],sat:.86},
+ dusk:{steps:[7,26,53,87,125,163,199,229,250],low:[-7,1,14],high:[9,1,-9],sat:1.07},
+ silver:{steps:[5,23,54,92,131,169,203,232,249],low:[0,0,0],high:[0,0,0],sat:0}
+};
+const toneTables=new Map();
+function printToneTable(id){
+ if(toneTables.has(id))return toneTables.get(id);
+ const {steps,low,high,sat}=printCurves[id],table=new Float32Array(256*4);
+ for(let i=0;i<256;i++){
+  const u=i/255,q=u*8,j=Math.min(7,Math.floor(q)),t=q-j;
+  const a=steps[j],b=steps[j+1],m=(b-(steps[j-1]??(2*a-b)))/2,n=((steps[j+2]??(2*b-a))-a)/2;
+  const value=a+(b-a)*t*t*(3-2*t)+t*(1-t)*((1-t)*m-t*n);
+  const shadows=(1-u)**2,lights=u*u;
+  for(let k=0;k<3;k++)table[i*4+k]=value+low[k]*shadows+high[k]*lights;
+  table[i*4+3]=sat*(.72+1.12*u*(1-u));
+ }
+ toneTables.set(id,table);
+ return table;
+}
+function applyPrintTone(bytes,id,mix){
+ if(mix<=0)return;
+ const table=printToneTable(id);
+ for(let i=0;i<bytes.length;i+=4){
+  if(!bytes[i+3])continue;
+  const r=bytes[i],g=bytes[i+1],b=bytes[i+2];
+  const y=(54*r+183*g+19*b+128)>>8,j=y*4;
+  const R=table[j],G=table[j+1],B=table[j+2],dr=r-y,dg=g-y,db=b-y;
+  // Reduce chroma as a unit at the edge of the RGB gamut. Never clip just one channel.
+  let s=table[j+3];
+  if(dr)s=Math.min(s,dr>0?(255-R)/dr:-R/dr);
+  if(dg)s=Math.min(s,dg>0?(255-G)/dg:-G/dg);
+  if(db)s=Math.min(s,db>0?(255-B)/db:-B/db);
+  bytes[i]=r+mix*(R+s*dr-r);
+  bytes[i+1]=g+mix*(G+s*dg-g);
+  bytes[i+2]=b+mix*(B+s*db-b);
+ }
+}
+function printTone(rec){
+ return currentLook(rec).curve&&rec.filmStrength!==0?rec.filmPreset:null;
+}
 const lerp=(a,b,t)=>a+(b-a)*t;
 function currentLook(rec){return FILM_LOOKS[rec?.filmPreset]||FILM_LOOKS.original;}
-function filmFilter(rec){const p=currentLook(rec),t=Math.max(0,Math.min(1,(rec?.filmStrength??75)/100));if(p===FILM_LOOKS.original||t===0)return 'none';
+function filmFilter(rec){const p=currentLook(rec),t=Math.max(0,Math.min(1,(rec?.filmStrength??75)/100));if(p===FILM_LOOKS.original||p.curve||t===0)return 'none';
  return `saturate(${(100*lerp(1,p.sat,t)).toFixed(1)}%) contrast(${(100*lerp(1,p.contrast,t)).toFixed(1)}%) brightness(${(100*lerp(1,p.bright,t)).toFixed(1)}%) sepia(${(100*p.sepia*t).toFixed(1)}%) hue-rotate(${(p.hue*t).toFixed(2)}deg)`;
 }
 function numberBadgeText(rec){
@@ -916,7 +1007,7 @@ function parseCubeLut(text,name){let size=0,title='',domainMin=[0,0,0],domainMax
 function lutIndex(lut,r,g,b){return ((b*lut.size+g)*lut.size+r)*3;}
 function sampleLut(lut,r,g,b){const n=lut.size,N=n-1,d=lut.data,lo=lut.domainMin||[0,0,0],hi=lut.domainMax||[1,1,1],norm=(v,i)=>Math.max(0,Math.min(N,(v-lo[i])/(hi[i]-lo[i])*N)),x=norm(r,0),y=norm(g,1),z=norm(b,2),a=Math.floor(x),c=Math.floor(y),e=Math.floor(z),b1=Math.min(N,a+1),d1=Math.min(N,c+1),f=Math.min(N,e+1),tx=x-a,ty=y-c,tz=z-e,i000=lutIndex(lut,a,c,e),i100=lutIndex(lut,b1,c,e),i010=lutIndex(lut,a,d1,e),i110=lutIndex(lut,b1,d1,e),i001=lutIndex(lut,a,c,f),i101=lutIndex(lut,b1,c,f),i011=lutIndex(lut,a,d1,f),i111=lutIndex(lut,b1,d1,f),out=[0,0,0];for(let k=0;k<3;k++)out[k]=lerp(lerp(lerp(d[i000+k],d[i100+k],tx),lerp(d[i010+k],d[i110+k],tx),ty),lerp(lerp(d[i001+k],d[i101+k],tx),lerp(d[i011+k],d[i111+k],tx),ty),tz);return out;}
 function applyLutPixels(c,lut,strength){const t=c.getContext('2d',{willReadFrequently:true}),im=t.getImageData(0,0,c.width,c.height),a=im.data;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,o=sampleLut(lut,r,g,b);a[i]=255*lerp(r,o[0],strength);a[i+1]=255*lerp(g,o[1],strength);a[i+2]=255*lerp(b,o[2],strength);}t.putImageData(im,0,0);return c;}
-function cropLutCanvas(rec,w,h,lut){const c=document.createElement('canvas'),factor=Math.max(1,Number(calibration.scale)||1);c.width=Math.max(1,Math.ceil(PX(w)*factor));c.height=Math.max(1,Math.ceil(PX(h)*factor));if(c.width*c.height>pixelLimit())throw new Error('LUT 画布超出本机限制，请降低输出 PPI。');const t=c.getContext('2d',{willReadFrequently:true}),img=rec.img,nw=img.naturalWidth,nh=img.naturalHeight,deg=rec.rotate||0,q=deg%180!==0,bw=q?nh:nw,bh=q?nw:nh,W=PX(w),H=PX(h),sc=Math.max(W/bw,H/bh)*rec.zoom;t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);return applyLutPixels(c,lut,Math.max(0,Math.min(1,(rec.lutStrength??100)/100)));}
+function cropLutCanvas(rec,w,h,lut){const c=document.createElement('canvas'),factor=Math.max(1,Number(calibration.scale)||1);c.width=Math.max(1,Math.ceil(PX(w)*factor));c.height=Math.max(1,Math.ceil(PX(h)*factor));if(c.width*c.height>pixelLimit())throw new Error('LUT 画布超出本机限制，请降低输出 PPI。');const t=c.getContext('2d',{willReadFrequently:true}),img=rec.img,nw=img.naturalWidth,nh=img.naturalHeight,deg=rec.rotate||0,q=deg%180!==0,bw=q?nh:nw,bh=q?nw:nh,W=PX(w),H=PX(h),sc=Math.max(W/bw,H/bh)*rec.zoom;t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);t.resetTransform();return applyLutPixels(c,lut,Math.max(0,Math.min(1,(rec.lutStrength??100)/100)));}
 function clearLutCache(target){
  const list=target? [target] : records; for(const r of list){ if(!r) continue; r._lutCanvas=null; r._lutSig=''; }
 }
@@ -969,7 +1060,11 @@ function filmAtmosphere(rec,x,y,w,h){const p=currentLook(rec),t=Math.max(0,Math.
  if(p.fade){ctx.fillStyle=`rgba(246,235,216,${(p.fade*t).toFixed(4)})`;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));}
  if(p===FILM_LOOKS.cine){const g=ctx.createLinearGradient(PX(x),PX(y+h),PX(x+w),PX(y));g.addColorStop(0,`rgba(14,88,119,${.055*t})`);g.addColorStop(1,`rgba(255,150,77,${.065*t})`);ctx.fillStyle=g;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));}
  const grain=rec.filmGrain??18;
- if(grain>0){ctx.globalAlpha=.29*t*(grain/100);const pattern=getGrainPattern();if(pattern?.setTransform&&typeof DOMMatrix!=='undefined')pattern.setTransform(new DOMMatrix().scale(renderPpi/300));ctx.fillStyle=pattern;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));ctx.globalAlpha=1;}
+ if(grain>0){ctx.save();ctx.globalAlpha=.29*t*(grain/100);
+  const pattern=getGrainPattern();
+  // Anchor the texture to the image, not the sheet origin.
+  ctx.translate(PX(x),PX(y));ctx.scale(renderPpi/300,renderPpi/300);
+  ctx.fillStyle=pattern;ctx.fillRect(0,0,w*300/25.4,h*300/25.4);ctx.restore();}
  if(p.vignette){const cx=PX(x+w/2),cy=PX(y+h/2);const radius=Math.max(PX(w),PX(h))*.72;
  const g=ctx.createRadialGradient(cx,cy,radius*.24,cx,cy,radius);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.57,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(7,6,4,${(p.vignette*t).toFixed(3)})`);
  ctx.fillStyle=g;ctx.fillRect(PX(x),PX(y),PX(w),PX(h));}
@@ -995,7 +1090,13 @@ function applyGradeTable(a,tab,strength=1){if(strength<=0)return;const n=tab.siz
   for(let k=0;k<3;k++){const c0=lerp(lerp(d[i0+k],d[i1+k],tx),lerp(d[i2+k],d[i3+k],tx),ty),c1=lerp(lerp(d[i4+k],d[i5+k],tx),lerp(d[i6+k],d[i7+k],tx),ty);a[i+k]=lerp(a[i+k],255*lerp(c0,c1,tz),strength);}
  }}
 function gradeCropCanvas(rec,w,h,p,lut){const c=document.createElement('canvas'),factor=Math.max(1,Number(calibration.scale)||1),W=PX(w),H=PX(h);c.width=Math.max(1,Math.ceil(W*factor));c.height=Math.max(1,Math.ceil(H*factor));if(c.width*c.height>pixelLimit()||Math.max(c.width,c.height)>16384)throw new Error('调色画布超出本机限制，请降低输出 PPI。');const t=c.getContext('2d',{willReadFrequently:true}),img=rec.img,nw=img.naturalWidth,nh=img.naturalHeight,deg=((Number(rec.rotate)||0)%360+360)%360,q=deg%180!==0,bw=q?nh:nw,bh=q?nw:nh,sc=Math.max(W/bw,H/bh)*rec.zoom;
- try{t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);const im=t.getImageData(0,0,c.width,c.height),strength=clamp01((rec.lutStrength??100)/100);if(gradeColorActive(p))applyGradeTable(im.data,gradeColorTable(p,null,0));if(lut&&strength>0)applyGradeTable(im.data,lut,strength);t.putImageData(im,0,0);return c;}catch(e){c.width=c.height=1;throw e;}}
+ try{t.scale(c.width/W,c.height/H);t.translate(W/2-(bw*sc-W)*rec.dx/2,H/2-(bh*sc-H)*rec.dy/2);t.scale(rec.flipH?-1:1,rec.flipV?-1:1);t.rotate(deg*Math.PI/180);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';t.drawImage(img,-nw*sc/2,-nh*sc/2,nw*sc,nh*sc);
+ // Pixel operations use backing-store coordinates even on a rotated card.
+ t.resetTransform();
+ const im=t.getImageData(0,0,c.width,c.height),strength=clamp01((rec.lutStrength??100)/100);if(gradeColorActive(p))applyGradeTable(im.data,gradeColorTable(p,null,0));if(lut&&strength>0)applyGradeTable(im.data,lut,strength);
+ const tone=printTone(rec);
+ if(tone)applyPrintTone(im.data,tone,clamp01((rec.filmStrength??75)/100));
+ t.putImageData(im,0,0);return c;}catch(e){c.width=c.height=1;throw e;}}
 
 function makeRecord(i){return {slot:i,file:null,img:null,url:null,fingerprint:null,date:'----.--.--',number:'',archive:false,showNumber:false,numberReplacement:archiveReplacementDefault,stamp66:cleanStamp66(batchStamp66),zoom:1,dx:0,dy:0,rotate:0,autoRotate:true,flipH:false,flipV:false,cardOrient:'auto',filmPreset:'original',filmStrength:75,filmGrain:18,lutId:'',lutStrength:100,adjustments:cleanGrade(),captionMode:'meta',captionText:'',frameTitle:null,metaText:'',frameStyle:'classic',borderColor:'white',fontStyle:'auto',takenAt:'',importOrder:0,exactHash:'',visualHash:'',_lutCanvas:null,_lutSig:''};}
 function ensureRecords(n){while(records.length<n)records.push(makeRecord(records.length));} // Preserve hidden photos when shrinking paper
@@ -1202,8 +1303,8 @@ function buildSlots(){
         <div><label class="fieldlabel">编号</label><input class="textInput" data-number="${i}" value="${safe(r.number)}" placeholder="No.001" ${r.archive===false?'disabled':''}></div>
       </div>
       <div class="line2" style="margin-top:10px">
-        <div><label class="fieldlabel">日期下方显示内容</label><select class="select" data-captionmode="${i}"><option value="meta" ${r.captionMode==='meta'?'selected':''}>自动拍摄参数</option><option value="title" ${r.captionMode==='title'?'selected':''}>自定义短标题</option><option value="film" ${r.captionMode==='film'?'selected':''}>胶片风格名称</option><option value="none" ${r.captionMode==='none'?'selected':''}>留空</option></select></div>
-        <div><label class="fieldlabel">短标题（独立修改）</label><input class="textInput" data-captiontext="${i}" maxlength="48" value="${safe(r.captionText||'')}" placeholder="例如 MEMORY / 夏日 / FRAME"></div>
+        <div><label class="fieldlabel">纪念文字来源</label><select class="select" data-captionmode="${i}"><option value="meta" ${r.captionMode==='meta'?'selected':''}>自动拍摄参数</option><option value="title" ${r.captionMode==='title'?'selected':''}>自定义短标题</option><option value="film" ${r.captionMode==='film'?'selected':''}>胶片风格名称</option><option value="none" ${r.captionMode==='none'?'selected':''}>留空</option></select></div>
+        <div><label class="fieldlabel">自定义纪念文字</label><input class="textInput" data-captiontext="${i}" maxlength="48" value="${safe(r.captionText||'')}" placeholder="例如 MEMORY / 夏日 / FRAME"></div>
       </div>
       <div class="frameTitle103"><label class="fieldlabel" for="frameTitle103-${i}">相框标题（与纪念文字独立）</label><input id="frameTitle103-${i}" class="textInput" data-frametitle="${i}" maxlength="64" value="${safe(styleHeaderText(r,r.frameStyle))}" placeholder="留空不显示标题"><div class="miniBtns"><button class="minor" type="button" data-resetframetitle="${i}">恢复模板标题</button></div><p class="filmNote">自定义标题随照片保存；清空即隐藏，恢复后随样式变化。纯日期版不显示标题。</p></div>
       <div class="footerHint" data-exifinfo="${i}">EXIF: ${safe(r.metaText||'未读取到焦距/光圈；将显示 MEMORY')}</div>
@@ -1248,7 +1349,11 @@ function buildSlots(){
   box.querySelectorAll('[data-date]').forEach(el=>el.addEventListener('input',ev=>{ const r=recordForControl109(ev.target);if(!r)return;r.date=ev.target.value.trim()||'----.--.--'; draw(); }));
   box.querySelectorAll('[data-number]').forEach(el=>el.addEventListener('change',ev=>{ const i=+ev.target.dataset.number, p=parseNumber(ev.target.value); if(p){ records[i].number=p.label; ev.target.value=p.label; } draw(); }));
   box.querySelectorAll('[data-captionmode]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r)return;r.captionMode=el.value;draw();});
-  box.querySelectorAll('[data-captiontext]').forEach(el=>el.oninput=()=>{const r=recordForControl109(el);if(!r)return;r.captionText=el.value;draw();});
+  box.querySelectorAll('[data-captiontext]').forEach(el=>el.oninput=()=>{const r=recordForControl109(el);if(!r)return;r.captionText=el.value;
+   if(el.value.trim()&&r.captionMode!=='title'){
+    r.captionMode='title';el.closest('.slot').querySelector('[data-captionmode]').value='title';
+   }
+   draw();});
   box.querySelectorAll('[data-frametitle]').forEach(el=>el.oninput=()=>{if(archiveBusy())return;const r=recordForControl109(el);if(!r)return;r.frameTitle=cleanFrameTitle103(el.value);draw();});
   box.querySelectorAll('[data-resetframetitle]').forEach(el=>el.onclick=()=>{if(archiveBusy())return;const i=+el.dataset.resetframetitle,r=recordForControl109(el);if(!r)return;r.frameTitle=null;const input=box.querySelector('[data-frametitle="'+i+'"]');if(input)input.value=styleHeaderText(r,r.frameStyle);draw();});
   box.querySelectorAll('[data-framestyle]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r||!setSingleAppearance109(records,selectedPreviewRecord,r,+el.dataset.framestyle,'frameStyle',el.value,archiveBusy()))return;draw();msg(`仅照片 ${records.indexOf(r)+1} 已切换为「${FRAME_STYLES[r.frameStyle].name}」。`);});
@@ -1417,8 +1522,20 @@ function effectivePhotoRotation(rec,w,h,mode){
 }
 function coverImage(rec,x,y,w,h,mode){
  const rotation=effectivePhotoRotation(rec,w,h,mode);if(rotation!==rec.rotate)rec={...rec,rotate:rotation};
- const img=rec.img,nw=img?.naturalWidth||0,nh=img?.naturalHeight||0,lut=findLut(rec.lutId),p=rec.adjustments||cleanGrade();if(nw&&nh&&(gradeActive(p)||(lut&&(rec.lutStrength??100)>0))){const pixelGrade=gradeColorActive(p),hasLut=lut&&(rec.lutStrength??100)>0,c=pixelGrade?gradeCropCanvas(rec,w,h,p,lut):hasLut?cropLutCanvas(rec,w,h,lut):null;if(c){try{ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=filmFilter(rec);ctx.drawImage(c,PX(x),PX(y),PX(w),PX(h));ctx.restore();}finally{c.width=c.height=1;}filmAtmosphere(rec,x,y,w,h);return true;}}
+ const img=rec.img,nw=img?.naturalWidth||0,nh=img?.naturalHeight||0;
  if(!nw||!nh)return false;
+ const lut=findLut(rec.lutId),p=rec.adjustments||cleanGrade();
+ const crop=gradeColorActive(p)||printTone(rec)?gradeCropCanvas(rec,w,h,p,lut):
+  lut&&(rec.lutStrength??100)>0?cropLutCanvas(rec,w,h,lut):null;
+ if(crop){
+  ctx.save();
+  try{
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=filmFilter(rec);
+   ctx.drawImage(crop,PX(x),PX(y),PX(w),PX(h));
+  }finally{ctx.restore();crop.width=crop.height=1;}
+  filmAtmosphere(rec,x,y,w,h);
+  return true;
+ }
  const deg=((Number(rec.rotate)||0)%360+360)%360,quarter=deg===90||deg===270;
  const bw=quarter?nh:nw,bh=quarter?nw:nh;
  const scale=Math.max(PX(w)/bw,PX(h)/bh)*rec.zoom;
@@ -1444,7 +1561,7 @@ function styleSecondLine(rec,style){
  if(rec?.captionMode==='none') return '';
  const caption=printableCaption(rec)||'';
  if(style==='dateonly') return '';
- if(style==='archive') return (caption||'ARCHIVE').toUpperCase();
+ if(style==='archive') return caption||'ARCHIVE';
  if(style==='cinema') return caption||'SCENE';
  if(style==='label') return caption||'LABEL';
  return caption||'MEMORY';
@@ -1457,27 +1574,97 @@ function styleHeaderText(rec,style){
  return ({archive:'PHOTO ARCHIVE',darkroom:'DARKROOM NOTE',cinema:'FRAME',diary:'my little note',label:'WORK LABEL'})[style]||'';
 }
 // Shared millimetre-space layout for every metadata band. Rows are measured by ink bounds.
+// Measure at a fixed em so thumbnails, preview and export choose the same line breaks.
+const graphemeSegmenter=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('zh',{granularity:'grapheme'}):null;
+function bandTextWidth(text,t,size,role){
+ if(!text)return 0;
+ ctx.save();ctx.font=typeCss73(t,role,100,text);
+ const width=ctx.measureText(text).width*size/100;
+ ctx.restore();return width;
+}
+function bandLines(text,t,size,role,w,maxLines=3){
+ const width=bandTextWidth(text,t,size,role);
+ if(width<=w*1.04||!text||w<=0)return [text];
+ const glyphs=graphemeSegmenter?Array.from(graphemeSegmenter.segment(text),x=>x.segment):Array.from(text);
+ const count=Math.min(glyphs.length,maxLines,Math.ceil(width/w)),lines=[];
+ let start=0;
+ for(let left=count;left>1;left--){
+  const target=bandTextWidth(glyphs.slice(start).join(''),t,size,role)/left;
+  let best=Infinity,at=start+1;
+  for(let i=start+1;i<=glyphs.length-left+1;i++){
+   const s=glyphs.slice(start,i).join('');
+   const measured=bandTextWidth(s,t,size,role);
+   let cost=Math.abs(measured-target)+Math.max(0,measured-w)*.6;
+   if(/[A-Za-z0-9]$/.test(s)&&/^[A-Za-z0-9]/.test(glyphs[i]))cost+=size*1.7;
+   if(/[（《「“(]$/.test(s)||/^[，。！？、：；）》」”.,!?)]/.test(glyphs[i]))cost+=size*2;
+   if(cost<best){best=cost;at=i;}
+   if(measured>target+3*size)break;
+  }
+  lines.push(glyphs.slice(start,at).join('').trim());start=at;
+ }
+ lines.push(glyphs.slice(start).join('').trim());
+ return lines.filter(Boolean);
+}
+function stampPlan(f,rec,style,t,inner,room){
+ const v=TRAVEL_STAMPS64[rec?.numberReplacement];
+ if(!v)return null;
+ const mark=stampValue66(v,rec.stamp66,true,rec,style);
+ const title=mark.title,sub=mark.layout==='standard'?mark.subtitle:'';
+ const hasText=!!(title||sub),maxW=Math.min(26,inner*.45),icon=Math.min(5.2,room*.65,maxW*.36);
+ const leftInset=.8,rightInset=.8,textGap=.85;
+ const padding=icon+leftInset+rightInset+textGap;
+ const items=[];
+ if(title)items.push({text:title,role:'main',size:2.05*mark.fontScale});
+ if(sub)items.push({text:sub,role:title?'sub':'main',size:(title?1.5:1.9)*mark.fontScale});
+ const desired=Math.max(2,...items.map(e=>bandTextWidth(e.text,t,e.size,e.role)));
+ const w=hasText?Math.min(maxW,padding+desired+.45):icon+1.9;
+ const rows=items.flatMap(e=>{
+  const lines=bandLines(e.text,t,e.size,e.role,w-padding,3);
+  const widest=Math.max(...lines.map(line=>bandTextWidth(line,t,e.size,e.role)));
+  const size=widest>w-padding?e.size*(w-padding)/widest:e.size;
+  return lines.map(text=>({...e,text,size}));
+ });
+ const textH=rows.reduce((n,e)=>n+e.size*1.28,0);
+ return {mark,w,icon,leftInset,rightInset,textGap,rows,hasText,textH};
+}
 function frameRows103(f,rec,style,hasStamp){
- const base=f.photoY+f.imgH,A=Math.max(0,f.h-base),pad=Math.max(3,f.photoX),inset=style==='label'?1.4:0;
- const x=pad+inset,right=f.w-x,inner=Math.max(0,right-x);
- const top=base+Math.min(A*.18,style==='label'?3:style==='darkroom'||style==='archive'?2.5:1.5),bottom=base+A-Math.min(A*.13,style==='label'?2.8:1.5),room=Math.max(0,bottom-top);
+ const base=f.photoY+f.imgH,A=Math.max(0,f.h-base),pad=Math.max(3,f.photoX);
+ const inset=style==='label'?1.4:0;
+ const x=pad+inset+(style==='archive'?2:0),right=f.w-pad-inset,inner=Math.max(0,right-x);
+ const top=base+Math.min(A*.18,style==='label'?3:style==='darkroom'?2.5:1.5);
+ const bottom=base+A-Math.min(A*.13,style==='label'?2.8:1.5),room=Math.max(0,bottom-top);
+ const t=frameType73(rec,style);
+ const plan=hasStamp?stampPlan(f,rec,style,t,inner,room):null;
+ const stampW=plan?.w||0,gap=plan?Math.min(2,inner*.055):0,w=Math.max(0,inner-stampW-gap);
  const header=styleHeaderText(rec,style),date=String(rec?.date||'----.--.--'),sub=styleSecondLine(rec,style);
- const entries=[],centered=['cinema','diary','minimal','label','dateonly'].includes(style),main=f.w<60?2.3:2.55;
- if(header)entries.push({text:header,size:1.35,role:'sub',ink:'accent'});
- if(centered&&style!=='dateonly'&&sub)entries.push({text:sub,size:2.1,role:'main',ink:'main'});
- entries.push({text:date,size:centered&&style!=='dateonly'?1.5:main,role:centered&&style!=='dateonly'?'sub':'main',ink:centered&&style!=='dateonly'?'soft':'main'});
- if(!centered&&sub)entries.push({text:sub,size:1.55,role:'sub',ink:'soft'});
- const stampW=hasStamp?Math.min(22,inner*.43):0,stampGap=hasStamp?Math.min(2,inner*.055):0,w=Math.max(0,inner-stampW-stampGap);
- const ideal=entries.reduce((n,r)=>n+r.size*1.28,0)+Math.max(0,entries.length-1)*.62,k=Math.min(1,room/Math.max(.01,ideal)),blockH=ideal*k;
+ const centered=['cinema','diary','minimal','label','dateonly'].includes(style);
+ const focus=centered&&!!sub,main=f.w<60?2.3:2.55,entries=[];
+ const add=(text,size,role,ink,wrap=true)=>{
+  const lines=wrap?bandLines(text,t,size,role,w):[text];
+  // Keep all lines of the same field at one type size.
+  const longest=Math.max(...lines.map(line=>bandTextWidth(line,t,size,role)));
+  const fitted=longest>w?size*w/longest:size;
+  for(const [i,line] of lines.entries())entries.push({text:line,size:fitted,role,ink,gap:i ? .14 : .62});
+ };
+ if(header)add(header,style==='classic'?1.35:1.55,'sub','accent');
+ if(focus)add(sub,style==='diary'?2.68:style==='minimal'?2.5:2.32,'main','main');
+ add(date,focus?1.62:main,focus?'sub':'main',focus?'soft':'main',false);
+ if(!centered&&sub)add(sub,style==='classic'?1.55:1.72,'sub','soft');
+ const ideal=entries.reduce((n,r,i)=>n+r.size*1.28+(i?r.gap:0),0);
+ const k=Math.min(1,room/Math.max(.01,ideal)),blockH=ideal*k;
  let y=top+(room-blockH)/2;
- const rows=entries.map(r=>{const h=r.size*1.28*k,v={...r,x,y,w,h,size:r.size*k,align:hasStamp?'left':centered?'center':'left'};y+=h+.62*k;return v;});
- const stampH=Math.min(room,Math.max(blockH,Math.min(5.2,room)),stampW*.95);
- return {base,A,pad,top,bottom,rows,stamp:{x:right-stampW,y:top+(room-stampH)/2,w:stampW,h:stampH}};
+ const rows=entries.map((r,i)=>{
+  if(i)y+=r.gap*k;
+  const h=r.size*1.28*k,v={...r,x,y,w,h,size:r.size*k,align:plan?'left':centered?'center':'left'};
+  y+=h;return v;
+ });
+ const stampH=plan?Math.min(room,Math.max(plan.textH+1.6,plan.icon+1.5,Math.min(blockH,9.5))):0;
+ return {base,A,pad,top,bottom,rows,t,stamp:{...plan,textScale:plan?.textH?Math.min(1,(stampH-1.35)/plan.textH):1,x:right-stampW,y:top+(room-stampH)/2,w:stampW,h:stampH}};
 }
 function drawAlignedText103(c,text,box,unit,t,ink){
  if(!text||box.w<=0||box.h<=0||box.size<=0)return;
  c.save();c.fillStyle=ink;c.textAlign='left';c.textBaseline='alphabetic';
- let px=box.size*unit;const measure=()=>{c.font=typeCss73(t,box.role,px);const m=c.measureText(text);return {left:Number.isFinite(m.actualBoundingBoxLeft)?m.actualBoundingBoxLeft:0,right:Number.isFinite(m.actualBoundingBoxRight)?m.actualBoundingBoxRight:m.width,asc:Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:px*.8,desc:Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:px*.2};};
+ let px=box.size*unit;const measure=()=>{c.font=typeCss73(t,box.role,px,text);const m=c.measureText(text);return {left:Number.isFinite(m.actualBoundingBoxLeft)?m.actualBoundingBoxLeft:0,right:Number.isFinite(m.actualBoundingBoxRight)?m.actualBoundingBoxRight:m.width,asc:Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:px*.8,desc:Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:px*.2};};
  let m=measure();const fit=Math.min(1,box.w*unit/Math.max(.01,m.left+m.right),box.h*unit/Math.max(.01,m.asc+m.desc));if(fit<1){px*=fit*.995;m=measure();}
  const width=m.left+m.right,x=box.x*unit+m.left+(box.align==='center'?Math.max(0,(box.w*unit-width)/2):0),y=box.y*unit+(box.h*unit-m.asc-m.desc)/2+m.asc;
  c.fillText(text,x,y);c.restore();
@@ -1485,22 +1672,20 @@ function drawAlignedText103(c,text,box,unit,t,ink){
 function drawBottomStyleNative(f,rec,style,x,y,native){
  if(f.photoY+f.imgH>=f.h-.05)return;
  if(rec?.img)fontTasks72(resolveStampFont71(cleanStamp66(rec.stamp66),rec,style,true),fontText72(rec));
- const travel=TRAVEL_STAMPS64[rec?.numberReplacement],L=frameRows103(f,rec,style,!!travel),pal=borderPalette(rec),unit=PX(1),t=frameType73(rec,style),main=style==='cinema'?'#f8f3ee':pal.text,soft=style==='cinema'?'#e9e3da':pal.muted,accent=style==='cinema'?soft:pal.accent;
+ const travel=TRAVEL_STAMPS64[rec?.numberReplacement],L=frameRows103(f,rec,style,!!travel),pal=borderPalette(rec),unit=PX(1),t=L.t,main=style==='cinema'?'#f8f3ee':pal.text,soft=style==='cinema'?'#e9e3da':pal.muted,accent=style==='cinema'?soft:pal.accent;
  ctx.save();
  if(native)ctx.translate(PX(x),PX(y));else{ctx.translate(PX(x),PX(y+f.w));ctx.rotate(-Math.PI/2);}
  ctx.beginPath();ctx.rect(0,PX(L.base),PX(f.w),PX(L.A));ctx.clip();
  if(style==='cinema'){ctx.fillStyle=pal.dark?'#121215':'#252326';ctx.fillRect(0,PX(L.base),PX(f.w),PX(L.A));}
- if(style==='darkroom'||style==='archive'){ctx.strokeStyle=pal.line;ctx.lineWidth=PX(.09);ctx.beginPath();ctx.moveTo(PX(L.pad),PX(L.base+Math.min(1.25,L.A*.1)));ctx.lineTo(PX(f.w-L.pad),PX(L.base+Math.min(1.25,L.A*.1)));ctx.stroke();}
+ if(style==='archive'){
+  ctx.fillStyle=pal.accent;ctx.fillRect(PX(L.pad),PX(L.top+.65),PX(.68),PX(L.bottom-L.top-1.3));
+ }
+ if(style==='darkroom'){ctx.strokeStyle=pal.accent;ctx.lineWidth=PX(.09);ctx.beginPath();ctx.moveTo(PX(L.pad),PX(L.base+Math.min(1.25,L.A*.1)));ctx.lineTo(PX(f.w-L.pad),PX(L.base+Math.min(1.25,L.A*.1)));ctx.stroke();}
  if(style==='label'){const margin=Math.min(1.6,L.A*.1);ctx.strokeStyle=pal.accent;ctx.lineWidth=PX(.10);ctx.strokeRect(PX(L.pad),PX(L.base+margin),PX(f.w-2*L.pad),PX(L.A-2*margin));}
  for(const row of L.rows)drawAlignedText103(ctx,row.text,row,unit,t,row.ink==='accent'?accent:row.ink==='soft'?soft:main);
- if(travel&&L.stamp.w>2&&L.stamp.h>1){
-  const a=stampValue66(travel,rec?.stamp66,true,rec,style),title=a.title,subtitle=a.layout==='standard'?a.subtitle:'',hasText=!!(title||subtitle),two=!!(title&&subtitle),h=L.stamp.h,icon=Math.min(5.7,h*.85,L.stamp.w*.4),leftInset=.65,rightInset=.75,textGap=.6;
-  ctx.save();ctx.font=typeCss73(t,'main',Math.min(h*.34,2.2)*unit);const tw=title?ctx.measureText(title).width/unit:0,sw=subtitle?ctx.measureText(subtitle).width/unit:0;ctx.restore();
-  const w=Math.min(L.stamp.w,hasText?icon+leftInset+rightInset+textGap+Math.max(2,tw,sw)+.15:Math.min(h*1.12,L.stamp.w));
-  const G={x:L.stamp.x+L.stamp.w-w,y:L.stamp.y,w,h,icon:Math.min(icon,w-1.3),title,subtitle,two,hasText,leftInset,rightInset,textGap,mainPx:Math.min(h*(two?.34:.48),2.2)*unit*a.fontScale,subPx:Math.min(h*.28,1.55)*unit*a.fontScale};
-  drawFrameStamp73(ctx,a,G,t,unit,main,soft);
- }
+ if(L.stamp.mark&&L.stamp.w>2&&L.stamp.h>1)drawFrameStamp73(ctx,L.stamp.mark,L.stamp,t,unit,main,soft);
  ctx.restore();
+ return L;
 }
 function drawFrame(card,rec,i,cardMode){
  const f=film(), x=card.x, y=card.y, native=(cardMode===f.native), styleKey=currentFrameStyle(rec).name? (rec?.frameStyle||'classic'):'classic';
@@ -2510,7 +2695,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC10-L · 修订 5 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='Instant Film Studio · 版本 100.0-RC10-L · 修订 6 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -2554,8 +2739,65 @@ const clone54=x=>JSON.parse(JSON.stringify(x));
 const defaults54=r=>({filmKey:filmKey,filmPreset:r.filmPreset||'original',filmStrength:r.filmStrength??75,filmGrain:r.filmGrain??18,lutId:r.lutId||'',lutStrength:r.lutStrength??100,adjustments:cleanGrade(r.adjustments),frameStyle:r.frameStyle||'classic',borderColor:r.borderColor||'white',fontStyle:r.fontStyle||'auto',cardOrient:r.cardOrient||'auto',zoom:r.zoom||1,dx:r.dx||0,dy:r.dy||0,rotate:r.rotate||0,autoRotate:false,flipH:!!r.flipH,flipV:!!r.flipV,fit:'contain',margin:8,texts:[],dateStamp:false});
 function validateDigital54(raw,r){const d=defaults54(r),v=raw&&typeof raw==='object'?raw:{};for(const [k,dict] of Object.entries({filmKey:FILMS,filmPreset:FILM_LOOKS,frameStyle:FRAME_STYLES,borderColor:BORDER_COLORS,fontStyle:FONT_STYLES}))if(Object.hasOwn(dict,v[k]))d[k]=v[k];d.cardOrient=['auto','portrait','landscape'].includes(v.cardOrient)?v.cardOrient:d.cardOrient;d.zoom=dClamp(v.zoom,1,2.5,d.zoom);for(const k of ['dx','dy'])d[k]=dClamp(v[k],-1,1,d[k]);d.rotate=[0,90,180,270].includes(Number(v.rotate))?Number(v.rotate):d.rotate;d.autoRotate=false;d.flipH=v.flipH===undefined?d.flipH:!!v.flipH;d.flipV=v.flipV===undefined?d.flipV:!!v.flipV;d.fit=v.fit==='cover'?'cover':'contain';d.margin=dClamp(v.margin,0,24,8);d.filmStrength=dClamp(v.filmStrength,0,100,d.filmStrength);d.filmGrain=dClamp(v.filmGrain,0,100,d.filmGrain);d.lutStrength=dClamp(v.lutStrength,0,100,d.lutStrength);d.lutId=typeof v.lutId==='string'?v.lutId.slice(0,200):d.lutId;d.adjustments=cleanGrade(v.adjustments||d.adjustments);d.dateStamp=v.dateStamp===true;d.texts=(Array.isArray(v.texts)?v.texts:[]).slice(0,12).filter(x=>x&&typeof x.text==='string').map(x=>({text:x.text.slice(0,100),x:dClamp(x.x,.02,.98,.5),y:dClamp(x.y,.02,.98,.85),size:dClamp(x.size,1.5,15,5),opacity:dClamp(x.opacity,10,100,100),font:Object.hasOwn(fonts,x.font)?x.font:'film',color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#ffffff'}));return d;}
 
-function renderPhoto54(c,rr,box){const prev=[cv,ctx,renderPpi,calibration];cv=c.canvas;ctx=c;renderPpi=25.4;calibration={scale:1,dx:0,dy:0,angle:0};try{coverImage(rr,box.x,box.y,box.w,box.h);}finally{[cv,ctx,renderPpi,calibration]=prev;}}
-
+// One small crop per strip. Bake the current framing, grade and LUT just once.
+// Style thumbnails then differ only by the film stock, just like a tap on the strip.
+function makeFilmPreview(r,mode,edge=174){
+ const f=film(),native=mode===f.native;
+ const w=native?f.imgW:f.imgH,h=native?f.imgH:f.imgW;
+ const ppi=edge*25.4/Math.max(w,h);
+ const deg=effectivePhotoRotation(r,w,h,mode);
+ const angle=r.autoRotate?((r.rotate||0)-deg+360)%360:0;
+ const base=document.createElement('canvas');
+ base.width=Math.round(w*ppi/25.4);base.height=Math.round(h*ppi/25.4);
+ const old=[ctx,renderPpi,calibration];
+ try{
+  ctx=base.getContext('2d',{willReadFrequently:true});renderPpi=ppi;
+  calibration={scale:1,dx:0,dy:0,angle:0};
+  coverImage({...r,filmPreset:'original'},0,0,w,h,mode);
+ }finally{[ctx,renderPpi,calibration]=old;}
+ function paint(canvas,key){
+  const rec={...r,filmPreset:key},mix=clamp01((r.filmStrength??75)/100);
+  const quarter=angle%180!==0;
+  canvas.width=quarter?base.height:base.width;
+  canvas.height=quarter?base.width:base.height;
+  const oldCtx=ctx,oldPpi=renderPpi;
+  const c=canvas.getContext('2d');
+  c.save();
+  try{
+   ctx=c;renderPpi=ppi;
+   c.translate(canvas.width/2,canvas.height/2);c.rotate(angle*Math.PI/180);
+   c.translate(-base.width/2,-base.height/2);
+   c.filter=filmFilter(rec);c.drawImage(base,0,0);c.filter='none';
+   if(printTone(rec)){
+    c.save();c.resetTransform();
+    const im=c.getImageData(0,0,canvas.width,canvas.height);
+    applyPrintTone(im.data,key,mix);
+    c.putImageData(im,0,0);c.restore();
+   }
+   filmAtmosphere(rec,0,0,w,h);
+  }finally{ctx=oldCtx;renderPpi=oldPpi;c.restore();}
+ }
+ return {base,paint};
+}
+function recommendFilm(r){
+ const {base}=makeFilmPreview(r,sharedFrameMode(r),48);
+ const pixels=base.getContext('2d').getImageData(0,0,base.width,base.height).data;
+ let n=0,shadow=0,light=0,green=0,chroma=0;
+ for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i+3]<128)continue;
+  const a=pixels[i],b=pixels[i+1],c=pixels[i+2],y=gradeLuma(a,b,c);
+  n++;if(y<65)shadow++;if(y>210)light++;
+  if(b>a+12&&b>c+5)green++;
+  chroma+=Math.max(a,b,c)-Math.min(a,b,c);
+ }
+ base.width=base.height=1;
+ if(n&&chroma/n<9)return ['silver',100,'画面色彩较少，突出明暗层次'];
+ if(shadow>n*.4&&light<n*.18)return ['mist',60,'暗部较多，轻提阴影'];
+ if(shadow>n*.16&&light>n*.12)return ['dusk',65,'明暗反差大，分开冷暖层次'];
+ if(green>n*.24)return ['forest',65,'绿色较多，柔化植被色彩'];
+ if(light>n*.3)return ['mist',80,'亮部较多，柔化高光'];
+ return ['warm',65,'中间调为主，保留暖色细节'];
+}
 let favorite54=[],presets54=[];try{favorite54=JSON.parse(testStorage86.getItem('ifs_digital_favorites54')||'[]').filter(x=>Object.hasOwn(FILM_LOOKS,x));presets54=JSON.parse(testStorage86.getItem('ifs_digital_presets54')||'[]').filter(x=>x&&typeof x.name==='string'&&x.style&&typeof x.style==='object').slice(0,12);}catch(e){}
 function persist54(){try{testStorage86.setItem('ifs_digital_favorites54',JSON.stringify(favorite54));testStorage86.setItem('ifs_digital_presets54',JSON.stringify(presets54));return true;}catch(e){return false;}}
 
@@ -2565,11 +2807,11 @@ function initPrint55(){
  const range=(id,min,max,step,value,label)=>`<label class="fieldlabel" for="${id}">${label}<output id="${id}V"></output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`;
  const sel=(id,label,opts='')=>`<label class="fieldlabel" for="${id}">${label}</label><select id="${id}" class="select">${opts}</select>`;
  const btn=(id,label)=>`<button type="button" class="minor" id="${id}">${label}</button>`;
- const panel=document.createElement('section');panel.id='pColor55';panel.className='tool54 printColor55';panel.innerHTML=`<p class="filmNote">缩略图取自当前照片，按住对比可查看原图。</p><div class="drow">${btn('pCompare54','按住对比原图')}${btn('pRecommend54','推荐风格')}${btn('pFav54','收藏当前滤镜')}</div><label class="checkbox"><input type="checkbox" id="pOnlyFav54">仅显示收藏</label><div id="pFilmThumbs54" class="thumbs54"></div>${range('pStrength54',0,100,1,75,'滤镜强度')}${range('pGrain54',0,100,1,18,'胶片颗粒')}<h3>基础调色</h3>${Object.entries(GRADE_FIELDS).map(([k,[label,min,max,step]])=>range('pGrade54-'+k,min,max,step,0,label).replace('id="pGrade54-'+k+'V"','id="pGrade54V-'+k+'"')).join('')}<h3>已导入 LUT</h3>${sel('pLut54','LUT 选择')}${range('pLutStrength54',0,100,1,100,'LUT 强度')}<div class="drow">${btn('pLutImport54','导入 LUT')}${btn('pColorReset54','重置打印色彩')}</div><h3>自定义风格</h3>${sel('pPreset54','本机风格')}<div class="drow">${btn('pPresetSave54','保存当前风格')}${btn('pPresetApply54','套用')}${btn('pPresetDelete54','删除')}</div>`;
+ const panel=document.createElement('section');panel.id='pColor55';panel.className='tool54 printColor55';panel.innerHTML=`<div class="drow filmActions">${btn('pCompare54','按住看原图')}${btn('pRecommend54','推荐风格')}${btn('pFav54','收藏')}</div><div class="filmStripHead"><strong id="pLook54"></strong><label class="checkbox"><input type="checkbox" id="pOnlyFav54">仅收藏</label>${btn('pExpand54','展开全部')}</div><div id="pFilmThumbs54" class="thumbs54" role="group" aria-label="选择胶片风格"></div><p id="filmRecipe" class="filmNote"></p>${range('pStrength54',0,100,1,75,'滤镜强度')}${range('pGrain54',0,100,1,18,'胶片颗粒')}<h3>基础调色</h3>${Object.entries(GRADE_FIELDS).map(([k,[label,min,max,step]])=>range('pGrade54-'+k,min,max,step,0,label).replace('id="pGrade54-'+k+'V"','id="pGrade54V-'+k+'"')).join('')}<h3>已导入 LUT</h3>${sel('pLut54','LUT 选择')}${range('pLutStrength54',0,100,1,100,'LUT 强度')}<div class="drow">${btn('pLutImport54','导入 LUT')}${btn('pColorReset54','重置打印色彩')}</div><h3>自定义风格</h3>${sel('pPreset54','本机风格')}<div class="drow">${btn('pPresetSave54','保存当前风格')}${btn('pPresetApply54','套用')}${btn('pPresetDelete54','删除')}</div>`;
  const p=id=>$('#p'+id+'54'),root=$('#flowEdit'),scroll=$('#workflowScroll');root.append(panel);
  const note=document.createElement('p');note.className='filmNote';note.textContent='颗粒随胶片滤镜及其强度生效。个人风格保存在本机。';panel.append(note);
  const batch=document.createElement('button');batch.type='button';batch.id='pApplyAll55';batch.className='primary';batch.textContent='将当前打印色彩应用到全部照片';panel.append(batch);
- const status=document.createElement('p');status.className='filmNote';status.setAttribute('role','status');panel.append(status);const say=s=>status.textContent=s;
+ const status=document.createElement('p');status.className='filmNote';status.setAttribute('role','status');$('#filmRecipe').after(status);status.classList.add('filmFeedback');const say=s=>status.textContent=s;
  const style=document.createElement('style');style.textContent=`body #workflowScroll[data-step47=color] #flowEdit>:not(h2):not(#pColor55){display:none!important}body #workflowScroll[data-step47=color] #pColor55{display:block!important}#pColor55 .drow{display:flex;flex-wrap:wrap;gap:6px}#pColor55 .drow>*{flex:1 1 110px;min-width:0}#pColor55 button:disabled{opacity:.45}#pApplyAll55{width:100%;margin-top:10px}`;document.head.append(style);
  const active=()=>scroll.dataset.step47==='color';const target=()=>selectedPreviewRecord?.img?selectedPreviewRecord:null;
  const keys=['filmPreset','filmStrength','filmGrain','lutId','lutStrength','adjustments'];const getStyle=r=>clone54(Object.fromEntries(keys.map(k=>[k,r[k]])));const reset={filmPreset:'original',filmStrength:75,filmGrain:18,lutId:'',lutStrength:100};
@@ -2577,14 +2819,85 @@ function initPrint55(){
  const oldFrame=drawFrame;drawFrame=function(card,r,i,mode){return oldFrame(card,compared&&r===compared?{...r,...reset,filmStrength:0,filmGrain:0,adjustments:cleanGrade()}:r,i,mode);};
  function compare(on){const r=target();if(!r||archiveBusy()||!active())return;compared=on?r:null;try{draw();}finally{compared=null;}p('Compare').setAttribute('aria-pressed',String(on));}
  const cp=p('Compare');cp.onpointerdown=e=>{if(!target()||archiveBusy())return;cp.setPointerCapture(e.pointerId);compare(true);};cp.onpointerup=cp.onpointercancel=cp.onlostpointercapture=()=>compare(false);cp.onkeydown=e=>{if(e.key===' '&&!e.repeat){e.preventDefault();compare(true);}};cp.onkeyup=e=>{if(e.key===' '){e.preventDefault();compare(false);}};cp.onblur=()=>{if(cp.getAttribute('aria-pressed')==='true')compare(false);};
- function mutate(fn,finish=true){const r=target();if(!r||archiveBusy())return;fn(r);if(finish){buildSlots();gradeSyncControls(true);draw();}else{refresh();gradeScheduleDraw();}}
- function thumbs(r){const f=p('OnlyFav').checked,sig=JSON.stringify([favorite54,f]);const box=p('FilmThumbs');if(thumbFile!==r.file||thumbSig!==sig){thumbFile=r.file;thumbSig=sig;box.replaceChildren();for(const [k,look] of Object.entries(FILM_LOOKS)){if(f&&!favorite54.includes(k))continue;const b=document.createElement('button');b.type='button';b.className='thumb54';b.dataset.look=k;const c=document.createElement('canvas');c.width=100;c.height=76;try{renderPhoto54(c.getContext('2d'),{...r,filmPreset:k,filmStrength:75,filmGrain:0,lutId:'',adjustments:cleanGrade(),zoom:1,dx:0,dy:0,rotate:0,autoRotate:false,flipH:false,flipV:false},{x:0,y:0,w:100,h:76});}catch(e){c.getContext('2d').drawImage(r.img,0,0,100,76);}const label=document.createElement('span');label.textContent=look.name;b.append(c,label);b.onclick=()=>mutate(x=>x.filmPreset=k);box.append(b);}if(!box.children.length)box.textContent='暂无收藏，请关闭仅显示收藏。';}for(const b of box.querySelectorAll('button')){b.setAttribute('aria-pressed',String(b.dataset.look===r.filmPreset));b.disabled=archiveBusy();}}
- function refresh(){if(!active())return;const r=target();for(const el of panel.querySelectorAll('button,select,input'))el.disabled=!r||archiveBusy();if(!r){p('FilmThumbs').replaceChildren();thumbFile=null;say('请先导入并选择照片。');return;}for(const [id,k] of [['Strength','filmStrength'],['Grain','filmGrain'],['LutStrength','lutStrength']]){const v=r[k]??reset[k];if(document.activeElement!==p(id))p(id).value=v;$('#p'+id+'54V').textContent=v+'%';}for(const k of Object.keys(GRADE_FIELDS)){const v=r.adjustments?.[k]??0,el=$('#pGrade54-'+k);if(document.activeElement!==el)el.value=v;$('#pGrade54V-'+k).textContent=k==='exposure'?Number(v).toFixed(1):v;}
- const ls=JSON.stringify(loadedLuts.map(x=>[x.id,x.name,x.favorite]));if(lutSig!==ls){lutSig=ls;p('Lut').innerHTML=lutSelectOptions(r.lutId);}p('Lut').value=findLut(r.lutId)?r.lutId:'';if(r.lutId&&!findLut(r.lutId))say('当前风格引用的 LUT 尚未导入，请重新导入或选择其他 LUT。');p('Fav').textContent=favorite54.includes(r.filmPreset)?'取消收藏':'收藏当前滤镜';const ps=JSON.stringify(presets54);if(ps!==presetSig){presetSig=ps;const value=p('Preset').value;p('Preset').replaceChildren(new Option('选择已保存风格',''),...presets54.map((x,i)=>new Option(x.name,String(i))));p('Preset').value=value;}batch.disabled=archiveBusy()||records.filter(x=>x.img).length<2;if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;if(active()&&target())thumbs(target());});}}
+ function mutate(fn,finish=true){const r=target();if(!r||archiveBusy())return;fn(r);if(finish){buildSlots();gradeSyncControls(true);draw();}else{refresh(false);gradeScheduleDraw();}}
+ const strip=p('FilmThumbs'),expand=p('Expand'),title=p('Look');
+ expand.setAttribute('aria-controls',strip.id);
+ expand.setAttribute('aria-expanded','false');
+ function revealActive(){
+  const b=strip.querySelector('[aria-pressed=true]');
+  if(!b||strip.classList.contains('expandedFilm'))return;
+  if(b.offsetLeft<strip.scrollLeft||b.offsetLeft+b.offsetWidth>strip.scrollLeft+strip.clientWidth)
+   strip.scrollLeft=Math.max(0,b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2);
+ }
+ expand.onclick=()=>{
+  const open=strip.classList.toggle('expandedFilm');
+  expand.textContent=open?'收起':'展开全部';
+  expand.setAttribute('aria-expanded',String(open));
+  if(!open)revealActive();
+ };
+ function thumbs(r){
+  const only=p('OnlyFav').checked,mode=sharedFrameMode(r);
+  const sig=JSON.stringify([filmKey,mode,r.zoom,r.dx,r.dy,r.autoRotate,r.rotate,r.flipH,r.flipV,
+   r.filmStrength,r.filmGrain,r.adjustments,r.lutId,r.lutStrength,!!findLut(r.lutId),only,only?favorite54:[]]);
+  const rebuild=thumbFile!==r.url||thumbSig!==sig;
+  const selected=strip.querySelector('[aria-pressed=true]')?.dataset.look;
+  if(rebuild){
+   const options=Object.entries(FILM_LOOKS).filter(([k])=>!only||favorite54.includes(k));
+   const keys=options.map(([k])=>k).join(',');
+   if(strip.dataset.keys!==keys){
+    strip.replaceChildren();strip.dataset.keys=keys;
+    for(const [key,look] of options){
+     const b=document.createElement('button');b.type='button';b.className='thumb54';b.dataset.look=key;
+     const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');
+     const label=document.createElement('span');label.textContent=key==='original'?'无滤镜':look.name;
+     b.append(c,label);b.onclick=()=>mutate(x=>{x.filmPreset=key;say('');});
+     strip.append(b);
+    }
+    if(!options.length)strip.textContent='尚无收藏。先选一款滤镜，再点收藏。';
+   }
+   expand.hidden=options.length<4;
+   let sample;
+   try{
+    if(options.length){
+     sample=makeFilmPreview(r,mode);
+     for(const b of strip.querySelectorAll('button')){
+      const canvas=b.querySelector('canvas');
+      sample.paint(canvas,b.dataset.look);canvas.hidden=false;
+     }
+    }
+    thumbFile=r.url;thumbSig=sig;
+   }catch(error){
+    for(const c of strip.querySelectorAll('canvas'))c.hidden=true;
+    say('缩略图暂时不可用，可点名称查看大图。');
+   }finally{if(sample)sample.base.width=sample.base.height=1;}
+  }
+  for(const b of strip.querySelectorAll('button')){
+   b.setAttribute('aria-pressed',String(b.dataset.look===r.filmPreset));
+   b.disabled=archiveBusy();
+  }
+  if(rebuild||selected!==r.filmPreset)revealActive();
+ }
+ let statusOwner=null;
+ function refresh(paint=true){
+  if(!active())return;
+  const r=target();
+  if(statusOwner!==r?.url){say('');statusOwner=r?.url;}
+  const look=currentLook(r);
+  title.textContent=r?.filmPreset==='original'?'无滤镜':look.name;
+  $('#filmRecipe').textContent=!r?'':r.filmPreset==='original'?'保留当前调色与 LUT。左右滑动可换滤镜。':
+   !r.filmStrength?'滤镜强度为 0，拖动滑块可显示效果。':look.desc;
+  for(const el of panel.querySelectorAll('button,select,input'))el.disabled=!r||archiveBusy();if(!r){p('FilmThumbs').replaceChildren();thumbFile=null;say('请先导入并选择照片。');return;}for(const [id,k] of [['Strength','filmStrength'],['Grain','filmGrain'],['LutStrength','lutStrength']]){const v=r[k]??reset[k];if(document.activeElement!==p(id))p(id).value=v;$('#p'+id+'54V').textContent=v+'%';}for(const k of Object.keys(GRADE_FIELDS)){const v=r.adjustments?.[k]??0,el=$('#pGrade54-'+k);if(document.activeElement!==el)el.value=v;$('#pGrade54V-'+k).textContent=k==='exposure'?Number(v).toFixed(1):v;}
+ const ls=JSON.stringify(loadedLuts.map(x=>[x.id,x.name,x.favorite]));if(lutSig!==ls){lutSig=ls;p('Lut').innerHTML=lutSelectOptions(r.lutId);}p('Lut').value=findLut(r.lutId)?r.lutId:'';if(r.lutId&&!findLut(r.lutId))say('当前风格引用的 LUT 尚未导入，请重新导入或选择其他 LUT。');p('Fav').textContent=favorite54.includes(r.filmPreset)?'已收藏':'收藏';p('Fav').setAttribute('aria-pressed',String(favorite54.includes(r.filmPreset)));const ps=JSON.stringify(presets54);if(ps!==presetSig){presetSig=ps;const value=p('Preset').value;p('Preset').replaceChildren(new Option('选择已保存风格',''),...presets54.map((x,i)=>new Option(x.name,String(i))));p('Preset').value=value;}batch.disabled=archiveBusy()||records.filter(x=>x.img).length<2;if(paint&&!queued){queued=true;requestAnimationFrame(()=>{queued=false;if(active()&&target())thumbs(target());});}}
  for(const [id,k] of [['Strength','filmStrength'],['Grain','filmGrain'],['LutStrength','lutStrength']]){p(id).oninput=e=>mutate(r=>r[k]=Number(e.target.value),false);p(id).onchange=()=>mutate(()=>{});}
  for(const k of Object.keys(GRADE_FIELDS)){const el=$('#pGrade54-'+k);el.oninput=e=>mutate(r=>{r.adjustments=cleanGrade(r.adjustments);r.adjustments[k]=Number(e.target.value);},false);el.onchange=()=>mutate(()=>{});}
  p('Lut').onchange=e=>mutate(r=>r.lutId=e.target.value);p('LutImport').onclick=()=>$('#lutUpload').click();p('ColorReset').onclick=()=>mutate(r=>Object.assign(r,reset,{adjustments:cleanGrade()}));
- p('Recommend').onclick=()=>{const r=target();if(!r)return;const c=document.createElement('canvas');c.width=c.height=16;const t=c.getContext('2d');t.drawImage(r.img,0,0,16,16);let R=0,G=0,B=0;const a=t.getImageData(0,0,16,16).data;for(let i=0;i<a.length;i+=4){R+=a[i];G+=a[i+1];B+=a[i+2];}R/=256;G/=256;B/=256;mutate(x=>{x.filmPreset=(R+G+B)/3<85?'nocturne':G>R+8?'forest':R>B+18?'warm':B>R+10?'fuji':'instant';x.filmStrength=75;});say('已按平均亮度和色彩推荐风格，可继续调整。');};
+ p('Recommend').onclick=()=>{
+  const r=target();if(!r||archiveBusy())return;
+  const [style,strength,why]=recommendFilm(r);
+  p('OnlyFav').checked=false;
+  mutate(x=>{x.filmPreset=style;x.filmStrength=strength;});
+  say(why+'。已套用'+FILM_LOOKS[style].name+' '+strength+'%。');
+ };
  p('OnlyFav').onchange=refresh;p('Fav').onclick=()=>{const r=target();if(!r||archiveBusy())return;favorite54=favorite54.includes(r.filmPreset)?favorite54.filter(k=>k!==r.filmPreset):[...favorite54,r.filmPreset];say(persist54()?'收藏已更新':'本机存储不可用，收藏仅本次有效');refresh();};
  p('PresetSave').onclick=()=>{const r=target();if(!r||archiveBusy())return;const name=prompt('风格名称（最多24字）');if(!name?.trim())return;const item={name:name.trim().slice(0,24),style:getStyle(r)};presets54=[item,...presets54.filter(x=>x.name!==item.name)].slice(0,12);const ok=persist54();refresh();p('Preset').value='0';say((ok?'风格已保存至本机':'本机存储不可用，风格仅本次有效')+(r.lutId?'；请收藏所用 LUT 或保存完整项目，防止下次缺失。':''));};
  p('PresetApply').onclick=()=>{const i=p('Preset').value,item=i===''?null:presets54[Number(i)];if(!item)return;if(item.style.lutId&&!findLut(item.style.lutId)){say('风格所需 LUT 未导入，未套用。');return;}mutate(r=>{const v=validateDigital54({...defaults54(r),...item.style},r);for(const k of keys)r[k]=v[k];});say('已套用至当前实体打印照片。');};
@@ -3009,18 +3322,34 @@ function initCanvasUX82(){
  $('.context76').after(hint);
  const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字，下一步可统一相框与印戳字体。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再编辑相框标题、日期与纪念文字，最后统一字体。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
  function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=['idle','copy','more','output','all'].includes(k)||!root.classList.contains('hasPhoto76');const target=nextPrintTool106(k);next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'文字 →',font:'字体 →',output:'打印 →'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
- // V78: real font samples + frame samples drawn through the actual frame metadata renderer.
- const previewed=new WeakSet();
+ // Both banks show the selected photo's actual print band, including the stamp.
  function visualSelect(el,kind){
-  if(!el||previewed.has(el))return;previewed.add(el);const bank=node('div','visualBank82 '+(kind==='font'?'fontBank82':'frameBank82'));bank.setAttribute('role','group');bank.setAttribute('aria-label',kind==='font'?'选择文字字体':'选择相框样式');
-  for(const opt of el.options){const key=opt.value,b=button('',()=>{if(archiveBusy()||el.disabled||!el.isConnected||(!el.id&&!recordForControl109(el)))return;el.value=key;el.dispatchEvent(new Event(el.id?'input':'change',{bubbles:true}));mark();},'visualChoice82');b.dataset.value82=key;
-   if(kind==='font'){const sample=node('span','fontSample82','山间 12.03');const resolved=key==='auto'?resolveStampFont71(cleanStamp66({}),{fontStyle:'auto'},selectedPreviewRecord?.frameStyle,true):key;sample.style.fontFamily=FONT_FAMILIES[resolved]||FONT_FAMILIES.mono;sample.style.fontWeight=handwriting104(resolved)?400:600;b.append(sample);b.addEventListener('pointerenter',()=>fontTasks72(resolved,'山间 12.03'));if(key===el.value)fontTasks72(resolved,'山间 12.03');else if(typeof IntersectionObserver!=='undefined'){const watch=new IntersectionObserver(entries=>{if(!b.isConnected||entries.some(e=>e.isIntersecting)){watch.disconnect();if(b.isConnected)fontTasks72(resolved,'山间 12.03');}});watch.observe(b);}}
-   else{const c=node('canvas','frameSample82');c.width=148;c.height=196;const f={w:54,h:72,photoX:4,photoY:5,imgW:46,imgH:49,native:'portrait'},sc=c.width/f.w,t=c.getContext('2d'),rr={date:'2026.12.03',captionMode:'title',captionText:'山间',numberReplacement:'none',frameStyle:key,borderColor:'white',fontStyle:'auto'};
-    t.fillStyle='#f8f5ee';t.fillRect(0,0,c.width,c.height);t.fillStyle='#89978b';t.fillRect(4*sc,5*sc,46*sc,49*sc);t.fillStyle='#657d70';t.beginPath();t.moveTo(4*sc,54*sc);t.lineTo(25*sc,17*sc);t.lineTo(50*sc,54*sc);t.fill();
-    const old=[ctx,renderPpi,calibration];ctx=t;renderPpi=sc*25.4;calibration={scale:1,dx:0,dy:0,angle:0};try{drawBottomStyleNative(f,rr,key,0,0,true);}finally{[ctx,renderPpi,calibration]=old;}b.append(c);}
-   b.append(node('span','visualLabel82',opt.textContent.replace(/^\d+\s*/,'')));bank.append(b);}
-  function mark(){for(const b of bank.children)b.setAttribute('aria-pressed',String(b.dataset.value82===el.value));}
-  el.classList.add('visualNative82');el.tabIndex=-1;el.setAttribute('aria-hidden','true');el.after(bank);el.addEventListener('change',mark);el.addEventListener('input',mark);mark();
+  if(!el)return;
+  let bank=el.nextElementSibling;
+  if(!bank?.classList.contains('visualBank82')){
+   bank=node('div','visualBank82 '+(kind==='font'?'fontBank82':'frameBank82'));
+   bank.setAttribute('role','group');bank.setAttribute('aria-label',kind==='font'?'选择文字字体':'选择相框样式');
+   for(const opt of el.options){
+    const key=opt.value,b=button('',()=>{
+     if(archiveBusy()||el.disabled||!el.isConnected||!recordForControl109(el))return;
+     el.value=key;el.dispatchEvent(new Event('change',{bubbles:true}));
+    },'visualChoice82');
+    b.dataset.value82=key;
+    const sample=node('canvas','bandChoice');
+    sample.setAttribute('aria-hidden','true');
+    b.append(sample,node('span','visualLabel82',opt.textContent.replace(/^\d+\s*/,'')));
+    bank.append(b);
+   }
+   el.classList.add('visualNative82');el.tabIndex=-1;el.setAttribute('aria-hidden','true');el.after(bank);
+  }
+  const r=selectedPreviewRecord;
+  if(!r?.img)return;
+  for(const b of bank.children){
+   const key=b.dataset.value82;
+   b.disabled=archiveBusy()||el.disabled;
+   b.setAttribute('aria-pressed',String(key===el.value));
+   renderBandSample(b.querySelector('canvas'),{...r,[kind==='font'?'fontStyle':'frameStyle']:key});
+  }
  }
  function visualRefresh(){
   const k=scroll.dataset.tool76;
@@ -3582,25 +3911,67 @@ function initMobilePreview108(){
 }
 initMobilePreview108();
 
+// Render only the physical caption area. No placeholder photograph, no second layout engine.
+function renderBandSample(canvas,r,width=432){
+ const f=film(),base=f.photoY+f.imgH,height=f.h-base;
+ canvas.hidden=height<.05||!r?.img;
+ if(canvas.hidden)return null;
+ const key=JSON.stringify([filmKey,width,r.frameStyle,r.borderColor,r.fontStyle,r.frameTitle,r.date,
+  r.numberReplacement,r.stamp66,printableCaption(r),frameType73(r,r.frameStyle).family]);
+ if(canvas.bandKey===key)return canvas.bandPlan;
+ const oldCtx=ctx,oldPpi=renderPpi;
+ canvas.width=width;canvas.height=Math.ceil(height*width/f.w);
+ ctx=canvas.getContext('2d');renderPpi=25.4*width/f.w;
+ try{
+  ctx.fillStyle=borderPalette(r).fill;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  const L=drawBottomStyleNative(f,r,r.frameStyle,0,-base,true);
+  canvas.bandKey=key;canvas.bandPlan=L;
+  return L;
+ }finally{ctx=oldCtx;renderPpi=oldPpi;}
+}
+function bandHint(L,tool,r){
+ if(!L)return '无边框相纸不印文字和印戳。可在相框中更换相纸规格。';
+ if(tool==='text'&&r.frameStyle==='dateonly')return '纯日期版式不显示标题和纪念文字，切换版式可恢复显示。';
+ if(L.rows.some(row=>row.size<1.25)||L.stamp.rows?.some(row=>row.size*L.stamp.textScale<1.25))
+  return '部分文字印出来会很小。建议缩短标题或印戳文字，或换用更宽的相纸。';
+ return '';
+}
 function initFrameEditor110(){
  const scroll=$('#workflowScroll'),filmPanel=$('#filmPriority46'),context=scroll?.querySelector('.context76');if(!context||!filmPanel)return;
  const n=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
  const panel=n('section','frameEditor110'),status=n('p','filmNote'),warning=n('p','filmNote'),styleTitle=n('h3','','相框样式（当前照片）'),bank=n('div','frameBank110'),colorTitle=n('h3','','边框颜色（当前照片）'),colors=n('div','colorBank110'),desc=n('p','filmNote'),copy=n('button','minor','复制相框和边框颜色…');panel.id='frameEditor110';panel.hidden=true;status.setAttribute('role','status');warning.setAttribute('role','status');copy.type='button';
+ const detailBand=n('div','bandLoupe'),zoom=n('canvas'),advice=n('p','filmNote');
+ detailBand.hidden=true;zoom.setAttribute('aria-label','当前成品文字与印戳放大预览');
+ advice.setAttribute('role','status');detailBand.append(zoom,advice);
  let bound=null;const buttons=[],colorButtons=[];
  function change(key,value){if(!bound||bound!==selectedPreviewRecord||archiveBusy())return;if(!changeFrame110(records,bound,key,value))return;draw();msg('仅修改当前照片的'+(key==='frameStyle'?'相框样式':'边框颜色')+'。');}
- for(const [key,v] of Object.entries(FRAME_STYLES)){const b=n('button','frameChoice110');b.type='button';b.dataset.frame110=key;const c=n('canvas');c.width=108;c.height=144;const F={w:54,h:72,photoX:4,photoY:5,imgW:46,imgH:49,native:'portrait'},sc=2,t=c.getContext('2d'),r={date:'2026.12.08',captionMode:'title',captionText:'山间',numberReplacement:'none',frameStyle:key,borderColor:'white',fontStyle:'auto'};
-  t.fillStyle='#f8f5ee';t.fillRect(0,0,108,144);t.fillStyle='#89978b';t.fillRect(8,10,92,98);t.fillStyle='#657d70';t.beginPath();t.moveTo(8,108);t.lineTo(50,34);t.lineTo(100,108);t.fill();const old=[ctx,renderPpi,calibration];ctx=t;renderPpi=sc*25.4;calibration={scale:1,dx:0,dy:0,angle:0};try{drawBottomStyleNative(F,r,key,0,0,true);}finally{[ctx,renderPpi,calibration]=old;}
+ for(const [key,v] of Object.entries(FRAME_STYLES)){const b=n('button','frameChoice110');b.type='button';b.dataset.frame110=key;const c=n('canvas');
+  c.setAttribute('aria-hidden','true');
   b.append(c,n('span','',v.name.replace(/^\d+\s*/,'')));b.onclick=()=>change('frameStyle',key);bank.append(b);buttons.push(b);
  }
  for(const [key,v] of Object.entries(BORDER_COLORS)){const b=n('button','colorChoice110');b.type='button';b.dataset.color110=key;const swatch=n('span','swatch110');swatch.style.background=v.fill;swatch.setAttribute('aria-hidden','true');b.append(swatch,n('span','',v.name));b.onclick=()=>change('borderColor',key);colors.append(b);colorButtons.push(b);}
- const detail=n('details','filmSpec110'),summary=n('summary','','整批相纸规格（独立于相框样式）');detail.append(summary);detail.addEventListener('toggle',()=>{if(detail.open){const inner=filmPanel.querySelector('details');if(inner)inner.open=true;}});panel.append(status,warning,styleTitle,bank,desc,colorTitle,colors,copy,detail);context.after(panel);
+ const detail=n('details','filmSpec110'),summary=n('summary','','整批相纸规格（独立于相框样式）');detail.append(summary);detail.addEventListener('toggle',()=>{if(detail.open){const inner=filmPanel.querySelector('details');if(inner)inner.open=true;}});panel.append(status,warning,styleTitle,bank,desc,colorTitle,colors,copy,detail);context.after(panel,detailBand);
  // Move the existing specification selector (including its existing event handlers) into the frame panel only while editing.
  const anchor=document.createComment('film specification home');filmPanel.before(anchor);
  function sync(){const active=scroll.dataset.tool76==='frame',src=selectedPreviewRecord,loaded=records.filter(r=>r.img);panel.hidden=!active;if(active&&filmPanel.parentNode!==detail)detail.append(filmPanel);else if(!active&&filmPanel.parentNode===detail)anchor.after(filmPanel);
+  const tool=scroll.dataset.tool76;
+  detailBand.hidden=!src?.img||!['text','frameText','font','stamp'].includes(tool);
+  if(!detailBand.hidden){
+   const L=renderBandSample(zoom,src,1080);
+   advice.textContent=bandHint(L,tool,src);advice.hidden=!advice.textContent;
+  }
   if(!active){bound=null;return;}
   if(bound!==src)detail.open=false;bound=src?.img&&records.includes(src)?src:null;const noBand=film().photoY+film().imgH>=film().h-.05,busy=archiveBusy();
+  if(noBand&&panel.firstElementChild!==detail)panel.prepend(detail);
+  if(!noBand&&panel.lastElementChild!==detail)panel.append(detail);
+  for(const part of [styleTitle,bank,desc,colorTitle,colors])part.hidden=noBand;
   status.textContent=bound?'当前照片 '+(loaded.indexOf(bound)+1)+'/'+loaded.length+' · '+(bound.file?.name||''):'尚未选中照片';warning.hidden=!noBand;warning.textContent=noBand?'当前为无边框相纸，实际成品不显示相框文字或边框。请选择有留白的相纸规格后查看效果。':'';
-  desc.textContent=bound?FRAME_STYLES[bound.frameStyle]?.desc||'':'';for(const b of buttons){b.disabled=!bound||busy;b.setAttribute('aria-pressed',String(bound?.frameStyle===b.dataset.frame110));}for(const b of colorButtons){b.disabled=!bound||busy;b.setAttribute('aria-pressed',String(bound?.borderColor===b.dataset.color110));}copy.hidden=loaded.length<2;copy.disabled=!bound||busy;
+  desc.textContent=bound?FRAME_STYLES[bound.frameStyle]?.desc||'':'';
+  for(const b of buttons){
+   const sample=b.querySelector('canvas');
+   if(bound)renderBandSample(sample,{...bound,frameStyle:b.dataset.frame110});
+   b.disabled=!bound||busy||noBand;b.setAttribute('aria-pressed',String(bound?.frameStyle===b.dataset.frame110));}for(const b of colorButtons){b.disabled=!bound||busy||noBand;b.setAttribute('aria-pressed',String(bound?.borderColor===b.dataset.color110));}copy.hidden=noBand||loaded.length<2;copy.disabled=!bound||busy;
  }
  copy.onclick=()=>{
   if(!archiveBusy()&&bound===selectedPreviewRecord)copyFrameEffects?.();
