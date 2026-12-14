@@ -32,7 +32,7 @@ function drawPrint(){
  const total=records.filter(r=>r.file).length, inside=pageRecords(pageIndex).filter(r=>r?.img).length;
  const pending=records.filter(r=>r.file&&!r.img).length;
  const chk=checkNumbers(),bad=mismatchedPages(),outside=unsafePages(),risk=riskPages();
- $('#layoutInfo').textContent=`${film().name} · ${dimStr(L.PW)}×${dimStr(L.PH)} mm · 每页最多 ${L.count} 张 · 第 ${pageIndex+1} / ${getPageCount()} 页`;
+ $('#layoutInfo').textContent=`${sizeSummary(pageRecords(pageIndex))||film().name} · ${dimStr(L.PW)}×${dimStr(L.PH)} mm · ${sheetSummary(L)} · 第 ${pageIndex+1} / ${getPageCount()} 页`;
  $('#status').textContent=total?`已导入 ${total} 张照片；当前页 ${inside} 张。打印稿自动跳过空槽。`:'选择照片后即可导出打印文件。';
  $('#overflowWarning').textContent=outside.length?`第 ${outside.join('、')} 页的成品可能超出纸面，请减小固定偏移/旋转，或更换纸型。`:bad.length?`第 ${bad.join('、')} 页有照片固定方向无法满足，请改为自动方向或调整纸张配置。`:pending?`有 ${pending} 张照片未完成解码，请重新导入或转为JPEG。`:risk.length?`第 ${risk.join('、')} 页在设定的随机进纸误差下有截断风险；保留原容量，可导出试印。`:'';
  const limits=preflight97(L,total,pending,bad,outside,risk,inside);

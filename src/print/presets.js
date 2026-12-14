@@ -5,7 +5,7 @@ function validateDigital54(raw,r){const d=defaults54(r),v=raw&&typeof raw==='obj
 // One small crop per strip. Bake the current framing, grade and LUT just once.
 // Style thumbnails then differ only by the film stock, just like a tap on the strip.
 function makeFilmPreview(r,mode,edge=174){
- const f=film(),native=mode===f.native;
+ const f=filmOf(r),native=mode===f.native;
  const w=native?f.imgW:f.imgH,h=native?f.imgH:f.imgW;
  const ppi=edge*25.4/Math.max(w,h);
  const deg=effectivePhotoRotation(r,w,h,mode);

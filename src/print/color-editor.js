@@ -34,7 +34,7 @@ function initPrint55(){
  };
  function thumbs(r){
   const only=p('OnlyFav').checked,mode=sharedFrameMode(r);
-  const sig=JSON.stringify([filmKey,mode,r.zoom,r.dx,r.dy,r.autoRotate,r.rotate,r.flipH,r.flipV,
+  const sig=JSON.stringify([sizeKeyOf(r),mode,r.zoom,r.dx,r.dy,r.autoRotate,r.rotate,r.flipH,r.flipV,
    r.filmStrength,r.filmGrain,r.adjustments,r.lutId,r.lutStrength,r.lutId?lutRevision:0,!!findLut(r.lutId),only,only?favorite54:[]]);
   const rebuild=thumbUrl!==r.url||thumbSig!==sig;
   const selected=strip.querySelector('[aria-pressed=true]')?.dataset.look;

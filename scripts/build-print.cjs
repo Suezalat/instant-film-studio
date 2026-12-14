@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..');
 const sources=path.join(root,'src','print');
 const target=path.join(root,'offline-test','index.html');
 const order=[
-  'state','appearance','effects','layout','photo-slots','import','renderer','preview',
+  'state','appearance','effects','packing','layout','photo-slots','import','renderer','preview',
   'export','projects','actions','selection','legacy-project','offline','workspace',
   'navigation','presets','color-editor','tools','stamps','guide','history-batch',
   'editor','mobile','frames','print-desk','recovery','start'

@@ -1,6 +1,6 @@
 // V77–V82: focused panels, visual choices, canvas manipulation and edit recovery.
 let canvasOpen82=null,canvasRefresh82=null,restoringPrint82=false;
-const printHist82=new WeakMap(),printKeys82=['date','captionMode','captionText','frameTitle','numberReplacement','stamp66','zoom','dx','dy','rotate','autoRotate','flipH','flipV','cardOrient','filmPreset','filmStrength','filmGrain','lutId','lutStrength','adjustments','frameStyle','borderColor','fontStyle'];
+const printHist82=new WeakMap(),printKeys82=['printSize','date','captionMode','captionText','frameTitle','numberReplacement','stamp66','zoom','dx','dy','rotate','autoRotate','flipH','flipV','cardOrient','filmPreset','filmStrength','filmGrain','lutId','lutStrength','adjustments','frameStyle','borderColor','fontStyle'];
 function copyKeys82(r,keys){return JSON.parse(JSON.stringify(Object.fromEntries(keys.map(k=>[k,r[k]]))));}
 // Serialize history once per comparison. Only copied effect values need a deep copy.
 function printSnapshot82(r){
@@ -12,12 +12,13 @@ function closeHistoryGroup82(){gestureGroup82=null;clearTimeout(groupTimer82);}
 function recordPrint82(r,group=null,now=Date.now()){const h=printState82(r),next=printSnapshot82(r);if(next===h.last)return false;const merge=group&&h.group===group&&now-h.at<1800;if(!merge){h.undo.push(h.last);if(h.undo.length>30)h.undo.shift();}h.redo=[];h.last=next;h.at=now;h.group=group;return true;}
 function observePrint82(){if(restoringPrint82||archiveBusy())return;for(const r of records){if(!r.img)continue;recordPrint82(r,r===selectedPreviewRecord?gestureGroup82:null);}}
 function canPrint82(redo){const r=selectedPreviewRecord;if(!r?.img)return false;const h=printState82(r);return (redo?h.redo:h.undo).length>0;}
-function travelPrint82(redo){const r=selectedPreviewRecord;if(!r?.img||archiveBusy())return;const h=printState82(r),src=redo?h.redo:h.undo,dst=redo?h.undo:h.redo;if(!src.length)return;closeHistoryGroup82();const next=src.pop();dst.push(h.last);Object.assign(r,JSON.parse(next));h.last=next;h.group=null;restoringPrint82=true;try{buildSlots();draw();}finally{restoringPrint82=false;}canvasRefresh82?.();msg(redo?'已重做当前照片':'已撤销当前照片');}
+function travelPrint82(redo){const r=selectedPreviewRecord;if(!r?.img||archiveBusy())return;const h=printState82(r),src=redo?h.redo:h.undo,dst=redo?h.undo:h.redo;if(!src.length)return;closeHistoryGroup82();const oldSize=r.printSize,oldMode=r.cardOrient,next=src.pop();dst.push(h.last);Object.assign(r,JSON.parse(next));h.last=next;h.group=null;restoringPrint82=true;try{if(oldSize!==r.printSize||oldMode!==r.cardOrient)relayout();else{buildSlots();draw();}}finally{restoringPrint82=false;}canvasRefresh82?.();msg(redo?'已重做当前照片':'已撤销当前照片');}
 function framePoint82(x,y,cx,cy,a,w,h){const dx=x-cx,dy=y-cy,co=Math.cos(a),si=Math.sin(a);return {x:(dx*co+dy*si)/w+.5,y:(-dx*si+dy*co)/h+.5};}
 function clamp82(x,a,b){return Math.min(b,Math.max(a,x));}
 function cropMove82(start,dx,dy,zoom,iw,ih,pw,ph){const sc=Math.max(pw/iw,ph/ih),oldX=Math.max(0,iw*sc*start.zoom-pw),oldY=Math.max(0,ih*sc*start.zoom-ph),newX=Math.max(0,iw*sc*zoom-pw),newY=Math.max(0,ih*sc*zoom-ph);return {zoom,dx:newX>.0001?clamp82((start.dx*oldX-2*dx)/newX,-1,1):0,dy:newY>.0001?clamp82((start.dy*oldY-2*dy)/newY,-1,1):0};}
 function nextPrintTool106(key){return ({stamp:'text',text:'font',font:'output'})[key]||null;}
 const BATCH_EFFECTS107=[
+ {key:'size',label:'成品尺寸',fields:['printSize']},
  {key:'frame',label:'相框样式',fields:['frameStyle']},
  {key:'border',label:'边框颜色',fields:['borderColor']},
  {key:'look',label:'胶片滤镜与 LUT',fields:['filmPreset','filmStrength','filmGrain','lutId','lutStrength']},
@@ -84,10 +85,10 @@ function initCanvasUX82(){
 
  // Physical drag / pinch in crop mode; coordinates follow the preview's rotation.
  const c=$('#sharedPhotoCanvas'),pointers=new Map();let drag=null,suppressClick=false,raf=0;
- function local(e){const b=c.getBoundingClientRect(),p=framePoint82(e.clientX,e.clientY,b.left+b.width/2,b.top+b.height/2,sharedViewAngle*Math.PI/180,Math.max(1,c.clientWidth),Math.max(1,c.clientHeight)),r=selectedPreviewRecord,f=film(),native=sharedFrameMode(r)===f.native;return {x:p.x*(native?f.w:f.h),y:p.y*(native?f.h:f.w)};}
+ function local(e){const b=c.getBoundingClientRect(),p=framePoint82(e.clientX,e.clientY,b.left+b.width/2,b.top+b.height/2,sharedViewAngle*Math.PI/180,Math.max(1,c.clientWidth),Math.max(1,c.clientHeight)),r=selectedPreviewRecord,f=filmOf(r),native=sharedFrameMode(r)===f.native;return {x:p.x*(native?f.w:f.h),y:p.y*(native?f.h:f.w)};}
  function center(){const a=[...pointers.values()];return a.length===1?{...a[0],d:0}:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};}
- function startDrag(){const r=selectedPreviewRecord;if(!r?.img||!pointers.size)return;const f=film(),mode=sharedFrameMode(r),native=mode===f.native,pw=native?f.imgW:f.imgH,ph=native?f.imgH:f.imgW,rot=effectivePhotoRotation(r,pw,ph,mode),q=rot%180!==0;drag={r,base:{zoom:r.zoom,dx:r.dx,dy:r.dy},center:center(),pw,ph,iw:q?r.img.naturalHeight:r.img.naturalWidth,ih:q?r.img.naturalWidth:r.img.naturalHeight};}
- c.addEventListener('pointerdown',e=>{if(archiveBusy()||scroll.dataset.tool76!=='crop'||!selectedPreviewRecord?.img||pointers.size>=2)return;const p=local(e),f=film(),native=sharedFrameMode(selectedPreviewRecord)===f.native,inside=native?p.x>=f.photoX&&p.x<=f.photoX+f.imgW&&p.y>=f.photoY&&p.y<=f.photoY+f.imgH:p.x>=f.photoY&&p.x<=f.photoY+f.imgH&&p.y>=f.w-f.photoX-f.imgW&&p.y<=f.w-f.photoX;if(!inside&&!pointers.size)return;if(!pointers.size){closeHistoryGroup82();gestureGroup82={};suppressClick=false;}pointers.set(e.pointerId,p);c.setPointerCapture(e.pointerId);startDrag();e.preventDefault();});
+ function startDrag(){const r=selectedPreviewRecord;if(!r?.img||!pointers.size)return;const f=filmOf(r),mode=sharedFrameMode(r),native=mode===f.native,pw=native?f.imgW:f.imgH,ph=native?f.imgH:f.imgW,rot=effectivePhotoRotation(r,pw,ph,mode),q=rot%180!==0;drag={r,base:{zoom:r.zoom,dx:r.dx,dy:r.dy},center:center(),pw,ph,iw:q?r.img.naturalHeight:r.img.naturalWidth,ih:q?r.img.naturalWidth:r.img.naturalHeight};}
+ c.addEventListener('pointerdown',e=>{if(archiveBusy()||scroll.dataset.tool76!=='crop'||!selectedPreviewRecord?.img||pointers.size>=2)return;const p=local(e),f=filmOf(selectedPreviewRecord),native=sharedFrameMode(selectedPreviewRecord)===f.native,inside=native?p.x>=f.photoX&&p.x<=f.photoX+f.imgW&&p.y>=f.photoY&&p.y<=f.photoY+f.imgH:p.x>=f.photoY&&p.x<=f.photoY+f.imgH&&p.y>=f.w-f.photoX-f.imgW&&p.y<=f.w-f.photoX;if(!inside&&!pointers.size)return;if(!pointers.size){closeHistoryGroup82();gestureGroup82={};suppressClick=false;}pointers.set(e.pointerId,p);c.setPointerCapture(e.pointerId);startDrag();e.preventDefault();});
  c.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!drag)return;if(drag.r!==selectedPreviewRecord||archiveBusy()){endDrag(e);return;}pointers.set(e.pointerId,local(e));const p=center(),dx=p.x-drag.center.x,dy=p.y-drag.center.y,z=clamp82(drag.base.zoom*(p.d&&drag.center.d?p.d/drag.center.d:1),1,2.5);if(Math.hypot(dx,dy)<.25&&Math.abs(z-drag.base.zoom)<.01&&!suppressClick)return;suppressClick=true;Object.assign(drag.r,cropMove82(drag.base,dx,dy,z,drag.iw,drag.ih,drag.pw,drag.ph));if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});e.preventDefault();});
  function endDrag(e){if(!pointers.delete(e.pointerId))return;if(pointers.size){startDrag();return;}if(raf){cancelAnimationFrame(raf);raf=0;}if(drag&&suppressClick&&drag.r===selectedPreviewRecord){const rr=drag.r,slot=$('.currentPhotoSlot');for(const [key,val] of Object.entries({zoom:rr.zoom*100,dx:rr.dx*100,dy:rr.dy*100})){const el=slot?.querySelector('[data-'+key+']');if(el)el.value=Math.round(val);}const label=slot?.querySelector('[data-zv]');if(label)label.textContent=Math.round(rr.zoom*100)+'%';draw();}drag=null;closeHistoryGroup82();setTimeout(()=>suppressClick=false,300);}
  for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,endDrag);
@@ -96,7 +97,7 @@ function initCanvasUX82(){
  const selected=new Set(),effects=new Set(),checks=new Map();let multi=false,source107=null,targetMode107='selected';
  const panel=node('section','multiPanel82'),status=node('p','multiStatus82'),heading=node('h3','','从当前照片复制效果'),effectHead=node('h4','','1. 选择复制效果'),targetHead=node('h4','','2. 选择目标照片'),effectGrid=node('div','batchEffects107'),effectActions=node('div','multiActions82'),targetActions=node('div','multiActions82'),selectActions=node('div','multiActions82'),targetHint=node('p','filmNote'),footer=node('div','batchFooter107');
  panel.hidden=true;panel.setAttribute('aria-label','复制照片效果');status.setAttribute('role','status');
- const allEffects=button('全部效果',()=>{for(const e of BATCH_EFFECTS107)effects.add(e.key);refreshMulti();}),clearEffects=button('清空效果',()=>{effects.clear();refreshMulti();});
+ const allEffects=button('全部外观（不含尺寸）',()=>{for(const e of BATCH_EFFECTS107)if(e.key!=='size')effects.add(e.key);refreshMulti();}),clearEffects=button('清空效果',()=>{effects.clear();refreshMulti();});
  effectActions.append(allEffects,clearEffects);
  for(const e of BATCH_EFFECTS107){const label=node('label','batchEffect107'),input=node('input');input.type='checkbox';input.value=e.key;input.onchange=()=>{if(input.checked)effects.add(e.key);else effects.delete(e.key);refreshMulti();};label.append(input,node('span','',e.label));checks.set(e.key,input);effectGrid.append(label);}
  const allTarget=button('全部其他照片',()=>{targetMode107='all';refreshMulti();}),manualTarget=button('手动选择照片',()=>{targetMode107='selected';selected.clear();refreshMulti();});
@@ -117,7 +118,7 @@ function initCanvasUX82(){
   for(const r of [...selected])if(!records.includes(r)||!r.img||r===source107)selected.delete(r);
   const sourceValid=!!source107?.img&&records.includes(source107),targets=sourceValid?batchTargets107(records,source107,targetMode107,selected):[],targetSet=new Set(targets),busy=archiveBusy();
   panel.hidden=!multi;strip.classList.toggle('multi82',multi);
-  if(multi){status.textContent=sourceValid?'来源：照片 '+(records.indexOf(source107)+1)+' · '+(source107.file?.name||'当前照片'):'来源照片已不可用，请重新选择。';targetHint.textContent=(targetMode107==='all'?'应用到全部其他照片':'点击缩略图选择目标')+' · '+targets.length+' 张';}
+  if(multi){status.textContent=sourceValid?'来源：'+PRINT_LABELS[sizeKeyOf(source107)]+' · 照片 '+(records.indexOf(source107)+1)+' · '+(source107.file?.name||'当前照片'):'来源照片已不可用，请重新选择。';targetHint.textContent=(targetMode107==='all'?'应用到全部其他照片':'点击缩略图选择目标')+' · '+targets.length+' 张';}
   for(const [k,el] of checks){el.checked=effects.has(k);el.disabled=busy;}
   allEffects.disabled=clearEffects.disabled=allTarget.disabled=manualTarget.disabled=all.disabled=none.disabled=busy;
   allTarget.setAttribute('aria-pressed',String(targetMode107==='all'));manualTarget.setAttribute('aria-pressed',String(targetMode107==='selected'));selectActions.hidden=targetMode107==='all';
@@ -137,7 +138,7 @@ function initCanvasUX82(){
    Object.assign(r,copyKeys82(src,keys));
    recordPrint82(r);
   }
-  setMulti(false);buildSlots();draw();msg('已将 '+names.length+' 项效果应用至 '+list.length+' 张照片。可逐张撤销。');
+  setMulti(false);if(keys.includes('printSize'))relayout();else{buildSlots();draw();}msg('已将 '+names.length+' 项效果应用至 '+list.length+' 张照片。可逐张撤销。');
  }
  // V82: ensure visible routes, status and touch target sizes. No destructive change on mode switching.
  const originalOpen=canvasOpen82;canvasOpen82=k=>{if(multi&&k!=='copy')setMulti(false,false);originalOpen(k);contextState();requestAnimationFrame(visualRefresh);};
@@ -166,7 +167,7 @@ function initCanvasUX82(){
  .container.hasPhoto76 #pinnedPreview[data-tool76=idle] .previewTools{opacity:.85}
  @media(max-width:420px){.visualBank82{grid-template-columns:repeat(2,minmax(0,1fr))}.frameBank82{grid-template-columns:repeat(3,minmax(0,1fr))}.fontSample82{font-size:18px}}
  `;document.head.append(css);contextState();refreshMulti();
- return ()=>setMulti(true,true,['frame','border']);
+ return (keys=['frame','border'])=>setMulti(true,true,keys);
 }
 
 // V76: canvas-first editor, one active tool at a time, existing data/renderer retained.

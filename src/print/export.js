@@ -10,7 +10,7 @@ async function pngWithPpi(blob,ppi){
 }
 function checkEncodedBudget98(total,bytes){const next=total+bytes,limit=pixelLimit()<=16000000?128*1024*1024:512*1024*1024;if(!Number.isSafeInteger(next)||next>limit)throw Error('批量编码数据超过本机保守内存预算，请降低 PPI 或拆分批次。');return next;}
 function reportExportError(e){msg('导出失败：'+(e?.message||String(e)));}
-function printName(stem,suffix){return `Instant_Film_${filmKey}_${$('#paperType').value}_${stem}.${suffix}`;}
+function printName(stem,suffix){return `Instant_Film_${sizeCounts(records).size>1?"mixed":sizeKeyOf(records.find(r=>r.file))}_${$('#paperType').value}_${stem}.${suffix}`;}
 let exportPpi=600,exportEncoding='lossless',lockedControls=[];
 function makeExportCanvas(pageNo){
  const originalCv=cv,originalCtx=ctx,originalPpi=renderPpi,canvas=document.createElement('canvas');

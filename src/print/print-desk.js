@@ -28,6 +28,33 @@ function initPrintDesk(){
   box.querySelector('details').open=false;
   box.querySelector('.line2').classList.add('singleField');
  }
+ const planBox=add('div','paperPlan'),util=add('span','paperUse');
+ const compare=add('button','comparePapers','比较纸型'),choices=add('div','paperChoices');
+ compare.className='minor';compare.setAttribute('aria-expanded','false');
+ compare.setAttribute('aria-controls','paperChoices');choices.hidden=true;
+ compare.onclick=()=>{
+  if(archiveBusy())return;
+  if(!choices.hidden){closePaperChoices();return;}
+  const options=paperAlternatives();
+  choices.replaceChildren();
+  for(const {key,pages,rate,area} of options){
+   const chosen=key===paper.value;
+   const label=key.toUpperCase()+' · '+pages+' 页 · '+rate+'%';
+   const button=add('button',null,label);button.className='minor';
+   button.setAttribute('aria-pressed',String(chosen));
+   button.title='总纸张面积 '+Math.round(area/100)+' cm²';
+   button.onclick=()=>{
+    if(archiveBusy())return;
+    closePaperChoices();
+    paper.value=key;paper.dispatchEvent(new Event('change',{bubbles:true}));
+   };
+   choices.append(button);
+  }
+  const assist=add('p',null,options.length?'按总用纸面积从小到大排列，仅显示能放下全部照片的标准纸。百分比为成品面积占比。切换前请确认打印机支持该纸型。':'当前方向下无可用标准纸，请改用智能混排或自定义纸张。');
+  choices.prepend(assist);
+  choices.hidden=false;compare.textContent='收起纸型';compare.setAttribute('aria-expanded','true');
+ };
+ planBox.append(util,compare);
  const strip=add('div','sheetOverview');
  const status=add('span','sheetState');
  const summary=$('#preflightSummary97'),warning=$('#preflightRisk97');
@@ -71,7 +98,7 @@ function initPrintDesk(){
  const notice=add('p','printScaleNote','打印选 100% 实际大小，关闭适合页面和无边距放大。');
  help.textContent='PDF 按实际纸张尺寸生成。PNG 标注输出分辨率，批量 PNG 打包为 ZIP。编号、选中框与安全辅助线不会印出。';
  quality.querySelector('.foldBody').append(help);
- desk.replaceChildren(controls,$('#customPaperBox'),marks,preflight,actions,notice,layout,quality);
+ desk.replaceChildren(controls,$('#customPaperBox'),marks,planBox,choices,preflight,actions,notice,layout,quality);
  $('#flowFilm').hidden=true;
  const jump=add('select','sheetJump');
  jump.setAttribute('aria-label','跳转到打印页');
@@ -106,13 +133,45 @@ function initPrintDesk(){
  viewBar.append(edit,proofView,tools);
  $('#paper').setAttribute('aria-label','整页排版预览，点照片可选中，再点编辑进入构图');
 }
+function closePaperChoices(){
+ const choices=$('#paperChoices'),compare=$('#comparePapers');
+ if(!choices||choices.hidden)return;
+ choices.hidden=true;choices.replaceChildren();compare.textContent='比较纸型';compare.setAttribute('aria-expanded','false');
+}
+function finishedArea(list){
+ return list.reduce((sum,r)=>sum+(r.file?filmOf(r).w*filmOf(r).h:0),0);
+}
+function paperAlternatives(){
+ const result=[],occupied=finishedArea(records);
+ for(const [key,paper] of Object.entries(PAPERS)){
+  const L=chooseLayout(paper);
+  if(!L)continue;
+  if(L.sheets&&L.sheets.some(s=>s.records.some((r,i)=>r.cardOrient!=='auto'&&r.cardOrient!==s.cards[i].mode)))continue;
+  if(!L.sheets&&records.some(r=>r.file&&r.cardOrient!=='auto'&&r.cardOrient!==L.cards[0].mode))continue;
+  const pages=L.sheets?.length||new Set(records.flatMap((r,i)=>r.file?[Math.floor(i/L.count)]:[])).size;
+  if(!pages)continue;
+  const area=pages*L.PW*L.PH;
+  result.push({key,pages,rate:Math.round(100*occupied/area),area});
+ }
+ return result.sort((a,b)=>a.area-b.area||a.pages-b.pages);
+}
+function sizeFitHint(){
+ const paper=paperSpec(),mode=$('#cardOrientMode').value;
+ if(!paper)return '';
+ const items=records.filter(r=>r.file).map((r,i)=>printItem(r,i,mode));
+ const blocked=items.find(item=>!fitsPrint(item,paper.wide,paper.short)&&!fitsPrint(item,paper.short,paper.wide));
+ if(!blocked)return '当前纸张放不下所选成品，请换纸或调整摆放方向。';
+ const f=filmOf(blocked.r);
+ return '第 '+(blocked.index+1)+' 张 '+PRINT_LABELS[sizeKeyOf(blocked.r)]+'（'+dimStr(f.w)+' × '+dimStr(f.h)+' mm）放不下。请换纸或改尺寸，照片已保留。';
+}
 function firstSmallType(){
- const f=film();
- if(f.photoY+f.imgH>=f.h-.05)return null;
+
  let number=0;
  for(const record of records){
   if(!record.img)continue;
   number++;
+  const f=filmOf(record);
+  if(f.photoY+f.imgH>=f.h-.05)continue;
   const layout=frameRows103(f,record,record.frameStyle,!!TRAVEL_STAMPS64[record.numberReplacement]);
   const tool=smallBandTool(layout);
   if(tool)return {record,number,tool};
@@ -147,7 +206,7 @@ function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
  if(!L){
   notes.push(!paperSpec()?'自定义纸张宽高需在 60–420 mm 之间。':
    !(Number($('#gapMm').value)>=1&&Number($('#gapMm').value)<=12)?'卡片间距需在 1–12 mm 之间。':
-   '当前纸张放不下所选成品，请改用更大的纸张或调整方向。');
+   sizeFitHint());
  }else{
   if(pending)notes.push(pending+' 张照片未解码，请重新导入。');
   if(outside.length)notes.push(pageList(outside)+'成品超出纸面，请检查打印补偿或改用更大的纸张。');
@@ -181,13 +240,19 @@ function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
  }
  $('#printPreflight97').dataset.state=blocked?'blocked':needsCheck?'review':'ready';
  status.textContent=blocked?'待调整':needsCheck?'请检查':'可导出';
- summary.textContent=L?total+' 张照片 · '+pages+' 页 · 每页最多 '+L.count+' 张':'排版不可用';
+ summary.textContent=L?total+' 张照片 · '+pages+' 页 · '+sheetSummary(L):'排版不可用';
+ const hasPhotos=records.some(r=>r.file),showUse=L&&pages;
+ $('#paperPlan').hidden=!hasPhotos;
+ $('#comparePapers').disabled=exportInProgress;
+ $('#paperUse').textContent=showUse?'整批纸面利用率 '+Math.round(100*finishedArea(records)/(pages*L.PW*L.PH))+'%':'查看能放下整批照片的纸型';
  warning.textContent=notes.join(' ');
  warning.hidden=!notes.length;
  const size=(w,h)=>dimStr(w)+' × '+dimStr(h)+' mm';
- $('#sheetSize').textContent=L?'纸张 '+size(L.PW,L.PH)+' · '+(L.PW>=L.PH?'横向':'竖向'):'成品 '+size(film().w,film().h);
- $('#sheetSize').title='成品 '+size(film().w,film().h);
- $('#printScaleNote').textContent='成品 '+size(film().w,film().h)+'。打印选 100% 实际大小，关闭适合页面和无边距放大。';
+ const f=filmOf(records.find(r=>r.file)),mixed=sizeCounts(records).size>1;
+ const specs=mixed?(L?'本页 '+sizeSummary(pageRecords(pageIndex)):'整批 '+sizeSummary(records)):'成品 '+size(f.w,f.h);
+ $('#sheetSize').textContent=L?'纸张 '+size(L.PW,L.PH)+' · '+(L.PW>=L.PH?'横向':'竖向'):'请调整纸型或方向';
+ $('#sheetSize').title=specs;
+ $('#printScaleNote').textContent=specs+'。'+(mixed?'自动补位，打印顺序可能变化。':'')+'打印选 100% 实际大小，关闭适合页面和无边距放大。';
  $('#pdfBtn').textContent=pages>1?'导出 PDF · '+pages+' 页':'导出 PDF';
  $('#printBtn').textContent=pages>1?'整批打印':'系统打印';
  proof.hidden=count<=1;

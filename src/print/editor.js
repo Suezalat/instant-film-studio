@@ -90,7 +90,7 @@ function initCanvasEditor76(){
     image.src=thumbnail(r);
     image.alt='';
     image.draggable=false;
-    button.append(image,create('span','thumbIndex76',String(i+1)));
+    button.append(image,create('span','thumbIndex76',String(i+1)),create('span','thumbSize'));
     track.append(button);
    }
    const add=btn('＋','thumbAdd76',()=>$('#frontImport').click());
@@ -101,6 +101,11 @@ function initCanvasEditor76(){
   }
   let selectedButton;
   for(const button of strip.querySelectorAll('.photoThumb76')){
+   const label=PRINT_LABELS[sizeKeyOf(button._record76)],badge=button.querySelector('.thumbSize');
+   if(badge.textContent!==label){
+    badge.textContent=label;
+    button.setAttribute('aria-label','选择第 '+(list.indexOf(button._record76)+1)+' 张照片，'+label);
+   }
    if(button._record76===selection)selectedButton=button;
    button.setAttribute('aria-pressed',String(button._record76===selection));
    button.disabled=archiveBusy();
@@ -120,7 +125,7 @@ function initCanvasEditor76(){
   if(archiveBusy()||active==='copy'||!selectedPreviewRecord?.img||head.dataset.view!=='frame')return;
   const c=e.currentTarget,b=c.getBoundingClientRect(),q=sharedViewAngle*Math.PI/180,w=c.clientWidth,h=c.clientHeight;
   if(!w||!h)return;const dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2),nx=(dx*Math.cos(q)+dy*Math.sin(q))/w+.5,ny=(-dx*Math.sin(q)+dy*Math.cos(q))/h+.5;
-  const f=film(),native=sharedFrameMode(selectedPreviewRecord)===f.native,fx=native?nx*f.w:(1-ny)*f.w,fy=native?ny*f.h:nx*f.h;
+  const f=filmOf(selectedPreviewRecord),native=sharedFrameMode(selectedPreviewRecord)===f.native,fx=native?nx*f.w:(1-ny)*f.w,fy=native?ny*f.h:nx*f.h;
   if(fx<0||fx>f.w||fy<0||fy>f.h)return;
   if(f.photoY+f.imgH>=f.h-.05){if(active==='idle')open('crop');return;}
   if(fy>=f.photoY+f.imgH)open(TRAVEL_STAMPS64[selectedPreviewRecord.numberReplacement]&&fx>=frameRows103(f,selectedPreviewRecord,selectedPreviewRecord.frameStyle,true).stamp.x?'stamp':'text');else if(active==='idle')open('crop');

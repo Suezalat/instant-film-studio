@@ -4,7 +4,7 @@
  color.innerHTML=Object.entries(BORDER_COLORS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
  font.innerHTML=fontEntries104().map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
  frame.value='classic'; color.value='white'; font.value='auto';
- const scopeRecords=()=>{const L=currentLayout,onlyLoaded=$('#frameStyleScope').value==='loaded';return records.filter((r,i)=>onlyLoaded?Boolean(r.file):i<(L?.count||0));};
+ const scopeRecords=()=>{const L=currentLayout,onlyLoaded=$('#frameStyleScope').value==='loaded';return records.filter((r,i)=>onlyLoaded?Boolean(r.file):pageRecords(pageIndex).includes(r));};
  const swatches=$('#borderSwatches');
  function renderSwatches(){swatches.replaceChildren();for(const [key,v] of Object.entries(BORDER_COLORS)){
    const b=document.createElement('button');b.type='button';b.className='colorSwatch'+(color.value===key?' active':'');b.setAttribute('aria-pressed',String(color.value===key));

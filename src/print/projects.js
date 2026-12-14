@@ -1,7 +1,7 @@
 function persistPrintJobs(){try{testStorage86.setItem(PRINT_JOBS_KEY,JSON.stringify(printJobs.slice(0,400)));return true;}catch(e){return false;}}
 function recordPrintJob(format,singlePage=null){
  const rows=singlePage===null?records.filter(r=>r.file&&r.img):pageRecords(singlePage).filter(r=>r?.file&&r.img);
- const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format.startsWith('PDF')?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:film().name,pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
+ const now=new Date();const job={id:'job-'+now.getTime().toString(36)+'-'+Math.floor(Math.random()*1e8).toString(36),createdAt:now.toISOString(),project:$('#projectName').value.trim()||'未命名项目',format,status:'pending',notes:'',ppi:exportPpi,pdfEncoding:format.startsWith('PDF')?exportEncoding:undefined,paper:`${dimStr(currentLayout.PW)} × ${dimStr(currentLayout.PH)} mm`,film:sizeSummary(rows),pages:singlePage===null?occupiedPageIndices96().length:1,photos:rows.length,numbers:[],names:rows.map(r=>r.file.name)};
  printJobs.unshift(job);printJobs=printJobs.slice(0,400);persistPrintJobs();refreshPrintJobs();
 }
 function refreshPrintJobs(){const box=$('#printJobList');if(!box)return;box.replaceChildren();if(!printJobs.length){box.textContent='尚无打印批次。';return;}
@@ -81,10 +81,12 @@ function renderDuplicates(){const box=$('#duplicateResults');if(!box)return;box.
   if(rows.length>50){const more=document.createElement('div');more.textContent=`另有 ${rows.length-50} 对未展开，请分批检查。`;box.appendChild(more);}
  }
 }
-const PROJECT_SERIAL_FIELDS=['digitalEdit54','digitalFormat','digitalTheme','digitalTemplate','digitalTitle','digitalSubtitle','digitalFont','digitalHideNumber','digitalDoodles','digitalStickers','date','number','archive','showNumber','numberReplacement','stamp66','zoom','dx','dy','rotate','autoRotate','flipH','flipV','cardOrient','filmPreset','filmStrength','filmGrain','lutId','lutStrength','adjustments','captionMode','captionText','frameTitle','metaText','frameStyle','borderColor','fontStyle','takenAt','importOrder','fingerprint','exactHash','visualHash'];
+const PROJECT_SERIAL_FIELDS=['printSize','digitalEdit54','digitalFormat','digitalTheme','digitalTemplate','digitalTitle','digitalSubtitle','digitalFont','digitalHideNumber','digitalDoodles','digitalStickers','date','number','archive','showNumber','numberReplacement','stamp66','zoom','dx','dy','rotate','autoRotate','flipH','flipV','cardOrient','filmPreset','filmStrength','filmGrain','lutId','lutStrength','adjustments','captionMode','captionText','frameTitle','metaText','frameStyle','borderColor','fontStyle','takenAt','importOrder','fingerprint','exactHash','visualHash'];
 let legacyOutput={digitalResolution:1,digitalMime54:"image/png",digitalQuality54:92};
-function projectSettings(){const v=id=>$('#'+id).value;return {filmKey,...legacyOutput,archiveDefault,archiveBadgeDefault,archiveReplacementDefault,batchStamp66:cleanStamp66(batchStamp66),outputPpi:outputPpi(),pdfEncoding:pdfEncoding(),paperType:v('paperType'),customW:v('customW'),customH:v('customH'),cardOrientMode:v('cardOrientMode'),maxSlots:v('maxSlots'),gapMm:v('gapMm'),safeMargin:safetyMargin(),cutGapTarget:reserveSettings().gap,skewReserve:reserveSettings().angle,feedReserve:reserveSettings().shift,printerBorder:reserveSettings().border,cropMarks:$('#cropMarks').checked,pageIndex,calibration:{...calibration},loadedLuts:loadedLuts.map(({id,name,size,data,domainMin,domainMax,favorite})=>({id,name,size,domainMin,domainMax,favorite:!!favorite,data:Array.from(data)}))};}
-function projectFileName(){const name=($('#projectName').value.trim()||'Instant_Film_Project').replace(/[\\/<>:"|?*\x00-\x1f]/g,'_').slice(0,60);return `${name}_V54.ifsproj`;}
+// A mixed project must be rejected by older readers that would flatten its sizes.
+function projectVersion(){return sizeCounts(records).size>1?55:54;}
+function projectSettings(){const v=id=>$('#'+id).value;return {filmKey:projectVersion()===55?filmKey:sizeKeyOf(records.find(r=>r.file)),defaultSize:filmKey,...legacyOutput,archiveDefault,archiveBadgeDefault,archiveReplacementDefault,batchStamp66:cleanStamp66(batchStamp66),outputPpi:outputPpi(),pdfEncoding:pdfEncoding(),paperType:v('paperType'),customW:v('customW'),customH:v('customH'),cardOrientMode:v('cardOrientMode'),maxSlots:v('maxSlots'),gapMm:v('gapMm'),safeMargin:safetyMargin(),cutGapTarget:reserveSettings().gap,skewReserve:reserveSettings().angle,feedReserve:reserveSettings().shift,printerBorder:reserveSettings().border,cropMarks:$('#cropMarks').checked,pageIndex,calibration:{...calibration},loadedLuts:loadedLuts.map(({id,name,size,data,domainMin,domainMax,favorite})=>({id,name,size,domainMin,domainMax,favorite:!!favorite,data:Array.from(data)}))};}
+function projectFileName(){const name=($('#projectName').value.trim()||'Instant_Film_Project').replace(/[\\/<>:"|?*\x00-\x1f]/g,'_').slice(0,60);return `${name}_V${projectVersion()}.ifsproj`;}
 async function exportProject(full){if(isProjectWorking||exportInProgress||isBatchImporting)return msg('请先完成当前操作。');
  isProjectWorking=true;const saveBtn=$('#saveProject');saveBtn.disabled=true;
  try{
@@ -97,7 +99,7 @@ async function exportProject(full){if(isProjectWorking||exportInProgress||isBatc
    list.push(metadata);
    if(k%4===0){$('#projectStatus').textContent=`正在保存项目：${k+1}/${loaded.length} 张原图……`;await new Promise(resolve=>setTimeout(resolve,0));}
   }
-  const manifest={kind:'InstantFilmStudioProject',version:54,complete:Boolean(full),name:$('#projectName').value.trim()||'未命名项目',savedAt:new Date().toISOString(),settings:projectSettings(),photos:list,printJobs,ledger:{schema:5,highWater:ledger.highWater,entries:ledger.entries}};
+  const manifest={kind:'InstantFilmStudioProject',version:projectVersion(),complete:Boolean(full),name:$('#projectName').value.trim()||'未命名项目',savedAt:new Date().toISOString(),settings:projectSettings(),photos:list,printJobs,ledger:{schema:5,highWater:ledger.highWater,entries:ledger.entries}};
   const json=JSON.stringify(manifest,null,2);
   if(full){files.unshift({name:'project.json',data:te.encode(json)});const zip=zipUncompressed(files);downloadBlob(zip,projectFileName());$('#projectStatus').textContent=`已保存完整项目：${loaded.length} 张照片，${(zip.size/1024/1024).toFixed(1)} MB。请妥善保管原图项目包。`;}
   else {downloadBlob(new Blob([json],{type:'application/json'}),projectFileName().replace('.ifsproj','.json'));$('#projectStatus').textContent='已导出编辑参数 JSON；不含照片原文件，不能独立恢复完整项目。';}
@@ -117,9 +119,10 @@ function readProjectZip(buf){const bytes=new Uint8Array(buf),dv=new DataView(buf
  }
  if(!entries.has('project.json'))throw new Error('项目缺少 project.json。');return entries;
 }
-function validateProjectManifest(m,entries){if(!m||m.kind!=='InstantFilmStudioProject'||![20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54].includes(m.version)||!m.complete||!m.settings||!Array.isArray(m.photos)||m.photos.length>MAX_BATCH_PHOTOS)throw new Error('项目版本或结构不受支持。');
+function validateProjectManifest(m,entries){if(!m||m.kind!=='InstantFilmStudioProject'||![20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55].includes(m.version)||!m.complete||!m.settings||!Array.isArray(m.photos)||m.photos.length>MAX_BATCH_PHOTOS)throw new Error('项目版本或结构不受支持。');
  if(!['mini','square','wide','go','itype','sx70','zink20'].includes(m.settings.filmKey))throw new Error('相纸规格不受支持。');
  const seen=new Set();for(const p of m.photos){if(!Number.isInteger(p.slot)||p.slot<0||p.slot>=MAX_BATCH_PHOTOS||seen.has(p.slot))throw new Error('项目照片位无效或重复。');seen.add(p.slot);
+ if((m.version===55||p.printSize!==undefined)&&(typeof p.printSize!=='string'||!Object.hasOwn(FILMS,p.printSize)))throw new Error('照片成品尺寸无效。');
  if(typeof p.imageEntry!=='string'||!entries.has(p.imageEntry)||entries.get(p.imageEntry).length===0)throw new Error('项目原图缺失：'+p.imageEntry);
  if(p.fileSize!==entries.get(p.imageEntry).length)throw new Error('原图尺寸校验失败：'+p.fileName);
  if(typeof p.fileName!=='string'||p.fileName.length>300||typeof p.fileType!=='string'||p.fileType.length>128)throw new Error('原图文件信息无效。');
@@ -147,7 +150,7 @@ async function importProject(file){if(isProjectWorking||exportInProgress||isBatc
   if(manifest.version===28&&!confirm('V29 只保留亮度、冷暖、对比度、饱和度；V28 的其他专业调色、HSL、曲线和特效不会恢复。原项目文件不变。继续导入？'))return;
   const photos=manifest.photos.sort((a,b)=>a.slot-b.slot);
   for(let k=0;k<photos.length;k++){
-   const md=photos[k],bytes=entries.get(md.imageEntry),raw=new File([bytes],md.fileName,{type:md.fileType||'image/jpeg',lastModified:md.lastModified||Date.now()});
+   const md={...photos[k],printSize:photos[k].printSize??manifest.settings.filmKey},bytes=entries.get(md.imageEntry),raw=new File([bytes],md.fileName,{type:md.fileType||'image/jpeg',lastModified:md.lastModified||Date.now()});
    const {img,url}=await decodeProjectPhoto(raw);temp.push({metadata:md,r:hydrateRecord(md,raw,img,url)});
    if(k%4===0){$('#projectStatus').textContent=`正在恢复原照片：${k+1}/${photos.length} ……`;await new Promise(resolve=>setTimeout(resolve,0));}
   }
@@ -157,7 +160,8 @@ async function importProject(file){if(isProjectWorking||exportInProgress||isBatc
   records=[];const needed=Math.max(0,...photos.map(x=>x.slot+1));ensureRecords(needed);
   for(const item of temp)records[item.metadata.slot]=item.r;
   importOrdinal=Math.max(importOrdinal,...temp.map(x=>Number(x.r.importOrder)||0),0);
-  filmKey=manifest.settings.filmKey;const settings=manifest.settings;batchStamp66=cleanStamp66(settings.batchStamp66);pendingStamp66=cleanStamp66(batchStamp66);archiveDefault=false;archiveBadgeDefault=false;archiveReplacementDefault=Object.hasOwn(NUMBER_REPLACEMENTS,settings.archiveReplacementDefault)?settings.archiveReplacementDefault:'none';if(settings.archiveBadgeDefault!==false&&settings.archiveDefault!==false&&!TRAVEL_STAMPS64[settings.archiveReplacementDefault])archiveReplacementDefault='none';syncArchiveControls();
+  const settings=manifest.settings;
+  filmKey=typeof settings.defaultSize==='string'&&Object.hasOwn(FILMS,settings.defaultSize)?settings.defaultSize:settings.filmKey;batchStamp66=cleanStamp66(settings.batchStamp66);pendingStamp66=cleanStamp66(batchStamp66);archiveDefault=false;archiveBadgeDefault=false;archiveReplacementDefault=Object.hasOwn(NUMBER_REPLACEMENTS,settings.archiveReplacementDefault)?settings.archiveReplacementDefault:'none';if(settings.archiveBadgeDefault!==false&&settings.archiveDefault!==false&&!TRAVEL_STAMPS64[settings.archiveReplacementDefault])archiveReplacementDefault='none';syncArchiveControls();
   legacyOutput={digitalResolution:settings.digitalResolution==='source'?'source':Number(settings.digitalResolution)===2?2:1,digitalMime54:settings.digitalMime54==='image/jpeg'?'image/jpeg':'image/png',digitalQuality54:dClamp(settings.digitalQuality54,60,100,92)};
   $('#outputPpi').value=String(OUTPUT_PPIS.includes(Number(settings.outputPpi))?Number(settings.outputPpi):600);$('#pdfEncoding').value=settings.pdfEncoding==='jpeg'?'jpeg':'lossless';
   loadedLuts=mergeLuts((Array.isArray(settings.loadedLuts)?settings.loadedLuts:[]).slice(0,24).map(restoreLut).filter(Boolean),loadedLuts.filter(x=>x.favorite)); lutRevision++; clearLutCache(); refreshLutLibrary();
@@ -181,7 +185,7 @@ async function importProject(file){if(isProjectWorking||exportInProgress||isBatc
    }
    ledger.highWater=Math.max(ledger.highWater,Number(manifest.ledger.highWater)||0);persistLedger();
   }
-  $$('#filmButtons .formatBtn').forEach(x=>x.classList.toggle('active',x.dataset.key===filmKey));
+  setSelection(null);
   currentLayout=chooseLayout();pageIndex=Math.max(0,Math.min(getPageCount()-1,Number(settings.pageIndex)||0));refreshUI();
   lastDupScan=null;renderDuplicates();
   $('#projectStatus').textContent=`已恢复「${$('#projectName').value}」：${temp.length} 张原始照片，${getPageCount()} 页；编号历史合并 ${merged} 条${conflicts?`，跳过 ${conflicts} 条冲突记录`:''}。`;

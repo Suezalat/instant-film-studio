@@ -55,7 +55,7 @@ async function loadFileIntoSlot(file,i){
   let fingerprint=fp||`${file.size}-${file.name}-${file.lastModified}`;
   if(oldFp&&ledger.entries.some(e=>e.fingerprint===oldFp)&&!ledger.entries.some(e=>e.fingerprint===fingerprint))fingerprint=oldFp;
   const date=cleanDate(info?.date)||safeDate(file.lastModified?new Date(file.lastModified):new Date());
-  const next={file,img,url,fingerprint,date,metaText:exifCaption(info),takenAt:String(info?.date||''),
+  const next={printSize:target.file?sizeKeyOf(target):filmKey,file,img,url,fingerprint,date,metaText:exifCaption(info),takenAt:String(info?.date||''),
    exactHash:fp||'',visualHash:calculateVisualHash(img),importOrder:++importOrdinal,
    archive:false,showNumber:false,numberReplacement:archiveReplacementDefault,stamp66:cleanStamp66(batchStamp66),
    number:'',adjustments:cleanGrade(),zoom:1,dx:0,dy:0,rotate:0,autoRotate:true,flipH:false,flipV:false,

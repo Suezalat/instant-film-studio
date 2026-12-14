@@ -1,7 +1,8 @@
 // V20: startup and module lifecycle.
 function refreshUI(){
  syncArchiveControls(false);
- currentLayout=chooseLayout();pageIndex=Math.min(pageIndex,getPageCount()-1);if(selectedPreviewRecord?.img&&records.includes(selectedPreviewRecord)&&getPageCapacity())pageIndex=Math.floor(records.indexOf(selectedPreviewRecord)/getPageCapacity());ensureCurrentPageRecords();
+ closePaperChoices();
+ currentLayout=chooseLayout();pageIndex=Math.min(pageIndex,getPageCount()-1);if(selectedPreviewRecord?.img&&records.includes(selectedPreviewRecord)&&getPageCapacity())pageIndex=locationOf(selectedPreviewRecord)?.p??0;ensureCurrentPageRecords();
  updateMeta();reconcileSelection();buildSlots();refreshLutLibrary();draw();updateSequenceSummary();refreshHistory();refreshProjectGallery();refreshPrintJobs();
 }
 
@@ -25,16 +26,16 @@ $('#viewFit').onclick=()=>{setViewZoom(100);viewStage.scrollLeft=viewStage.scrol
 function syncPreviewPhoto(){
  const rs=currentLayout?pageRecords(pageIndex):[],loaded=rs.filter(r=>r?.img);
  if(currentLayout&&!loaded.includes(selectedPreviewRecord))selectedPreviewRecord=null;
- const sel=$('#previewPhoto'),offset=pageIndex*(currentLayout?.count||0);
+ const sel=$('#previewPhoto');
  sel.replaceChildren(new Option('请选择或点击照片',''));
- rs.forEach((r,j)=>{if(r?.img)sel.add(new Option(`照片 ${offset+j+1} · ${r.date||""}`,String(j)));});
+ rs.forEach((r,j)=>{if(r?.img)sel.add(new Option(`照片 ${records.indexOf(r)+1} · ${r.date||""}`,String(j)));});
  sel.value=selectedPreviewRecord?String(rs.indexOf(selectedPreviewRecord)):'';
  const r=selectedPreviewRecord,disabled=!r||archiveBusy();
  ['photoLeft','photoRight','photoReset','photoMinus','photoPlus','photoZoom'].forEach(id=>$('#'+id).disabled=disabled);sel.disabled=!loaded.length||exportInProgress;
  $('#photoZoom').value=Math.round((r?.zoom||1)*100);$('#photoZoomLabel').textContent=$('#photoZoom').value+'%';
 }
 function setSelection(r){selectedPreviewRecord=r?.img&&records.includes(r)?r:null;}
-function choosePreviewPhoto(r){if(archiveBusy())return;setSelection(r);if(selectedPreviewRecord&&getPageCapacity()){const p=Math.floor(records.indexOf(selectedPreviewRecord)/getPageCapacity());if(pageIndex!==p){pageIndex=p;ensureCurrentPageRecords();buildSlots();}}gradeSyncControls(true);draw();}
+function choosePreviewPhoto(r){if(archiveBusy())return;setSelection(r);if(selectedPreviewRecord&&getPageCapacity()){const p=locationOf(selectedPreviewRecord)?.p??0;if(pageIndex!==p){pageIndex=p;ensureCurrentPageRecords();buildSlots();}}gradeSyncControls(true);draw();}
 function reconcileSelection(){const local=(currentLayout?pageRecords(pageIndex):records).filter(r=>r?.img);if(!local.includes(selectedPreviewRecord))setSelection(local[0]||null);}
 function syncUnified(){const list=records.filter(r=>r.img),sel=$('#uPhoto'),sig=JSON.stringify(list.map(r=>[records.indexOf(r),r.file?.name]));if(sel.dataset.sig!==sig){sel.replaceChildren(new Option(list.length?'选择照片':'尚未导入照片',''));for(const r of list)sel.add(new Option('照片 '+(records.indexOf(r)+1)+' · '+r.file.name,String(records.indexOf(r))));sel.dataset.sig=sig;}const i=list.indexOf(selectedPreviewRecord);sel.value=i>=0?String(records.indexOf(selectedPreviewRecord)):'';sel.disabled=!list.length||archiveBusy();$('#uPrev').disabled=i<=0||archiveBusy();$('#uNext').disabled=i<0||i>=list.length-1||archiveBusy();$('#uDetail').disabled=i<0||archiveBusy();}
 
@@ -72,7 +73,7 @@ function foldContainer(node,key,defaultOpen,headClass='itemHead'){
  details.open=Object.prototype.hasOwnProperty.call(foldStates,key)?!!foldStates[key]:defaultOpen;
  details.addEventListener('toggle',()=>{foldStates[key]=details.open;try{testStorage86.setItem(FOLD_KEY,JSON.stringify(foldStates));}catch(e){}});
 }
-function foldSlots(){for(const node of $$('#photoSlots > .slot'))foldContainer(node,'slot-'+node.dataset.slot,Number(node.dataset.slot)===pageIndex*(currentLayout?.count||1),'slotHead');}
+function foldSlots(){for(const node of $$('#photoSlots > .slot'))foldContainer(node,'slot-'+node.dataset.slot,Number(node.dataset.slot)===records.indexOf(pageRecords(pageIndex)[0]),'slotHead');}
 function initFolds(){
  const panels=[...document.querySelectorAll('.controls > section.box')];
  const keys=['film-size','paper-size','batch','project','print-log','calibration','output','photos'];

@@ -1,4 +1,4 @@
-function makeRecord(i){return {slot:i,file:null,img:null,url:null,fingerprint:null,date:'----.--.--',number:'',archive:false,showNumber:false,numberReplacement:archiveReplacementDefault,stamp66:cleanStamp66(batchStamp66),zoom:1,dx:0,dy:0,rotate:0,autoRotate:true,flipH:false,flipV:false,cardOrient:'auto',filmPreset:'original',filmStrength:75,filmGrain:18,lutId:'',lutStrength:100,adjustments:cleanGrade(),captionMode:'meta',captionText:'',frameTitle:null,metaText:'',frameStyle:'classic',borderColor:'white',fontStyle:'auto',takenAt:'',importOrder:0,exactHash:'',visualHash:'',_lutCanvas:null,_lutSig:''};}
+function makeRecord(i){return {slot:i,printSize:filmKey,file:null,img:null,url:null,fingerprint:null,date:'----.--.--',number:'',archive:false,showNumber:false,numberReplacement:archiveReplacementDefault,stamp66:cleanStamp66(batchStamp66),zoom:1,dx:0,dy:0,rotate:0,autoRotate:true,flipH:false,flipV:false,cardOrient:'auto',filmPreset:'original',filmStrength:75,filmGrain:18,lutId:'',lutStrength:100,adjustments:cleanGrade(),captionMode:'meta',captionText:'',frameTitle:null,metaText:'',frameStyle:'classic',borderColor:'white',fontStyle:'auto',takenAt:'',importOrder:0,exactHash:'',visualHash:'',_lutCanvas:null,_lutSig:''};}
 function ensureRecords(n){while(records.length<n)records.push(makeRecord(records.length));} // Preserve hidden photos when shrinking paper
 function paperSpec(){
  const key=$('#paperType').value;
@@ -7,7 +7,7 @@ function paperSpec(){
  if(!Number.isFinite(w)||!Number.isFinite(h)||w<60||h<60||w>420||h>420)return null;
  return{name:'自定义',wide:Math.max(w,h),short:Math.min(w,h),actualW:w,actualH:h};
 }
-function orientDims(mode){const f=film();const portrait=f.h>=f.w?{w:f.w,h:f.h}:{w:f.h,h:f.w};return mode==='portrait'?portrait:{w:portrait.h,h:portrait.w};}
+function orientDims(mode,f=filmOf(records.find(r=>r.file))){const portrait=f.h>=f.w?{w:f.w,h:f.h}:{w:f.h,h:f.w};return mode==='portrait'?portrait:{w:portrait.h,h:portrait.w};}
 function requiredOrientations(){const load=records.filter(r=>r.file);return{portrait:load.filter(r=>r.cardOrient==='portrait').length,landscape:load.filter(r=>r.cardOrient==='landscape').length,loaded:load.length};}
 // Dynamic-programming shelf packing. In each row, portrait/landscape instant prints can coexist.
 // Each DP state stores the minimum consumed paper height for a number of cards and portrait count.
@@ -103,14 +103,18 @@ function optimizePlacement(PW,PH,count,mode,need,baseGap){
  if(count>1&&target>baseGap){const full=fit(target);if(full){best=full;gl=target;}else{for(let i=0;i<9;i++){const mid=(gl+gh)/2,v=fit(mid);if(v){gl=mid;best=v;}else gh=mid;}}}
  return {...best,actualGap:gl,optimizedMargin:lo};
 }
-function chooseLayout(){
- const paper=paperSpec();if(!paper)return null;
+function chooseLayout(paper=paperSpec()){
+ if(!paper)return null;
  const gap=Number($('#gapMm').value);if(!Number.isFinite(gap)||gap<1||gap>12)return null;
  const limit=Math.min(MAX_RENDER_SLOTS,Number($('#maxSlots').value)||40),needs={portrait:0,landscape:0,loaded:0},mode=$('#cardOrientMode').value,options=[];
+ const live=records.filter(r=>r.file);
+ if(sizeCounts(live).size>1||(['mixed','auto'].includes(mode)&&live.some(r=>r.cardOrient!=='auto'))){
+  return planPrintSheets(live,paper,gap,limit,mode);
+ }
  for(const paperMode of ['landscape','portrait']){
   const PW=paperMode==='landscape'?paper.wide:paper.short,PH=paperMode==='landscape'?paper.short:paper.wide;
   const baseline=placementAt(PW,PH,gap,limit,mode,needs,3.2);if(!baseline)continue;
-  const v=optimizePlacement(PW,PH,baseline.count,mode,{...needs,loaded:baseline.count},gap)||baseline;
+  const v=(mode==='mixed'&&extraUniformLayout(PW,PH,gap,limit,baseline))||optimizePlacement(PW,PH,baseline.count,mode,{...needs,loaded:baseline.count},gap)||baseline;
   options.push({...v,PW,PH,paperMode,paper,baseGap:gap,mode,pageCache:new Map()});
  }
  options.sort((a,b)=>b.count-a.count|| (b.optimizedMargin||0)-(a.optimizedMargin||0)||a.rows-b.rows);
@@ -118,7 +122,7 @@ function chooseLayout(){
 }
 function activeLayout(){return currentLayout||chooseLayout();}
 function cardsForPage(n){
- const L=currentLayout;if(!L)return[];const rs=pageRecords(n),ids=[];
+ const L=currentLayout;if(!L)return[];if(L.sheets)return L.sheets[n]?.cards||[];const rs=pageRecords(n),ids=[];
  for(let i=0;i<L.count;i++)if(rs[i]?.file)ids.push(i);
  if(!ids.length)return L.cards;
  const pool=ids.map(i=>rs[i]),key=ids.map(i=>i+':'+(rs[i].cardOrient||'auto')+':'+sourcePhotoDirection(rs[i])+':'+Number(!!rs[i].autoRotate)).join(',');
@@ -126,6 +130,10 @@ function cardsForPage(n){
  const needs={portrait:pool.filter(r=>r.cardOrient==='portrait').length,landscape:pool.filter(r=>r.cardOrient==='landscape').length,loaded:pool.length};
  let v=optimizePlacement(L.PW,L.PH,pool.length,L.mode,needs,L.baseGap);
  if(!v)v=optimizePlacement(L.PW,L.PH,pool.length,L.mode,{portrait:0,landscape:0,loaded:pool.length},L.baseGap);
+ if(!v&&L.mode==='mixed'){
+  const group=planPrintSheets(pool,L.paper,L.baseGap,L.count,L.mode);
+  if(group?.sheets.length===1&&group.PW===L.PW)v={cards:group.cards,actualGap:group.cards.actualGap};
+ }
  if(!v)v={cards:L.cards.slice(0,pool.length),actualGap:L.actualGap};
  const mapped=assignCardsToRecords(v.cards,pool),out=new Array(L.count);
  ids.forEach((i,j)=>out[i]=mapped[j]);out.actualGap=v.actualGap??L.baseGap;
@@ -163,8 +171,22 @@ function setupButtons(){
   const box=$('#filmButtons'); box.innerHTML='';
   for(const [key,f] of Object.entries(FILMS)){
     const b=document.createElement('button'); b.type='button'; b.className='formatBtn'+(key===filmKey?' active':'');
-    b.dataset.key=key; b.innerHTML=`<b>${f.name}</b><small>${dimStr(f.w)} × ${dimStr(f.h)} mm · ${f.note}</small>`;
-    b.onclick=()=>{ if(archiveBusy()||key===filmKey)return;const n=records.filter(r=>r.img).length;if(n>1&&!confirm('将全部 '+n+' 张照片的相纸规格改为 '+FILMS[key].name+'？各自相框样式和颜色保持独立。'))return;filmKey=key; $$('#filmButtons .formatBtn').forEach(x=>x.classList.toggle('active', x===b)); relayout(); msg('已切换相纸规格。'); };
+    const dims=dimStr(f.w)+' × '+dimStr(f.h);
+    b.dataset.key=key;
+    b.innerHTML='<i aria-hidden="true"></i><b>'+PRINT_LABELS[key]+'</b><small>'+dims+'</small>';
+    b.setAttribute('aria-label',f.name+'，'+dims+' 毫米，仅修改当前照片');
+    const sample=b.querySelector('i');
+    sample.style.cssText='width:'+f.w*.31+'px;height:'+f.h*.31+'px;padding:'+
+     [f.photoY,f.w-f.photoX-f.imgW,f.h-f.photoY-f.imgH,f.photoX].map(v=>v*.31+'px').join(' ');
+    b.onclick=()=>{
+     if(archiveBusy())return;
+     const r=selectedPreviewRecord;
+     if(!r?.img||!records.includes(r)||key===sizeKeyOf(r))return;
+     closeHistoryGroup82();printState82(r);r.printSize=key;recordPrint82(r);
+     relayout();
+     msg(currentLayout?'仅此张改为 '+PRINT_LABELS[key]+' · 共 '+getPageCount()+' 页。':
+      '已保留 '+PRINT_LABELS[key]+' 实际尺寸，请在排版打印中更换纸张或方向。');
+    };
     box.appendChild(b);
   }
   const sel=$('#paperType'); sel.innerHTML='';
@@ -174,11 +196,12 @@ function setupButtons(){
   const custom=document.createElement('option');custom.value='custom';custom.textContent='自定义宽高（mm）';sel.appendChild(custom);
 }
 function updateMeta(){
- const f=film(),L=currentLayout,p=paperSpec();
+ const f=filmOf(selectedPreviewRecord),L=currentLayout,p=paperSpec();
  $('#filmMeta').textContent=`${f.name}：成品 ${dimStr(f.w)} × ${dimStr(f.h)} mm；图像区 ${dimStr(f.imgW)} × ${dimStr(f.imgH)} mm。${f.photoY+f.imgH>=f.h-.05?' 无边框：不印相框日期、参数及印戳。':' 日期、参数及印戳仅显示在原相纸留白区。'}`;
  if(!L){$('#paperMeta').textContent='纸张尺寸或安全边距不适合当前相纸；请降低边距或换大纸张。';$('#slotSummary').textContent='0 SLOTS';$('#paperLabel').textContent='纸张配置错误';return;}
  const used=records.filter(r=>r.file).length;
  $('#paperMeta').innerHTML=`<strong>${p.name}</strong> ${dimStr(L.PW)}×${dimStr(L.PH)} mm：每页预计可放 <strong>${L.count} 张</strong>，${L.rows} 行（${$('#cardOrientMode').value==='mixed'?'智能横竖混排':'整齐排列'}），已导入 ${used} 张。`;
+ if(L.sheets)$('#paperMeta').textContent=p.name+' · '+used+' 张照片 · '+L.sheets.length+' 页。按成品尺寸自动补位，原图顺序不变。';
  $('#slotSummary').textContent=`${L.count} SLOTS`;
  $('#slotsMeta').textContent='可批量导入或逐张编辑；变更纸张后保留已导入照片，超出的照片会提示转用更大纸张。';
  $('#paperLabel').textContent=`${p.name} · ${L.paperMode==='landscape'?'横':'竖'}向`;

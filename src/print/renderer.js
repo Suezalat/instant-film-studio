@@ -195,7 +195,7 @@ function drawBottomStyleNative(f,rec,style,x,y,native){
  return L;
 }
 function drawFrame(card,rec,i,cardMode){
- const f=film(), x=card.x, y=card.y, native=(cardMode===f.native), styleKey=currentFrameStyle(rec).name? (rec?.frameStyle||'classic'):'classic';
+ const f=filmOf(rec), x=card.x, y=card.y, native=(cardMode===f.native), styleKey=currentFrameStyle(rec).name? (rec?.frameStyle||'classic'):'classic';
  const palette=borderPalette(rec); ctx.fillStyle=palette.fill; ctx.fillRect(PX(x),PX(y),PX(card.w),PX(card.h));
  const ph = native ? {x:x+f.photoX,y:y+f.photoY,w:f.imgW,h:f.imgH} : {x:x+f.photoY,y:y+f.w-f.photoX-f.imgW,w:f.imgH,h:f.imgW};
  if(!rec || !rec.img) drawPlaceholder(i,ph.x,ph.y,ph.w,ph.h); else coverImage(rec,ph.x,ph.y,ph.w,ph.h,cardMode);
@@ -273,15 +273,15 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
   ctx.translate(PX(calibration.dx),PX(calibration.dy));
   ctx.translate(PX(L.PW/2),PX(L.PH/2));ctx.rotate((Number(calibration.angle)||0)*Math.PI/180);ctx.scale(s,s);ctx.translate(-PX(L.PW/2),-PX(L.PH/2));
  }
- for(let j=0;j<L.count;j++){
+ for(let j=0;j<cards.length;j++){
   const c=cards[j],r=rs[j];if(!c)continue;
   if((printOnly&&!r?.img)||(!printOnly&&hasPhotos&&!r?.file))continue;
   visible.push(c);
  }
  // Paint guides behind the finished cards so no ink is added inside the photo/frame.
  if($('#cropMarks').checked)drawFullSheetCutGuides(visible);
- for(let j=0;j<L.count;j++){
-  const c=cards[j],r=rs[j];if(c&&visible.includes(c))drawFrame(c,r,n*L.count+j,c.mode);
+ for(let j=0;j<cards.length;j++){
+  const c=cards[j],r=rs[j];if(c&&visible.includes(c))drawFrame(c,r,r?records.indexOf(r):j,c.mode);
  }
  if(!printOnly&&selectedPreviewRecord&&!cleanSheetPreview()){const j=rs.indexOf(selectedPreviewRecord),c=cards[j];if(c&&selectedPreviewRecord.img){ctx.save();ctx.strokeStyle='#b77b35';ctx.lineWidth=PX(.45);ctx.setLineDash([PX(1.5),PX(.8)]);ctx.strokeRect(PX(c.x),PX(c.y),PX(c.w),PX(c.h));ctx.restore();}}
  ctx.restore();

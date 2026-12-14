@@ -4,9 +4,9 @@ function setSingleAppearance109(list,selected,owner,index,key,value,busy=false){
 function syncAppearance109(slot,r){if(!slot||slot._owner109!==r)return;for(const [field,attr,fallback] of [['frameStyle','framestyle','classic'],['borderColor','bordercolor','white'],['fontStyle','fontstyle','auto']]){const el=slot.querySelector('[data-'+attr+']');if(!el)continue;const value=r[field]||fallback;if([...el.options].some(o=>o.value===value))el.value=value;const bank=el.nextElementSibling;if(bank?.classList.contains('visualBank82'))for(const b of bank.children)b.setAttribute('aria-pressed',String(b.dataset.value82===value));}const title=slot.querySelector('[data-frametitle]');if(title&&document.activeElement!==title)title.value=styleHeaderText(r,r.frameStyle);}
 function buildSlots(){
   const L=activeLayout(); if(!L){$('#photoSlots').innerHTML='';return;}
-  ensureCurrentPageRecords();const offset=pageIndex*L.count;
+  ensureCurrentPageRecords();
   const box=$('#photoSlots'); box.innerHTML='';
-  records.slice(offset, Math.min(offset+L.count,MAX_BATCH_PHOTOS)).forEach((r,j)=>{const i=offset+j;
+  pageRecords(pageIndex).forEach(r=>{const i=records.indexOf(r);
     const sec=document.createElement('section'); sec.className='slot'; sec.dataset.slot=i;sec._owner109=r;
     sec.innerHTML=`
       <div class="slotHead"><h3>照片 ${i+1}</h3><span class="slotNo">${safe(NUMBER_REPLACEMENTS[r.numberReplacement]?.name||'')}</span><span class="statusBadge">${r.file? safe(r.file.name)+' · 已载入':'未选择照片'}</span></div>
@@ -128,14 +128,20 @@ function removeCurrent110(){
 }
 function clearCurrentSheet(){
  if(archiveBusy()||!currentLayout)return;
- const page=pageIndex,cap=getPageCapacity(),offset=page*cap;
- const indices=pageRecords(page).flatMap((r,i)=>r?.file?[offset+i]:[]);
+ const page=pageIndex,cap=getPageCapacity(),plan=currentLayout;
+ const indices=pageRecords(page).flatMap(r=>r?.file?[records.indexOf(r)]:[]);
  if(!indices.length)return msg('当前页没有照片。');
- if(!confirm('移除第 '+(page+1)+' 页的 '+indices.length+' 张照片？其余页面将依次前移，原文件保留。'))return;
- if(archiveBusy()||pageIndex!==page||getPageCapacity()!==cap)return;
+ if(!confirm('移除第 '+(page+1)+' 页的 '+indices.length+' 张照片？其余照片将重新排版，原文件保留。'))return;
+ if(archiveBusy()||pageIndex!==page||currentLayout!==plan)return;
  rememberRemoval(indices);
- // Splice a full page, including vacant slots, so subsequent sheets stay intact.
- records.splice(offset,cap);
+ if(plan.sheets){
+  // Sheet membership can be non-contiguous. Only remove the recorded identities.
+  records=records.filter((_,i)=>!indices.includes(i));
+  records.forEach((r,i)=>r.slot=i);
+  setSelection(null);
+  refreshUI();msg('');return;
+ }
+ records.splice(page*cap,cap);
  records.forEach((r,i)=>r.slot=i);
  pageIndex=Math.min(page,getPageCount()-1);
  setSelection(pageRecords(pageIndex).find(r=>r?.img)||null);
@@ -146,7 +152,8 @@ function changeFrame110(list,source,key,value,busy=false){return setSingleAppear
 function clearSlot(i){const r=records[i];if(r?.url)URL.revokeObjectURL(r.url);records[i]=makeRecord(i);}
 function relayout(){
  syncArchiveControls(false);
- currentLayout=chooseLayout();pageIndex=Math.min(pageIndex,getPageCount()-1);if(selectedPreviewRecord?.img&&records.includes(selectedPreviewRecord)&&getPageCapacity())pageIndex=Math.floor(records.indexOf(selectedPreviewRecord)/getPageCapacity());ensureCurrentPageRecords();
+ closePaperChoices();
+ currentLayout=chooseLayout();pageIndex=Math.min(pageIndex,getPageCount()-1);if(selectedPreviewRecord?.img&&records.includes(selectedPreviewRecord)&&getPageCapacity())pageIndex=locationOf(selectedPreviewRecord)?.p??0;ensureCurrentPageRecords();
  updateMeta();reconcileSelection();buildSlots();draw();updateSequenceSummary();refreshHistory();refreshProjectGallery();
 }
 function refreshSlotsVisual(){syncArchiveControls(false);buildSlots();refreshProjectGallery();}

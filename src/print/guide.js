@@ -3,6 +3,7 @@ function syncStartSheet(L){
  const sample=$('.startSample');
  if(!sample)return;
  const key=$('#paperType').value;
+ if($('#startSize'))$('#startSize').value=filmKey;
  for(const b of document.querySelectorAll('.startPapers button'))b.setAttribute('aria-pressed',String(key===b.dataset.paper));
  const name=key==='custom'?'自定义':key.toUpperCase();
  $('.startInfo').textContent=L?
@@ -54,7 +55,13 @@ function initGuide75(){
  const restore=make('button','minor','打开项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
  const recover=make('button','minor','恢复本机草稿');recover.type='button';recover.onclick=()=>go('project','#draftPanel');
  const saved=make('div','startSaved');saved.append(restore,recover);
- actions.append(make('h2','','制作拍立得相片'),sizes,importBtn,make('p','guideSteps75','可多选 · 照片仅在本机处理'),saved);
+ const initial=make('select','select');initial.id='startSize';
+ initial.setAttribute('aria-label','新导入照片的默认成品尺寸');
+ for(const [k,f] of Object.entries(FILMS))initial.add(new Option(PRINT_LABELS[k]+' · '+dimStr(f.w)+' × '+dimStr(f.h)+' mm',k));
+ initial.value=filmKey;
+ initial.onchange=()=>{if(!archiveBusy()&&!records.some(r=>r.file)&&Object.hasOwn(FILMS,initial.value)){filmKey=initial.value;relayout();}};
+ const row=make('label','startSizeRow','默认相框');row.append(initial);
+ actions.append(make('h2','','制作拍立得相片'),sizes,row,importBtn,make('p','guideSteps75','支持混合尺寸 · 照片仅在本机处理'),saved);
  start.append(preview,actions);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}
@@ -77,7 +84,7 @@ function initGuide75(){
   if(has){if(k==='output'&&head.dataset.view!=='paper')$('#workflowViewToggle').click();else if(['appearance','color'].includes(k)&&head.dataset.view==='paper')$('#workflowViewToggle').click();}
   title.textContent=stageText[k][0];desc.textContent=stageText[k][1];grid.replaceChildren();
   if(k==='appearance'){
-   task('相纸规格','整批统一的实际尺寸',()=>go(k,'#filmPriority46'));
+   task('成品尺寸','逐张设置或批量套用',()=>canvasOpen82('frame'));
    task('相框样式','日期戳版式',()=>go(k,()=>choice('frame')));
    task('边框颜色','改变相框纸色',()=>go(k,()=>choice('border')));
    task('旋转与取景','调整方向、裁切',()=>go(k,()=>$('.choice46[data-choice46=orientation]')));

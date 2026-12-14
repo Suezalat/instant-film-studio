@@ -58,7 +58,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
   const r=selectedPreviewRecord;
   return {...(r||{}),date:r?.date||'----.--.--',captionMode:$('#batchCaptionMode')?.value||r?.captionMode||'meta',captionText:$('#batchCaptionText')?.value||r?.captionText||'',fontStyle:$('#batchFontStyle')?.value||'auto',frameStyle:$('#batchFrameStyle')?.value||'classic',borderColor:$('#batchBorderColor')?.value||r?.borderColor||'white'};
  }
- function filmForPreview(){return film();}
+ function filmForPreview(){return filmOf(single?currentRecord():selectedPreviewRecord);}
  function updateStatus(){
   const v=TRAVEL_STAMPS64[chosen];
   status.textContent=v?(single?'当前印戳：':'待应用：')+(fixed68(v)?v.name:(cfg.title.trim()||v.name)):'未使用印戳';
@@ -74,7 +74,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
   const render=()=>{
    if(seq!==previewSeq||view!=='edit'||!TRAVEL_STAMPS64[chosen])return;
 
-   const f=filmForPreview(),base=f.photoY+f.imgH,unit=360/f.w;
+   const f=filmOf(rr),base=f.photoY+f.imgH,unit=360/f.w;
    if(f.h-base<.05){preview.width=360;preview.height=65;const p=preview.getContext('2d');p.fillStyle='#26282e';p.fillRect(0,0,360,65);p.fillStyle='#e4c8a8';p.font='14px sans-serif';p.textAlign='center';p.fillText('当前相框没有印戳区域',180,37);return;}
    preview.width=360;preview.height=Math.max(1,Math.round((f.h-base)*unit));const p=preview.getContext('2d');
    const rec={...rr,img:null,numberReplacement:chosen,stamp66:cleanStamp66(cfg)},pal=borderPalette(rec),style=rec.frameStyle||'classic';p.fillStyle=pal.fill;p.fillRect(0,0,preview.width,preview.height);

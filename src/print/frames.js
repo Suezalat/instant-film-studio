@@ -1,6 +1,6 @@
 // Render only the physical caption area. No placeholder photograph, no second layout engine.
 function renderBandSample(canvas,r,width=432){
- const f=film(),base=f.photoY+f.imgH,height=f.h-base;
+ const f=filmOf(r),base=f.photoY+f.imgH,height=f.h-base;
  canvas.hidden=height<.05||!r?.img;
  if(canvas.hidden)return null;
  const key=width+'|'+r.borderColor+'|'+bandSignature(f,r,r.frameStyle,!!TRAVEL_STAMPS64[r.numberReplacement]);
@@ -37,22 +37,43 @@ function initFrameEditor110(){
   b.append(c,n('span','',v.name.replace(/^\d+\s*/,'')));b.onclick=()=>change('frameStyle',key);bank.append(b);buttons.push(b);
  }
  for(const [key,v] of Object.entries(BORDER_COLORS)){const b=n('button','colorChoice110');b.type='button';b.dataset.color110=key;const swatch=n('span','swatch110');swatch.style.background=v.fill;swatch.setAttribute('aria-hidden','true');b.append(swatch,n('span','',v.name));b.onclick=()=>change('borderColor',key);colors.append(b);colorButtons.push(b);}
- const detail=n('details','filmSpec110'),summary=n('summary','','整批相纸规格（独立于相框样式）');detail.append(summary);detail.addEventListener('toggle',()=>{if(detail.open){const inner=filmPanel.querySelector('details');if(inner)inner.open=true;}});panel.append(status,warning,styleTitle,bank,desc,colorTitle,colors,copy,detail);context.after(panel,detailBand);
- // Move the existing specification selector (including its existing event handlers) into the frame panel only while editing.
- const anchor=document.createComment('film specification home');filmPanel.before(anchor);
- function sync(){const active=scroll.dataset.tool76==='frame',src=selectedPreviewRecord,loaded=records.filter(r=>r.img);panel.hidden=!active;if(active&&filmPanel.parentNode!==detail)detail.append(filmPanel);else if(!active&&filmPanel.parentNode===detail)anchor.after(filmPanel);
+ const sizes=n('div','printSizes'),bar=n('div','sizeBar'),sizeTitle=n('strong','','成品尺寸 · mm');
+ const chooseMany=n('button','minor','批量套用尺寸…');
+ chooseMany.type='button';
+ chooseMany.onclick=()=>{if(!archiveBusy()&&bound===selectedPreviewRecord)copyFrameEffects?.(['size']);};
+ const box=$('#filmButtons'),meta=$('#filmMeta');
+ box.setAttribute('role','group');box.setAttribute('aria-label','当前照片的成品尺寸，单位毫米');
+ bar.append(sizeTitle,chooseMany);sizes.append(bar,box,meta);
+ panel.append(status,sizes,warning,styleTitle,bank,desc,colorTitle,colors,copy);context.after(panel,detailBand);
+ let lastKey=null;
+ function sync(){
+  const active=scroll.dataset.tool76==='frame',src=selectedPreviewRecord,loaded=records.filter(r=>r.img);
+  panel.hidden=!active;
   const tool=scroll.dataset.tool76;
   detailBand.hidden=!src?.img||!['text','frameText','font','stamp'].includes(tool);
   if(!detailBand.hidden){
    const L=renderBandSample(zoom,src,1080);
    advice.textContent=bandHint(L,tool,src);advice.hidden=!advice.textContent;
   }
-  if(!active){bound=null;return;}
-  if(bound!==src)detail.open=false;bound=src?.img&&records.includes(src)?src:null;const noBand=film().photoY+film().imgH>=film().h-.05,busy=archiveBusy();
-  if(noBand&&panel.firstElementChild!==detail)panel.prepend(detail);
-  if(!noBand&&panel.lastElementChild!==detail)panel.append(detail);
+  if(!active){bound=null;lastKey=null;return;}
+  bound=src?.img&&records.includes(src)?src:null;
+  const key=sizeKeyOf(bound),f=filmOf(bound),noBand=f.photoY+f.imgH>=f.h-.05,busy=archiveBusy();
+  chooseMany.hidden=loaded.length<2;chooseMany.disabled=!bound||busy;
+  for(const button of box.querySelectorAll('button')){
+   const on=button.dataset.key===key;
+   button.classList.toggle('active',on);
+   button.setAttribute('aria-pressed',String(on));
+   button.disabled=!bound||busy;
+   if(on&&lastKey!==key)requestAnimationFrame(()=>{
+    if(panel.hidden||button.dataset.key!==sizeKeyOf(selectedPreviewRecord))return;
+    const start=button.offsetLeft,end=start+button.offsetWidth;
+    if(start<box.scrollLeft||end>box.scrollLeft+box.clientWidth)box.scrollLeft=Math.max(0,start-10);
+   });
+  }
+  lastKey=key;
+  meta.textContent='画面 '+dimStr(f.imgW)+' × '+dimStr(f.imgH)+' mm · '+(currentLayout?'第 '+(pageIndex+1)+' / '+getPageCount()+' 页':'请调整打印纸');
   for(const part of [styleTitle,bank,desc,colorTitle,colors])part.hidden=noBand;
-  status.textContent=bound?'当前照片 '+(loaded.indexOf(bound)+1)+'/'+loaded.length+' · '+(bound.file?.name||''):'尚未选中照片';warning.hidden=!noBand;warning.textContent=noBand?'当前为无边框相纸，实际成品不显示相框文字或边框。请选择有留白的相纸规格后查看效果。':'';
+  status.textContent=bound?'当前照片 '+(loaded.indexOf(bound)+1)+'/'+loaded.length+' · '+(bound.file?.name||''):'尚未选中照片';warning.hidden=!noBand;warning.textContent=noBand?'当前为无边框相纸，实际成品不显示相框文字或边框。可在上方换成有留白的尺寸。':'';
   desc.textContent=bound?FRAME_STYLES[bound.frameStyle]?.desc||'':'';
   for(const b of buttons){
    const sample=b.querySelector('canvas');
@@ -63,6 +84,6 @@ function initFrameEditor110(){
   if(!archiveBusy()&&bound===selectedPreviewRecord)copyFrameEffects?.();
  };
  const old=renderSharedEditor;renderSharedEditor=function(){old();sync();};new MutationObserver(sync).observe(scroll,{attributes:true,attributeFilter:['data-tool76']});sync();
- const css=n('style');css.textContent="\n #workflowScroll[data-tool76=frame] #frameEditor110{display:block!important}\n #workflowScroll[data-tool76=frame] > .grid{display:none!important}\n #frameEditor110[hidden]{display:none!important}\n #frameEditor110{padding:8px 6px;min-width:0}\n #frameEditor110 h3{font-size:14px;margin:10px 0 6px;color:#ecd9c4}\n #frameEditor110 .frameBank110{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}\n #frameEditor110 .frameChoice110,#frameEditor110 .colorChoice110{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1px solid #4b494d;background:#27292f;color:#eee2d5;border-radius:8px;padding:5px;font-size:12px;white-space:normal}\n #frameEditor110 .frameChoice110 canvas{width:54px;height:72px;object-fit:contain}\n #frameEditor110 button[aria-pressed=true]{border:2px solid #e0c3a6;background:#493a30}\n #frameEditor110 .colorBank110{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}\n #frameEditor110 .swatch110{width:24px;height:24px;border:1px solid #777;border-radius:50%}\n #frameEditor110 .filmSpec110{margin:10px 0;border:1px solid #4b494d;padding:8px;border-radius:8px}\n #frameEditor110 .filmSpec110 summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:#ecd9c4;font-size:13px}\n #frameEditor110 .filmSpec110 #filmPriority46{display:block!important;margin:6px 0}\n #frameEditor110 .filmNote{overflow-wrap:anywhere}\n #frameEditor110>button{min-height:44px;width:100%;margin-top:10px}\n .photoStrip76 .thumbRemove110{flex:0 0 44px;min-width:44px;min-height:44px;padding:3px;color:#f0c4b5;background:#312524;border-color:#7c5045}\n .photoStrip76.vertical91 .thumbRemove110{top:0;left:auto;flex:0 0 auto;width:100%}\n .photoStrip76 .thumbRemove110[hidden]{display:none!important}\n ";document.head.append(css);
+ const css=n('style');css.textContent="\n #workflowScroll[data-tool76=frame] #frameEditor110{display:block!important}\n #workflowScroll[data-tool76=frame] > .grid{display:none!important}\n #frameEditor110[hidden]{display:none!important}\n #frameEditor110{padding:8px 6px;min-width:0}\n #frameEditor110 h3{font-size:14px;margin:10px 0 6px;color:#ecd9c4}\n #frameEditor110 .frameBank110{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}\n #frameEditor110 .frameChoice110,#frameEditor110 .colorChoice110{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1px solid #4b494d;background:#27292f;color:#eee2d5;border-radius:8px;padding:5px;font-size:12px;white-space:normal}\n #frameEditor110 .frameChoice110 canvas{width:54px;height:72px;object-fit:contain}\n #frameEditor110 button[aria-pressed=true]{border:2px solid #e0c3a6;background:#493a30}\n #frameEditor110 .colorBank110{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}\n #frameEditor110 .swatch110{width:24px;height:24px;border:1px solid #777;border-radius:50%}\n #frameEditor110 .filmNote{overflow-wrap:anywhere}\n #frameEditor110>button{min-height:44px;width:100%;margin-top:10px}\n .photoStrip76 .thumbRemove110{flex:0 0 44px;min-width:44px;min-height:44px;padding:3px;color:#f0c4b5;background:#312524;border-color:#7c5045}\n .photoStrip76.vertical91 .thumbRemove110{top:0;left:auto;flex:0 0 auto;width:100%}\n .photoStrip76 .thumbRemove110[hidden]{display:none!important}\n ";document.head.append(css);
 }
 initFrameEditor110();
