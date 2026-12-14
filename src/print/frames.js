@@ -3,8 +3,7 @@ function renderBandSample(canvas,r,width=432){
  const f=film(),base=f.photoY+f.imgH,height=f.h-base;
  canvas.hidden=height<.05||!r?.img;
  if(canvas.hidden)return null;
- const key=JSON.stringify([filmKey,width,r.frameStyle,r.borderColor,r.fontStyle,r.frameTitle,r.date,
-  r.numberReplacement,r.stamp66,printableCaption(r),frameType73(r,r.frameStyle).family]);
+ const key=width+'|'+r.borderColor+'|'+bandSignature(f,r,r.frameStyle,!!TRAVEL_STAMPS64[r.numberReplacement]);
  if(canvas.bandKey===key)return canvas.bandPlan;
  const oldCtx=ctx,oldPpi=renderPpi;
  canvas.width=width;canvas.height=Math.ceil(height*width/f.w);
@@ -20,7 +19,7 @@ function renderBandSample(canvas,r,width=432){
 function bandHint(L,tool,r){
  if(!L)return '无边框相纸不印文字和印戳。可在相框中更换相纸规格。';
  if(tool==='text'&&r.frameStyle==='dateonly')return '纯日期版式不显示标题和纪念文字，切换版式可恢复显示。';
- if(L.rows.some(row=>row.size<1.25)||L.stamp.rows?.some(row=>row.size*L.stamp.textScale<1.25))
+ if(smallBandTool(L))
   return '部分文字印出来会很小。建议缩短标题或印戳文字，或换用更宽的相纸。';
  return '';
 }

@@ -70,7 +70,7 @@ function coast(){
  ridge('#102731',[[401,931],[526,879],[569,846],[620,831],[690,768]],937);
  return new File([c.toBuffer('image/png')],'coast.png',{type:'image/png',lastModified:1700000000000});
 }
-async function proof(source='offline-test/index.html',target='dist/qa/finish.jpg'){
+async function proof(source='offline-test/index.html',target='dist/qa/finish.jpg',sampleDir){
  const {api,$,flush,downloads,env}=studio(source,390,844);
  await flush();
  $('#cardOrientMode').value='portrait';$('#cardOrientMode').dispatchEvent(new env.Event('change'));
@@ -82,6 +82,11 @@ async function proof(source='offline-test/index.html',target='dist/qa/finish.jpg
   ['dusk','cinema','black','暮色电影','电影剧照','AFTERGLOW'],
   ['silver','minimal','white','银影黑白','极简标题',null]
  ];
+ const apply=(r,index)=>{
+  const [filmPreset,frameStyle,borderColor,,,frameTitle]=cases[index];
+  Object.assign(r,{date:'2026.12.14',captionText:'暮色中的一叶帆',captionMode:'title',frameStyle,frameTitle,borderColor,
+   filmPreset,filmStrength:100,filmGrain:18,numberReplacement:index===1?'geo_sea':'none',stamp66:{title:'海边',subtitle:'BLUE HOUR'}});
+ };
  const c=createCanvas(1080,1810),g=c.getContext('2d');
  g.fillStyle='#181a1c';g.fillRect(0,0,c.width,c.height);
  const label=(str,x,y,size,ink,weight=400)=>{
@@ -89,10 +94,8 @@ async function proof(source='offline-test/index.html',target='dist/qa/finish.jpg
  };
  label('Instant Film Studio',58,78,48,'#f4ede1',700);
  label('06    /    同一张合成样片的四种打印效果',60,129,27,'#d4b899');
- for(const [index,[filmPreset,frameStyle,borderColor,look,frame,frameTitle]] of cases.entries()){
-  const r=api.selected;
-  Object.assign(r,{date:'2026.12.14',captionText:'暮色中的一叶帆',captionMode:'title',frameStyle,frameTitle,borderColor,
-   filmPreset,filmStrength:100,filmGrain:18,numberReplacement:index===1?'geo_sea':'none',stamp66:{title:'海边',subtitle:'BLUE HOUR'}});
+ for(const [index,[,,,look,frame]] of cases.entries()){
+  apply(api.selected,index);
   api.draw();
   await api.exportPNG();await flush();
   const file=downloads.pop();assert.ok(file,$('#message').textContent);
@@ -104,6 +107,42 @@ async function proof(source='offline-test/index.html',target='dist/qa/finish.jpg
   label(frame,left+209,top+779,25,'#bcbabb');
  }
  fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,c.toBuffer('image/jpeg',94));
+ if(!sampleDir)return;
+ // Start from clean storage: the editable example should include no test job history.
+ const app=studio(source,390,844);
+ await app.flush();
+ const field=id=>app.$('#'+id);
+ const set=(id,value)=>{field(id).value=value;field(id).dispatchEvent(new app.env.Event('change'));};
+ const output=async name=>{
+  await app.flush();
+  const item=app.downloads.pop();assert.ok(item,field('message').textContent);
+  const bytes=Buffer.from(await item.blob.arrayBuffer());
+  fs.writeFileSync(path.join(sampleDir,name),bytes);return item.blob;
+ };
+ fs.mkdirSync(sampleDir,{recursive:true});
+ set('cardOrientMode','portrait');set('paperType','4r');set('outputPpi','300');
+ field('projectName').value='暮色中的一叶帆 · 胶片与相框';
+ field('cropMarks').checked=true;
+ const sample=coast();
+ const files=cases.map(([key])=>new File([sample],key+'.png',{type:'image/png',lastModified:sample.lastModified}));
+ await app.api.importPhotos(files);await app.flush();
+ cases.forEach((_,i)=>apply(app.api.records[i],i));
+ app.api.draw();await app.flush();
+ assert.equal(app.api.layout.count,2);
+ await app.api.exportProject(true);
+ const project=await output('Coast-R6.ifsproj');
+ assert.equal(await app.api.importProject(project),true,field('projectStatus').textContent);
+ await app.flush();
+ assert.deepEqual(Array.from(app.api.records.filter(r=>r.file),r=>r.filmPreset),cases.map(c=>c[0]));
+ for(const key of ['4r','a4']){
+  set('paperType',key);await app.flush();
+  assert.equal(app.api.cards.filter(Boolean).length,key==='4r'?2:4);
+  for(const c of app.api.cards.filter(Boolean))assert.ok(c.w===54&&c.h===86);
+  assert.equal(field('cropMarks').checked,true);
+  await app.api.exportPDF();
+  await output('Coast-'+key.toUpperCase()+'-300ppi.pdf');
+ }
+
 }
 if(require.main===module)proof(...process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
 module.exports={coast};

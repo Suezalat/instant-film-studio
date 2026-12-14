@@ -12,7 +12,7 @@ function initPrint55(){
  const style=document.createElement('style');style.textContent=`body #workflowScroll[data-step47=color] #flowEdit>:not(h2):not(#pColor55){display:none!important}body #workflowScroll[data-step47=color] #pColor55{display:block!important}#pColor55 .drow{display:flex;flex-wrap:wrap;gap:6px}#pColor55 .drow>*{flex:1 1 110px;min-width:0}#pColor55 button:disabled{opacity:.45}#pApplyAll55{width:100%;margin-top:10px}`;document.head.append(style);
  const active=()=>scroll.dataset.step47==='color';const target=()=>selectedPreviewRecord?.img?selectedPreviewRecord:null;
  const keys=['filmPreset','filmStrength','filmGrain','lutId','lutStrength','adjustments'];const getStyle=r=>clone54(Object.fromEntries(keys.map(k=>[k,r[k]])));const reset={filmPreset:'original',filmStrength:75,filmGrain:18,lutId:'',lutStrength:100};
- let queued=false,thumbFile=null,thumbSig='',presetSig='',lutSig='',compared=null;
+ let queued=false,thumbUrl=null,thumbSig='',presetSig='',lutSig='',compared=null;
  const oldFrame=drawFrame;drawFrame=function(card,r,i,mode){return oldFrame(card,compared&&r===compared?{...r,...reset,filmStrength:0,filmGrain:0,adjustments:cleanGrade()}:r,i,mode);};
  function compare(on){const r=target();if(!r||archiveBusy()||!active())return;compared=on?r:null;try{draw();}finally{compared=null;}p('Compare').setAttribute('aria-pressed',String(on));}
  const cp=p('Compare');cp.onpointerdown=e=>{if(!target()||archiveBusy())return;cp.setPointerCapture(e.pointerId);compare(true);};cp.onpointerup=cp.onpointercancel=cp.onlostpointercapture=()=>compare(false);cp.onkeydown=e=>{if(e.key===' '&&!e.repeat){e.preventDefault();compare(true);}};cp.onkeyup=e=>{if(e.key===' '){e.preventDefault();compare(false);}};cp.onblur=()=>{if(cp.getAttribute('aria-pressed')==='true')compare(false);};
@@ -35,13 +35,13 @@ function initPrint55(){
  function thumbs(r){
   const only=p('OnlyFav').checked,mode=sharedFrameMode(r);
   const sig=JSON.stringify([filmKey,mode,r.zoom,r.dx,r.dy,r.autoRotate,r.rotate,r.flipH,r.flipV,
-   r.filmStrength,r.filmGrain,r.adjustments,r.lutId,r.lutStrength,!!findLut(r.lutId),only,only?favorite54:[]]);
-  const rebuild=thumbFile!==r.url||thumbSig!==sig;
+   r.filmStrength,r.filmGrain,r.adjustments,r.lutId,r.lutStrength,r.lutId?lutRevision:0,!!findLut(r.lutId),only,only?favorite54:[]]);
+  const rebuild=thumbUrl!==r.url||thumbSig!==sig;
   const selected=strip.querySelector('[aria-pressed=true]')?.dataset.look;
   if(rebuild){
    const options=Object.entries(FILM_LOOKS).filter(([k])=>!only||favorite54.includes(k));
    const keys=options.map(([k])=>k).join(',');
-   if(strip.dataset.keys!==keys){
+   if(strip.dataset.keys!==keys||strip.childElementCount!==options.length){
     strip.replaceChildren();strip.dataset.keys=keys;
     for(const [key,look] of options){
      const b=document.createElement('button');b.type='button';b.className='thumb54';b.dataset.look=key;
@@ -62,7 +62,7 @@ function initPrint55(){
       sample.paint(canvas,b.dataset.look);canvas.hidden=false;
      }
     }
-    thumbFile=r.url;thumbSig=sig;
+    thumbUrl=r.url;thumbSig=sig;
    }catch(error){
     for(const c of strip.querySelectorAll('canvas'))c.hidden=true;
     say('缩略图暂时不可用，可点名称查看大图。');
@@ -83,7 +83,13 @@ function initPrint55(){
   title.textContent=r?.filmPreset==='original'?'无滤镜':look.name;
   $('#filmRecipe').textContent=!r?'':r.filmPreset==='original'?'保留当前调色与 LUT。左右滑动可换滤镜。':
    !r.filmStrength?'滤镜强度为 0，拖动滑块可显示效果。':look.desc;
-  for(const el of panel.querySelectorAll('button,select,input'))el.disabled=!r||archiveBusy();if(!r){p('FilmThumbs').replaceChildren();thumbFile=null;say('请先导入并选择照片。');return;}for(const [id,k] of [['Strength','filmStrength'],['Grain','filmGrain'],['LutStrength','lutStrength']]){const v=r[k]??reset[k];if(document.activeElement!==p(id))p(id).value=v;$('#p'+id+'54V').textContent=v+'%';}for(const k of Object.keys(GRADE_FIELDS)){const v=r.adjustments?.[k]??0,el=$('#pGrade54-'+k);if(document.activeElement!==el)el.value=v;$('#pGrade54V-'+k).textContent=k==='exposure'?Number(v).toFixed(1):v;}
+  for(const el of panel.querySelectorAll('button,select,input'))el.disabled=!r||archiveBusy();
+  if(!r){
+   strip.replaceChildren();delete strip.dataset.keys;
+   thumbUrl=null;thumbSig='';
+   say('请先导入并选择照片。');return;
+  }
+  for(const [id,k] of [['Strength','filmStrength'],['Grain','filmGrain'],['LutStrength','lutStrength']]){const v=r[k]??reset[k];if(document.activeElement!==p(id))p(id).value=v;$('#p'+id+'54V').textContent=v+'%';}for(const k of Object.keys(GRADE_FIELDS)){const v=r.adjustments?.[k]??0,el=$('#pGrade54-'+k);if(document.activeElement!==el)el.value=v;$('#pGrade54V-'+k).textContent=k==='exposure'?Number(v).toFixed(1):v;}
  const ls=JSON.stringify(loadedLuts.map(x=>[x.id,x.name,x.favorite]));if(lutSig!==ls){lutSig=ls;p('Lut').innerHTML=lutSelectOptions(r.lutId);}p('Lut').value=findLut(r.lutId)?r.lutId:'';if(r.lutId&&!findLut(r.lutId))say('当前风格引用的 LUT 尚未导入，请重新导入或选择其他 LUT。');p('Fav').textContent=favorite54.includes(r.filmPreset)?'已收藏':'收藏';p('Fav').setAttribute('aria-pressed',String(favorite54.includes(r.filmPreset)));const ps=JSON.stringify(presets54);if(ps!==presetSig){presetSig=ps;const value=p('Preset').value;p('Preset').replaceChildren(new Option('选择已保存风格',''),...presets54.map((x,i)=>new Option(x.name,String(i))));p('Preset').value=value;}batch.disabled=archiveBusy()||records.filter(x=>x.img).length<2;if(paint&&!queued){queued=true;requestAnimationFrame(()=>{queued=false;if(active()&&target())thumbs(target());});}}
  for(const [id,k] of [['Strength','filmStrength'],['Grain','filmGrain'],['LutStrength','lutStrength']]){p(id).oninput=e=>mutate(r=>r[k]=Number(e.target.value),false);p(id).onchange=()=>mutate(()=>{});}
  for(const k of Object.keys(GRADE_FIELDS)){const el=$('#pGrade54-'+k);el.oninput=e=>mutate(r=>{r.adjustments=cleanGrade(r.adjustments);r.adjustments[k]=Number(e.target.value);},false);el.onchange=()=>mutate(()=>{});}

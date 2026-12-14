@@ -113,7 +113,28 @@ function stampPlan(f,rec,style,t,inner,room){
  const textH=rows.reduce((n,e)=>n+e.size*1.28,0);
  return {mark,w,icon,leftInset,rightInset,textGap,rows,hasText,textH};
 }
+// Retain only the most recent physical layout per photo. Sliders and batch
+// preflight can reuse it without measuring every glyph of every page again.
+const lastBandLayout=new WeakMap();
+function bandSignature(f,rec,style,hasStamp){
+ return JSON.stringify([bandFontRevision,f.w,f.h,f.photoX,f.photoY,f.imgH,style,rec?.fontStyle,
+  rec?.frameTitle,rec?.date,rec?.captionMode,styleSecondLine(rec,style),
+  hasStamp?rec?.numberReplacement:null,hasStamp?rec?.stamp66:null]);
+}
 function frameRows103(f,rec,style,hasStamp){
+ if(!rec)return measureBand(f,rec,style,hasStamp);
+ const key=bandSignature(f,rec,style,hasStamp),hit=lastBandLayout.get(rec);
+ if(hit?.key===key)return hit.layout;
+ const layout=measureBand(f,rec,style,hasStamp);
+ lastBandLayout.set(rec,{key,layout});
+ return layout;
+}
+// Advisory threshold in millimetres of nominal type size, never an export limit.
+function smallBandTool(layout){
+ if(layout.stamp.rows?.some(row=>row.size*layout.stamp.textScale<1.25))return 'stamp';
+ return layout.rows.some(row=>row.size<1.25)?'text':null;
+}
+function measureBand(f,rec,style,hasStamp){
  const base=f.photoY+f.imgH,A=Math.max(0,f.h-base),pad=Math.max(3,f.photoX);
  const inset=style==='label'?1.4:0;
  const x=pad+inset+(style==='archive'?2:0),right=f.w-pad-inset,inner=Math.max(0,right-x);

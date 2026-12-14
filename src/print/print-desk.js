@@ -45,10 +45,19 @@ function initPrintDesk(){
  };
  const issue=add('button','visitPrintIssue');
  issue.className='minor';
+ const typeIssue=add('button','visitSmallType');
+ typeIssue.className='minor';typeIssue.hidden=true;
+ typeIssue.onclick=()=>{
+  if(archiveBusy())return;
+  const item=firstSmallType();
+  if(!item)return;
+  choosePreviewPhoto(item.record);
+  canvasOpen82(item.tool);
+ };
  strip.append(status,summary);
  preflight.className='sheetCheck';
  preflight.setAttribute('aria-live','polite');
- preflight.replaceChildren(strip,warning,adjust,encoding,issue);
+ preflight.replaceChildren(strip,warning,adjust,encoding,issue,typeIssue);
  const proof=add('button','proofPdfBtn','本页试印 PDF');
  proof.className='minor';
  proof.onclick=()=>exportPDF(pageIndex);
@@ -97,6 +106,19 @@ function initPrintDesk(){
  viewBar.append(edit,proofView,tools);
  $('#paper').setAttribute('aria-label','整页排版预览，点照片可选中，再点编辑进入构图');
 }
+function firstSmallType(){
+ const f=film();
+ if(f.photoY+f.imgH>=f.h-.05)return null;
+ let number=0;
+ for(const record of records){
+  if(!record.img)continue;
+  number++;
+  const layout=frameRows103(f,record,record.frameStyle,!!TRAVEL_STAMPS64[record.numberReplacement]);
+  const tool=smallBandTool(layout);
+  if(tool)return {record,number,tool};
+ }
+ return null;
+}
 function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
  const status=$('#sheetState'),summary=$('#preflightSummary97'),warning=$('#preflightRisk97');
  const adjust=$('#compatiblePpi98'),encoding=$('#compatiblePdf'),issue=$('#visitPrintIssue');
@@ -116,7 +138,9 @@ function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
  $('#pageIndicator').hidden=!jump.hidden;
  const blockers=outside.length?outside:bad;
  const blocked=!L||!total||pending>0||blockers.length>0||overLimit;
- const needsCheck=risk.length>0||noPdf;
+ const small=!blocked&&firstSmallType(),typeButton=$('#visitSmallType');
+ typeButton.hidden=!small;typeButton.disabled=exportInProgress;
+ const needsCheck=risk.length>0||noPdf||!!small;
  const notes=[];
  const pageList=indices=>indices.length>3?
   '第 '+indices.slice(0,3).join('、')+' 页等 '+indices.length+' 页':'第 '+indices.join('、')+' 页';
@@ -129,6 +153,11 @@ function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
   if(outside.length)notes.push(pageList(outside)+'成品超出纸面，请检查打印补偿或改用更大的纸张。');
   if(bad.length)notes.push(pageList(bad)+'方向冲突，请调整卡片方向或照片的固定朝向。');
   if(risk.length&&!outside.length)notes.push(pageList(risk)+'可能因进纸偏差截边，建议先试印。');
+  if(small){
+   const field=small.tool==='stamp'?'印戳':'文字';
+   notes.push('第 '+small.number+' 张的'+field+'偏小，建议缩短内容或先试印。');
+   typeButton.textContent='调整第 '+small.number+' 张'+field;
+  }
   if(noPdf)notes.push('浏览器不支持无损 PDF，可改用 JPEG 编码或导出 PNG。');
  }
  const compatible=overLimit&&OUTPUT_PPIS.filter(p=>p<ppi&&outputFits(L,p)).pop();
