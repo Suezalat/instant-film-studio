@@ -1,6 +1,6 @@
 # Instant Film Studio 实体打印版
 
-这里是 `offline-test/index.html` 的维护入口。根目录的正式版由原来的发布流程维护。两个版本保留各自的服务工作线程、缓存和本机存储范围。
+`offline-test/index.html` 与根目录的正式版 `index.html` 由同一套打印源码构建。两个版本保留各自的服务工作线程、缓存和本机存储范围。
 
 ## 修改与构建
 
@@ -18,6 +18,21 @@ node scripts/build-print.cjs --check
 - 手机界面主要在 `mobile.js`、`editor.js`、`frames.js`。框内文字和印戳使用 `appearance.js` 和 `stamps.js`。
 - 完整项目和本机草稿由 `projects.js` 和 `offline.js` 管理。保留 `legacy-project.js` 和 `presets.js` 中的旧字段校验，避免旧项目再次保存时丢失内容。
 - 更新离线修订号时同步修改 `shell.html` 的发行标记、`navigation.js` 的显示文字和 `offline-test/sw.js` 的缓存版本，再重新构建。
+
+## 正式版发布
+
+GitHub Pages 从 main 根目录发布，原有正式版的本机设置、草稿和 LUT 收藏仍使用原存储位置。测试入口继续使用独立存储，跨入口请用完整项目文件。实体打印版保留旧项目中的数字编辑字段，现阶段不开放独立数字编辑器。混合尺寸项目需要支持 V55 的版本。
+
+正式发布前更新 `scripts/build-release.cjs` 中的版本号，确保与上一个正式版本不同。先按上文构建测试入口，再执行以下步骤。将生成的根目录文件与源码一起提交，在发布分支验证差异及测试，合并后核对 main、Pages 部署和正式入口版本。回退时从上次正常提交恢复应用及构建文件，保留本机数据。
+
+```sh
+node scripts/build-release.cjs
+node scripts/build-release.cjs --check
+node scripts/build-edgeone.cjs
+node --test --test-reporter=spec tests/*regression.cjs
+IFS_TEST_PRODUCTION=1 node --test --test-reporter=spec tests/mixed-regression.cjs tests/workspace-regression.cjs tests/finish-regression.cjs
+IFS_TEST_PRODUCTION=1 node tests/proof-mixed.cjs dist/qa/production
+```
 
 ## RC10-L 修订 7
 

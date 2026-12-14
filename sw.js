@@ -1,6 +1,6 @@
-// Instant Film Studio V85: scoped, versioned offline application shell. No user photos cached.
+// Production cache. Keep installed app data and all other scopes.
 const PREFIX='ifs-shell:'+self.registration.scope+':';
-const CACHE=PREFIX+'v85.0.3';
+const CACHE=PREFIX+'v100.0.7';
 const ROOT=new URL('./',self.registration.scope).href;
 const ASSETS=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
 const INDEX=ASSETS[0];
@@ -19,4 +19,4 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
-self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const u=new URL(req.url);if(u.origin!==new URL(ROOT).origin)return;const canonical=u.origin+u.pathname;if(req.mode==='navigate'&&(canonical===ROOT||canonical===INDEX)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(INDEX)||fetch(req);})());return;}if(ASSETS.includes(canonical)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(canonical)||fetch(req);})());}});
+self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const u=new URL(req.url);if(u.origin!==new URL(ROOT).origin)return;if(u.searchParams.has('ifs-net-test'))return;const canonical=u.origin+u.pathname;if(req.mode==='navigate'&&(canonical===ROOT||canonical===INDEX)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(INDEX)||fetch(req);})());return;}if(ASSETS.includes(canonical)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(canonical)||fetch(req);})());}});

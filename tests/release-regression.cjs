@@ -72,3 +72,24 @@ for(const prefix of ['','offline-test/']){
     assert.equal(deleted.at(-1),current);
   });
 }
+
+test('production matches the approved print build and preserves the existing production data scope',()=>{
+  const result=spawnSync(process.execPath,['scripts/build-release.cjs','--check'],{cwd:root,encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const preview=fs.readFileSync(path.join(root,'offline-test','index.html'),'utf8');
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest')));
+  assert.ok(html.includes('content="v'+manifest.version+'"'));
+  assert.ok(html.includes('./icon-180.png'));
+  assert.doesNotMatch(html,/ifs-offline-test:|IFS_OFFLINE_TEST_|\.\.\/icon-/);
+  assert.ok(html.includes('localStorage.getItem(k)')&&html.includes('localStorage.setItem(k,v)'));
+  for(const db of ['Local_Draft','LUT_Favorites','Fonts']){
+    assert.ok(html.includes("indexedDB.open('IFS_"+db+"'"));
+    assert.ok(preview.includes("indexedDB.open('IFS_OFFLINE_TEST_"+db+"'"));
+  }
+  for(const entry of [html,preview]){
+    assert.ok(entry.includes('function planPrintSheets('));
+    assert.ok(entry.includes('function sizeKeyOf('));
+    assert.ok(entry.includes('function projectVersion('));
+  }
+});

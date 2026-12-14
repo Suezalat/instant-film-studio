@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Instant Film Studio · 纪念照片",
+  "name": "Instant Film Studio · 实体打印",
   "short_name": "Film Studio",
   "lang": "zh-CN",
-  "description": "胶片风格纪念照片、手写涂鸦与高清实体打印",
+  "description": "逐张设置相框尺寸、胶片风格和印戳，自动混排并按实物尺寸打印。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -28,5 +28,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "version": "100.0.7"
 }

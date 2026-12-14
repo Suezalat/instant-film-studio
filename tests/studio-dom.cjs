@@ -45,6 +45,7 @@ for(const [p,name] of [[HTMLInputElement.prototype,'checked'],[HTMLElement.proto
 }
 HTMLElement.prototype.scrollIntoView=HTMLElement.prototype.scrollTo=()=>{};
 function studio(file='offline-test/index.html',width=390,height=844){
+  if(process.env.IFS_TEST_PRODUCTION==='1'&&file==='offline-test/index.html')file='index.html';
   const html=fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
   const {window,document}=parseHTML(html);
   const input=document.querySelector('#batchInput'),listen=input.addEventListener.bind(input);
@@ -76,7 +77,7 @@ function studio(file='offline-test/index.html',width=390,height=844){
     return tx;
   }};
   const indexedDB={open(name){
-    if(name!=='IFS_OFFLINE_TEST_Local_Draft')throw Error('No other IndexedDB stores in fixture');
+    if(name!==(html.includes('ifs-offline-test:')?'IFS_OFFLINE_TEST_Local_Draft':'IFS_Local_Draft'))throw Error('No other IndexedDB stores in fixture');
     const req={result:db};
     queueMicrotask(()=>req.onsuccess());
     return req;

@@ -18,7 +18,6 @@ function app(file) {
     assert.ok(i>=0 && j>i, 'Missing app section '+from+' … '+to);
     return src.slice(i,j);
   }
-  const candidate = file.includes('offline-test');
   const settings={paperType:'custom',customW:'180',customH:'102',gapMm:'1',cutGapTarget:'1',
     skewReserve:'1',feedReserve:'1',printerBorder:'2',maxSlots:'3',cardOrientMode:'portrait',safeMargin:'3.2'};
   const controls=Object.fromEntries(Object.entries(settings).map(([key,value])=>['#'+key,{value}]));
@@ -36,7 +35,7 @@ function app(file) {
     part('const PX=','\n'),part('const FILMS=', 'let printJobs='),
     part('let importOrdinal=', 'let calibration='),
     part('function getPageCapacity','function msg('),part('function film(){','function parseNumber'),
-    part('const BORDER_COLORS=',candidate?'const localFontBase86=':'const OPEN_FONTS72='),
+    part('const BORDER_COLORS=','const localFontBase86='),
     part('const NUMBER_REPLACEMENTS=', 'function parseCubeLut'),
     part('function filmAtmosphere(', 'function clearanceForPage('),
     part('function cleanDate(', 'async function loadFileIntoSlot('),
@@ -44,9 +43,9 @@ function app(file) {
     part('const CRC32_TABLE=', 'function startBatchExport('),
     part('const te=new TextEncoder();','\n'),
     part('function bytesPart(', 'async function exportPDF('),
-    candidate?part('function singleOwner109(', 'function syncAppearance109('):'',
-    candidate?part('function removalPlan110(', 'function clearSlot('):'',
-    candidate?part('const BATCH_EFFECTS107=', 'function initCanvasUX82('):''
+    part('function singleOwner109(', 'function syncAppearance109('),
+    part('function removalPlan110(', 'function clearSlot('),
+    part('const BATCH_EFFECTS107=', 'function initCanvasUX82(')
   ].join('\n'));
   return {run,context,controls,part};
 }
