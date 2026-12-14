@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-pwa="yes">
+<head>
+<meta charset="utf-8"/>
+<meta name="ifs-release" content="v100-rc10-l.0.7"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<title>Instant Film Studio · V100-RC10-L 实体打印测试</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
+<style>
+:root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#1b1d23 0,#0a0b0e 40%,#07080b 100%);color:#eee8e1}
+.container{max-width:1460px;margin:auto;padding:20px 14px 40px}.eyebrow{font-size:11px;letter-spacing:.24em;color:#c2a285}.grid{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:18px}.panel{background:#14161b;border:1px solid #2c2f36;border-radius:18px;box-shadow:0 16px 42px #0006}.preview{padding:18px;position:sticky;top:16px;height:max-content}.controls{padding:18px}.title{font-size:clamp(26px,3vw,38px);font-weight:760;margin:8px 0 10px}.lead{color:#afa9a1;font-size:13px;line-height:1.7;max-width:980px;margin:0 0 18px}.secHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.secHead h2{margin:0;font-size:15px;color:#f6f1ea}.chip{padding:5px 10px;border-radius:999px;border:1px solid #4b4139;background:#221f1d;color:#dcc1aa;font-size:12px}.stage{background:radial-gradient(circle at center,#2a2c31,#17191e 70%);border:1px solid #32343a;border-radius:14px;padding:12px;overflow:auto}.stage canvas{display:block;margin:auto;max-width:100%;height:auto;box-shadow:0 18px 45px #0008;background:#fff}.detail,.muted,.help,.meter,.statusText{color:#b0aaa3;font-size:12px;line-height:1.65}.rule{height:1px;background:#32343a;margin:14px 0}.note{background:#201e1c;border:1px solid #453b34;color:#bcafa4;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.65}.toolbar,.box{background:#191c21;border:1px solid #33363d;border-radius:14px;padding:14px;margin-bottom:14px}.itemHead{display:flex;justify-content:space-between;gap:10px;align-items:center}.itemHead strong{color:#f3ede7}.smallTag{font-size:10px;letter-spacing:.15em;color:#d0ae91;font-weight:800}.btnGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.formatBtn,.minor,.fileBtn,.toggle,.primary{appearance:none;border:none;cursor:pointer;border-radius:10px;padding:10px 11px;transition:.15s;background:#23262d;color:#e7e0d9;border:1px solid #40444d}.formatBtn{text-align:left;min-height:60px}.formatBtn b{display:block;font-size:12px}.formatBtn small{display:block;font-size:10px;color:#a8a096;line-height:1.45;margin-top:4px}.formatBtn.active,.toggle[aria-pressed=true]{background:#3a2b26;border-color:#c29a77;color:#f9e2ca;box-shadow:inset 0 0 0 1px #9f755d}.formatBtn.active small{color:#ddc1a8}.minor:hover,.fileBtn:hover,.toggle:hover,.formatBtn:hover{border-color:#967d67;background:#2a2d34}.primary{background:#e0be98;color:#1a1411;border-color:#e0be98;font-weight:760}.primary.alt{background:#2a2f37;border-color:#59606b;color:#f2ede8}.primary:disabled,.minor:disabled,.toggle:disabled{opacity:.45;cursor:not-allowed}.line2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.line3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.fieldlabel{display:block;font-size:12px;color:#aca7a0;margin:0 0 6px}.textInput,.select{width:100%;background:#101216;border:1px solid #3a3d45;border-radius:9px;color:#f2ede8;padding:10px 11px;font-size:14px;outline:none}.textInput:focus,.select:focus{border-color:#c4a384;background:#181a1f}.checkbox{display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:#b5afa8;font-size:12px;line-height:1.55}input[type=checkbox],input[type=range]{accent-color:#c8a27d}.photoSlots{display:flex;flex-direction:column;gap:12px}.slot{background:#181b20;border:1px solid #343841;border-radius:14px;padding:14px}.slot h3{margin:0;font-size:14px;color:#f2ede8}.slotHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.slotNo{font-size:11px;color:#d3ab86;border:1px solid #5b493f;padding:4px 7px;border-radius:999px}.statusBadge{font-size:11px;color:#b8b2ab}.picker{display:block;background:#21252b;border:1px dashed #7b7268;border-radius:10px;color:#e0c2aa;padding:11px 12px;text-align:center;margin-bottom:10px;cursor:pointer}.picker input{display:none}.toggleRow,.miniBtns{display:flex;gap:8px;flex-wrap:wrap}.sliderline{display:flex;justify-content:space-between;align-items:center;color:#b5afa8;font-size:12px;margin:8px 0 4px}.numberMessage{border-radius:11px;padding:10px 12px;background:#1e3229;color:#bee0cf;font-size:12px;line-height:1.6}.numberMessage.error{background:#3b2022;color:#ffb8b0}.numberMessage.warn{background:#372d1c;color:#f0d29d}.historyList{max-height:220px;overflow:auto;border:1px solid #33363d;border-radius:10px;background:#16181d;padding:8px;margin-top:8px}.historyRow{display:grid;grid-template-columns:minmax(0,1fr) 130px 62px;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #2e3239}.historyRow:last-child{border-bottom:none}.historyName{font-size:12px;color:#aca7a0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.collapse summary{cursor:pointer;color:#dfb892}.footerHint{margin-top:10px;color:#9e978f;font-size:11px;line-height:1.6}.slotWarning{color:#ffd3a8;background:#372a20;border-radius:9px;padding:9px 12px;margin:10px 0;font-size:12px;line-height:1.6}.slotWarning:empty{display:none}.selectInline{min-width:125px;flex:1}.hintAccent{color:#e3bb92}.settingsNote{font-size:11px;color:#b4a89c;margin:8px 0 0;line-height:1.6}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.preview{position:static}}
+@media (max-width:640px){.container{padding:14px 10px 30px}.btnGrid,.line2,.line3{grid-template-columns:1fr}.controls,.preview{padding:14px}}
+
+/* V12 map selection and photo location groups */
+.groupPanel{border:1px solid #5c5041;background:#201e20;border-radius:12px;padding:13px;margin:12px 0}
+.groupPanel .line2{margin-top:9px}
+.groupStatus{font-size:12px;color:#d9c5af;line-height:1.65;margin-top:10px}
+.groupHint{font-size:11px;color:#afa6a0;line-height:1.6;margin-top:9px}
+.slotGroupRow{background:#222128;border:1px solid #494149;border-radius:9px;padding:9px 10px;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.slotGroupRow select{min-width:0}
+.slotGroupRow .checkbox{margin:4px 0 7px}
+.mapOverlay{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:1500;display:none;align-items:center;justify-content:center;padding:12px}
+.mapOverlay.open{display:flex}
+.mapDialog{width:min(760px,100%);max-height:95dvh;overflow-y:auto;background:#17191f;border:1px solid #4e504e;border-radius:16px;box-shadow:0 15px 55px #000c;padding:16px}
+.mapView{height:clamp(260px,48dvh,460px);position:relative;overflow:hidden;background:#242b31;border-radius:12px;border:1px solid #4b5355;touch-action:none;cursor:crosshair;user-select:none}
+.mapView img{width:256px;height:256px;max-width:none;position:absolute;pointer-events:none;user-select:none}
+.mapMarker{position:absolute;left:50%;top:50%;z-index:4;pointer-events:none;transform:translate(-50%,-100%);font-size:33px;filter:drop-shadow(0 2px 2px #000a)}
+.mapControls{position:absolute;top:10px;right:10px;z-index:6;display:flex;flex-direction:column;gap:6px}
+.mapControls button{font-size:19px;line-height:1;padding:8px 12px;border:1px solid #53585b;border-radius:7px;background:#fafafa;color:#161616;cursor:pointer}
+.mapBadge{position:absolute;bottom:7px;left:8px;z-index:7;background:#ffffffec;color:#333;padding:4px 7px;border-radius:4px;font-size:10px}
+.mapInfo{font-size:12px;color:#e2c8ac;padding:8px 0;line-height:1.6}
+.mapFoot{font-size:11px;color:#9f9a96;line-height:1.6;margin-top:10px}
+.mapBtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mapBtns button{flex:0 0 auto}
+.mapDialog input{min-width:0}
+@media(max-width:610px){.mapDialog{padding:11px}.mapView{height:40dvh;min-height:270px}.slotGroupRow{grid-template-columns:1fr}}
+
+/* V15 film look module */
+.filmBox{background:#1d1b1c!important;border-color:#605146!important}
+.filmPresets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 12px}
+.filmPresetBtn{background:#292526;border:1px solid #504944;color:#e8ded2;border-radius:9px;padding:10px 11px;min-height:46px;text-align:left;cursor:pointer}
+.filmPresetBtn strong{display:block;font-size:12px}.filmPresetBtn small{display:block;margin-top:3px;color:#a79b8c;font-size:10px}
+.filmPresetBtn.active{border-color:#d7ac82;background:#402d24;color:#ffe4c9}
+.filmPresetBtn:focus-visible{outline:2px solid #e5c19d;outline-offset:2px}
+.filmAdjust{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:9px 0}
+.filmAdjust input[type=range]{width:100%}
+.filmNote{font-size:11px;line-height:1.6;color:#bcafa3;margin:8px 0 0}
+.slotFilm{border:1px solid #53483d;background:#252024;border-radius:10px;padding:10px 11px;margin-top:11px}
+.slotFilm .fieldlabel{color:#d8b38d}
+@media(max-width:610px){.filmAdjust{grid-template-columns:1fr}}
+.lutLibrary{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lutChip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #4a4d54;border-radius:999px;background:#1f2126;color:#e5ddd3;font-size:11px}.lutChip button{appearance:none;border:0;border-radius:999px;background:#3a2d26;color:#ffd9bf;padding:2px 7px;cursor:pointer;font-size:10px}.lutChip button:hover{background:#52382d}.softSelectNote{font-size:11px;color:#9e9387;margin-top:6px;line-height:1.55}
+
+/* V19 frame color / typography controls */
+.colorSwatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.colorSwatch{appearance:none;cursor:pointer;display:flex;gap:8px;align-items:center;background:#21232a;border:1px solid #4d4f57;color:#ebe2d8;padding:7px 9px;border-radius:11px;font-size:11px}
+.colorSwatch.active{outline:2px solid #d6ad87;outline-offset:1px;background:#342923}
+.colorSwatch i{display:inline-block;width:21px;height:21px;border-radius:5px;border:1px solid #86817d;box-shadow:inset 0 0 0 1px #0002}
+.colorSwatch:focus-visible{outline:2px solid #e9bea0}
+
+.pageNavigator{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 12px}
+.pageNavigator .pageCount{color:#e8ccb5;font-size:13px;font-variant-numeric:tabular-nums}
+.pageNavigator .minor:disabled{opacity:.38;cursor:not-allowed}
+.calibBox{border-color:#62523f;background:#24211e}
+.calibBox .primary{background:#6b4d34}
+#batchOverview{color:#e0ba94}
+@media (max-width:640px){.pageNavigator{gap:5px}.pageNavigator .minor{padding:7px;font-size:11px}}
+
+/* V20 project management */
+.projectBox{border-color:#6a594b;background:#201e1e}
+.projectMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0}
+.projectBtn{font-size:12px;min-height:43px}
+.projectList{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;max-height:380px;overflow:auto;padding:8px;border:1px solid #3b3b41;border-radius:12px;background:#131519;margin-top:10px}
+.orderCard{border:1px solid #48434a;border-radius:10px;background:#252429;padding:7px;min-width:0;display:flex;gap:7px;flex-direction:column;cursor:grab}
+.orderCard:focus-within{border-color:#d7af8c}.orderCard.dragging{opacity:.45}.orderCard.drag-target{outline:2px solid #cfad8d;outline-offset:2px}
+.orderCard img{display:block;width:100%;height:67px;object-fit:cover;border-radius:6px;background:#08090b}
+.orderCard .orderTitle{font-size:11px;color:#e4d1bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orderCard .orderSub{font-size:10px;color:#a8a09a}.orderCard .miniBtns{gap:5px}.orderCard .minor{padding:5px 7px;font-size:11px}
+.projectNotice{font-size:11px;color:#a9a09a;line-height:1.65;margin-top:8px}
+.projectResults{border-radius:10px;border:1px solid #43444b;background:#181b1f;padding:9px;margin-top:10px;max-height:260px;overflow:auto;font-size:12px;line-height:1.6;color:#cbc5bd}
+.dupRow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 3px;border-bottom:1px solid #33353b}
+.dupRow:last-child{border-bottom:0}.dupRow button{flex:0 0 auto}.projectGood{color:#b4d2b8}
+.jobRow{padding:10px 5px;border-bottom:1px solid #383b42;display:flex;flex-direction:column;gap:6px}.jobRow:last-child{border-bottom:0}
+.jobRow strong{font-size:12px;color:#f0dac3}.jobRow small{font-size:11px;color:#aba59f}
+.jobActions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.jobActions select{max-width:140px;font-size:12px;padding:6px}.jobActions input{flex:1;min-width:100px;font-size:12px;padding:6px}
+@media(max-width:640px){.projectMain{grid-template-columns:1fr}.projectList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* V24: view transforms are DOM-only; export uses its own canvas. */
+.grid>*{min-width:0}.preview{min-width:0}.previewTools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:9px 0}.previewTools .minor{min-height:38px;flex:0 0 auto}.previewTools input[type=range]{flex:1 1 100px;min-width:75px;max-width:190px}.previewTools output{min-width:54px;font-variant-numeric:tabular-nums}.preview .stage{max-height:65vh;min-height:120px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;display:block}.preview .stage #viewSheet{position:relative;margin:auto;flex:none}.preview .stage canvas{position:absolute;left:50%;top:50%;margin:0;max-width:none;max-height:none;display:block;transform-origin:center;box-shadow:0 8px 24px #0007;cursor:crosshair}.previewEdit{padding:10px;border:1px solid #41444c;border-radius:10px;margin-top:10px}.previewEdit .select{min-width:0}.previewEdit input[type=range]{max-width:100%}.foldBody{padding-top:10px}.foldGroup>summary,.slotFold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:32px}.foldGroup>summary::-webkit-details-marker,.slotFold>summary::-webkit-details-marker{display:none}.foldGroup>summary::after,.slotFold>summary::after{content:'＋';color:#d6ae8e;font-size:17px;flex:none}.foldGroup[open]>summary::after,.slotFold[open]>summary::after{content:'−'}.foldGroup>summary .itemHead,.slotFold>summary .slotHead{flex:1;margin:0;min-width:0;flex-wrap:wrap}.foldGroup>summary:focus-visible,.slotFold>summary:focus-visible{outline:2px solid #c8a27d;outline-offset:4px}.foldActions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.slotFold .slotHead .statusBadge{overflow-wrap:anywhere;max-width:100%}.foldGroup .box{min-width:0}.previewTools button[aria-pressed=true]{border-color:#c8a27d;color:#e9c8a8}@media(max-width:640px){.preview .stage{max-height:57vh;padding:8px}.previewTools .minor{padding:8px;min-height:40px}.previewEdit .previewTools{gap:6px}.foldGroup>summary .smallTag{font-size:9px}}
+.lutPreviewCard{flex:1 1 130px;min-width:0;max-width:220px;padding:8px;border:1px solid #4a4d54;border-radius:10px;background:#1d1f24;overflow-wrap:anywhere}.lutPreviewCard canvas{width:100%;height:auto;display:block;border-radius:5px;margin:6px 0}.lutPreviewCard .miniBtns{gap:4px}.lutPreviewCard .minor{padding:5px 7px;font-size:11px}
+.archiveGlobal{margin:10px 0 14px;border:1px solid #5a4d42;background:#211f20;border-radius:12px;padding:12px}.archiveGlobalButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.archiveGlobalButtons button{min-height:44px;font-weight:650}.archiveGlobalButtons button[aria-pressed="true"]{border-color:#d6ae8e;background:#533b2c;color:#ffead7;box-shadow:inset 0 0 0 1px #d6ae8e}.archiveGlobal .filmNote{overflow-wrap:anywhere}.archiveGlobal button:focus-visible{outline:2px solid #e5c19d;outline-offset:2px}
+
+/* V28 photography editor */
+.gradeGroup{border:1px solid #49433e;border-radius:10px;padding:10px;margin-top:10px;background:#191b20}.gradeGroup summary{font-size:13px;color:#e4c6a7;font-weight:650;cursor:pointer;list-style-position:inside}.gradeGroup[open] summary{margin-bottom:12px}.gradeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.gradeField{min-width:0;margin:5px 0}.gradeField label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:#d2c7ba}.gradeField output{font-variant-numeric:tabular-nums;color:#efd1b4;white-space:nowrap}.gradeField input[type=range]{width:100%;min-width:0;accent-color:#c9a889;margin:8px 0 3px}#gradeCurveGraph{display:block;width:100%;max-width:360px;height:auto;background:#15171b;border:1px solid #3e3f45;border-radius:8px;margin:10px auto}#gradeEditor .miniBtns button{flex:0 1 auto}#gradeEditor input[type=file]{max-width:100%}@media(max-width:640px){.gradeGrid{grid-template-columns:1fr}.gradeField label{font-size:12px}.gradeField input[type=range]{min-height:24px}}
+
+/* Mobile-first quick workflow */
+.quickEditor{background:#222127;border:1px solid #655446;border-radius:13px;padding:12px;margin:12px 0;scroll-margin-top:12px}.quickSteps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.quickSteps button{min-height:44px}.quickEditor input[type=range]{width:100%;min-height:32px}.mobileDock{display:none}.quickEditor .fieldlabel{margin-top:10px}.quickEditor .gradeGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quickEditor .gradeField label{display:flex;justify-content:space-between;gap:6px;font-size:12px}.quickEditor output{font-variant-numeric:tabular-nums;color:#e6bb93}.quickEditor .miniBtns{margin-top:8px}
+@media(max-width:700px){.container{padding:12px 10px calc(84px + env(safe-area-inset-bottom))}.panel.preview,.panel.controls{padding:12px}.grid{gap:12px}.quickEditor .gradeGrid{grid-template-columns:1fr}.quickEditor .select,.quickEditor .textInput{font-size:16px;min-height:44px}.mobileDock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:fixed;bottom:0;left:0;right:0;z-index:100;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#17181df5;border-top:1px solid #514840}.mobileDock button{min-height:44px;border:1px solid #53483e;background:#27252a;color:#f3e7d9;border-radius:10px;font-size:14px}.stage{max-height:52dvh}.lead{font-size:12px}.controls .minor,.preview .minor{min-height:40px}.previewEdit{margin-top:8px}.previewTools{gap:6px}.quickEditor{scroll-margin-top:8px}.foldActions{margin:8px 0}}
+
+.drow{display:flex;gap:8px;align-items:center;margin:10px 0}
+.drow>*{flex:1;min-width:0}
+.drow button{min-height:44px}
+</style>
+<meta name="theme-color" content="#14161b"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/><meta name="apple-mobile-web-app-title" content="Film Studio"/>
+<style>
+.appBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border:1px solid #3b3c43;background:#17191e;border-radius:12px;font-size:12px}.appBar #appState{flex:1;min-width:130px;color:#d5c6b7}.appBar button{min-height:40px}.appHelp{font-size:12px;color:#bdb4aa;line-height:1.65;margin:0 0 12px;padding:10px 12px;border:1px solid #3b3c43;border-radius:12px}.appHelp p{margin:5px 0}.shareBox{margin:8px 0 0;padding:10px;background:#202228;border:1px solid #575047;border-radius:12px}.shareBox p{font-size:12px;line-height:1.5;color:#d9cbbd}.shareBox button{min-height:44px}.shareBox .miniBtns{flex-wrap:wrap}.shareBox[hidden],.appHelp[hidden],.appBar [hidden]{display:none!important}body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}.container{padding-top:max(16px,env(safe-area-inset-top,0px))}#dSharePrepare{width:100%;min-height:44px;margin-top:8px}
+</style><style>
+.unifiedNav{margin:10px 0 14px;padding:12px;background:#1a1c22;border:1px solid #3a3b42;border-radius:12px;display:grid;gap:8px}.unifiedNav .navBtns{display:flex;gap:6px;flex-wrap:wrap}.unifiedNav button{min-height:44px;flex:1 1 auto}.unifiedNav select{min-height:44px;font-size:16px}.unifiedNav label{font-size:12px;color:#cdbba8}.sharedHint{font-size:12px;line-height:1.6;color:#c8b9ab}.sharedHidden{display:none!important}#printStudio>summary{cursor:pointer;padding:12px;border-radius:9px;background:#202229;color:#e5cbb0;font-size:14px}#printStudio[open]>summary{margin:10px 0}.printBody{padding-top:10px}.quickEditor .foldBody{padding-top:8px}.unifiedNav,.controls .box,#quickEditor{scroll-margin-top:82px}#dSharedEdit,#dSharedLut{min-height:44px}.uExport{margin-top:10px}.controls input[type=range]{min-height:30px}.controls select,.controls .textInput{max-width:100%;min-width:0}.controls .slot{min-width:0}.controls details summary{min-height:38px}
+@media(max-width:700px){.unifiedNav{padding:9px}.unifiedNav button{font-size:12px}.controls select,.controls input:not([type=checkbox]):not([type=range]):not([type=file]){font-size:16px;min-height:42px}.unifiedNav .navBtns{gap:5px}.panel{min-width:0}}
+</style><style>.draftPanel{padding:12px;border:1px solid #51483f;border-radius:12px;margin:12px 0;background:#1c1d22}.draftPanel summary{cursor:pointer;color:#e4c6a7;font-weight:600;min-height:32px}.draftPanel .miniBtns{flex-wrap:wrap}#signaturePad{display:block;width:100%;height:auto;touch-action:none;background-color:#b6b0a7;background-image:conic-gradient(#d6d0c7 25%,#b6b0a7 0 50%,#d6d0c7 0 75%,#b6b0a7 0);background-size:20px 20px;border-radius:8px;border:1px solid #766d63;margin-bottom:8px}.draftPanel button,#themeOne,#themeAll,#themeAuto,#signatureSave{min-height:44px}</style><style>
+.grid{display:block;max-width:860px;margin:auto}.grid>.controls{width:100%;padding:12px;min-width:0}.controls>.preview{position:static;width:100%;max-width:none;margin:16px 0;padding:12px;box-shadow:none}.editorFirst{min-width:0;scroll-margin-top:12px}.editorFirst .quickEditor{margin-top:10px}.editorFirst .previewEdit{margin:10px 0}.editorFirst #previewPhoto{display:none}.editorFirst #photoSlots{margin-top:8px}.editorFirst #photoSlots:has(.currentPhotoSlot)>.slot:not(.currentPhotoSlot){display:none}#sharedDetail{margin:12px 0;border:1px solid #51483f;border-radius:12px;padding:10px}#sharedDetail>summary{font-weight:650;color:#e4c6a7;cursor:pointer;padding:8px 0}#sharedPhotoStage{overflow:auto;max-height:58vh;padding:8px;background:#101216;border-radius:10px;min-height:140px}#sharedPhotoSheet{position:relative;margin:auto}#sharedPhotoCanvas{position:absolute;left:50%;top:50%;max-width:none;display:block;transform-origin:center center}#sharedOrientation{width:100%;font-size:16px;min-height:44px}.editorFirst button{min-height:44px}.controls>.secHead{margin-top:16px}.editorFirst .previewTools{flex-wrap:wrap}#sharedViewStatus{font-size:12px}#sharedEditorFirst .slot{max-width:100%}.modeSwitch{position:static!important}.appBar{margin-bottom:5px}.lead{margin-bottom:8px}@media(max-width:700px){.grid>.controls,.controls>.preview{padding:10px}.editorFirst .previewTools button{min-width:44px}.unifiedNav .navBtns button{min-height:40px}.editorFirst .previewTools{gap:5px}}
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><style>/*__DESK_CSS__*/</style>
+</head>
+<body>
+<div class="container">
+<div class="eyebrow">INSTANT FILM STUDIO / AUTO FILL LAYOUT</div>
+<div class="title">Instant Film Studio</div>
+<p class="lead">选照片、选胶片风格、写下回忆，快速制作可收藏或赠送的纪念照片。支持纪念印戳、LUT、600 PPI 默认高清输出和安全裁切。照片在本机处理。</p>
+<div class="appBar" aria-label="应用状态"><span id="appState" role="status">正在检查应用环境…</span><button id="appInstall" class="minor" type="button">安装说明</button><button id="appUpdate" class="minor" type="button" hidden>检查更新</button><button id="appActivate" class="minor" type="button" hidden>应用新版</button></div>
+<div class="appHelp" id="appHelp" hidden><strong>添加到主屏幕</strong><p>iPhone：使用 Safari 打开 HTTPS 版，点击分享 → 添加到主屏幕 → 打开为 Web App（如有该选项）→ 添加。Android / 桌面：使用浏览器的安装应用菜单。</p><p>首次通过 GitHub Pages 联网访问，等待离线就绪，再尝试断网打开。缓存可能被系统清理。照片只在本机处理；关闭应用前请保存完整项目，原图与编辑进度不会自动保存。</p><p>本地 HTML 与不同网址的浏览器存储相互独立；迁移时请先导出旧项目、编号历史和原始 LUT/贴纸文件。</p></div>
+
+<section class="unifiedNav" id="unifiedNav"><label for="uPhoto">当前照片</label><div class="drow"><button class="minor" id="uPrev" type="button" aria-label="上一张">←</button><select class="select" id="uPhoto"></select><button class="minor" id="uNext" type="button" aria-label="下一张">→</button></div><div class="navBtns"><button class="primary" id="frontImport" type="button">＋ 导入照片</button><button class="minor" id="uQuick" type="button">快速调色</button><button class="minor" id="uDetail" type="button">取景 / 边框 / 编号</button><button class="minor" id="uLut" type="button">LUT</button><button class="minor" id="uBatch" type="button">批量管理</button><button class="minor" id="uProject" type="button">项目</button><button class="primary" id="uExport" type="button">保存 / 导出</button></div><p class="sharedHint" id="uHint">照片、调色、边框、编号共用；数字装饰独立。打印机参数只作用于实体输出。</p></section>
+<details class="draftPanel" id="draftPanel"><summary>本机草稿与异常恢复</summary><p class="filmNote">可选开启，每30秒检查一次编辑变化；原图和编辑参数保存在此设备的 IndexedDB。草稿仅保留最近一次快照（上限128 MiB），不是长期备份。刷新后须手动恢复或删除旧草稿，避免覆盖。</p><label class="checkbox"><input type="checkbox" id="draftEnabled"> 启用本机自动草稿</label><div class="miniBtns"><button class="minor" id="draftSave" type="button">立即保存草稿</button><button class="minor" id="draftRestore" type="button" disabled>恢复草稿</button><button class="minor" id="draftDelete" type="button" disabled>删除草稿</button></div><p class="filmNote" id="draftStatus" role="status">检查本地存储…</p></details><div class="grid">
+<section class="panel preview">
+
+<details id="printStudio" open><summary>实体印刷预览与取景</summary><div class="printBody"><div class="secHead"><h2>打印预览</h2><span class="chip" id="paperLabel">6寸横向</span></div>
+<div class="pageNavigator"><button class="minor" id="prevPage" type="button">← 上一页</button><span class="pageCount" id="pageIndicator">第 1 / 1 页</span><button class="minor" id="nextPage" type="button">下一页 →</button></div>
+<div class="previewTools" aria-label="仅预览旋转与缩放">
+<button class="minor" type="button" id="viewLeft">↶ 90°</button><button class="minor" type="button" id="viewRight">↷ 90°</button><button class="minor" type="button" id="viewFit">适应窗口</button><button class="minor" type="button" id="viewPixel">1:1 像素</button><button class="minor" type="button" id="viewReset">复位</button>
+</div><div class="previewTools"><button class="minor" type="button" id="viewMinus" aria-label="缩小预览">−</button><input id="viewZoom" type="range" min="50" max="400" step="10" value="100" aria-label="相对适应窗口的预览缩放"><button class="minor" type="button" id="viewPlus" aria-label="放大预览">＋</button><output id="viewZoomLabel">100%</output><span class="footerHint" id="viewAngleLabel">0°</span></div>
+<div class="stage" id="viewStage"><div id="viewSheet"><canvas height="1200" id="paper" width="1800" aria-label="打印预览，点击照片选中编辑"></canvas></div></div>
+<p class="footerHint">上方仅改变查看角度和大小，不会影响打印。放大后可滑动/滚动查看；100% 表示适应窗口，1:1 表示预览像素原大。</p>
+<div class="previewEdit"><strong>选中照片 · 实际编辑</strong><div style="margin-top:8px"><select class="select" id="previewPhoto" aria-label="选择当前页照片"><option value="">请点击预览中的照片或选择照片</option></select></div><div class="previewTools"><button class="minor" type="button" id="photoLeft">↶ 照片90°</button><button class="minor" type="button" id="photoRight">↷ 照片90°</button><button class="minor" type="button" id="photoReset">自动适配 / 复位</button></div><div class="previewTools"><button class="minor" type="button" id="photoMinus">−</button><input type="range" id="photoZoom" min="100" max="250" step="1" value="100" aria-label="选中照片取景缩放"><button class="minor" type="button" id="photoPlus">＋</button><output id="photoZoomLabel">100%</output></div><p class="footerHint">此处修改选中照片的实际画面，与右侧单张照片参数同步；白边尺寸和其他照片不变。</p></div>
+
+<p class="detail" id="layoutInfo">等待选择规格。</p>
+<div class="rule"></div>
+<div class="note">智能混排可把同一规格卡片横放、竖放组合排版；打印稿只含已导入照片。成品与裁切标记按毫米绘制。请打印为<strong>100%实际尺寸</strong>，关闭“填满纸张”和“适应页面”。</div>
+<p class="meter" id="status">尚未导入照片。</p><p class="slotWarning" id="overflowWarning"></p></div></details>
+</section>
+<section class="panel controls">
+<div class="secHead"><h2>共用编辑与输出设置</h2><span class="chip">日期＋参数/标题＋印戳</span></div>
+<div class="archiveGlobal" id="archiveGlobal" role="group" aria-label="全局归档模式">
+<div class="itemHead"><strong>全局照片模式</strong><span class="smallTag">ALL PHOTOS</span></div>
+<div class="archiveGlobalButtons"><button class="minor" id="archiveAll" type="button" aria-pressed="true">归档 · 全部套用</button><button class="minor" id="casualAll" type="button" aria-pressed="false">非归档 · 全部套用</button></div>
+<p class="filmNote" id="archiveModeStatus" role="status">当前模式：归档。后续导入自动沿用。</p>
+<div class="miniBtns" style="margin-top:8px"><button class="minor" id="resetArchiveMode" type="button">重置归档设置</button></div>
+<p class="filmNote">点击任一模式，立即覆盖当前所有页面及后续导入的照片；新建下一批、清空照片、分页或导出均不改变模式。单张手动调整仅影响该张。重启或刷新应用恢复默认归档；打开项目时恢复项目保存的模式。</p>
+</div>
+<section id="quickEditor" class="quickEditor">
+<div class="itemHead"><strong>快速制作</strong><span class="smallTag">MEMORIES</span></div>
+<div class="quickSteps"><button type="button" class="primary" id="quickImport">＋ 导入照片</button><button type="button" class="minor" id="quickPreview">查看预览</button></div>
+<label class="fieldlabel sharedHidden" for="gradePhoto">当前照片</label><select class="select sharedHidden" id="gradePhoto"></select><p class="filmNote" id="gradeTargetStatus"></p>
+<label class="fieldlabel" for="quickFilm">胶片风格 · 选择即生效</label><select id="quickFilm" class="select"></select>
+<div class="gradeField"><label for="quickStrength">滤镜强度 <output id="quickStrengthV">75%</output></label><input id="quickStrength" type="range" min="0" max="100" step="5" value="75"></div>
+<div class="gradeGrid" id="gradeBasic"></div>
+<label class="fieldlabel" for="quickFrame">边框版式</label><select id="quickFrame" class="select"></select>
+<label class="fieldlabel" for="quickCaption">纪念短句（留空不改原文字）</label><input id="quickCaption" class="textInput" maxlength="48" placeholder="例如：一起看过的日落"><div class="miniBtns"><button class="minor" id="quickCaptionApply" type="button">添加短句</button><button class="minor" id="quickCaptionClear" type="button">清除第二行</button></div>
+<div class="quickSteps"><button class="primary" id="quickAll" type="button">套用本张风格到全部</button><button class="minor" id="gradeReset" type="button">重置本张色彩</button></div>
+<p class="filmNote">套用范围：胶片、强度、颗粒、LUT、四项基础调色。不会改变其他照片的文字、边框、印戳或裁切。</p>
+<div class="quickSteps"><button class="minor" id="quickLut" type="button">LUT 收藏与预览</button><button class="minor" id="quickMore" type="button">更多排版设置</button></div>
+<p id="quickNotice" class="filmNote" role="status"></p><div class="quickSteps"><button class="primary alt" id="quickPng" type="button">保存本页 PNG</button><button class="primary" id="quickPdf" type="button">整批 PDF</button></div>
+</section>
+
+<section class="box">
+<div class="itemHead"><strong>01 / 即时成像相纸尺寸</strong><span class="smallTag">FILM SIZE</span></div>
+<div class="btnGrid" id="filmButtons"></div>
+<div class="footerHint" id="filmMeta"></div>
+</section>
+<section class="box">
+<div class="itemHead"><strong>02 / 打印纸尺寸</strong><span class="smallTag">PRINT PAPER</span></div>
+<div class="line2">
+<div><label class="fieldlabel" for="paperType">纸张规格</label><select class="select" id="paperType"></select></div>
+<div><label class="fieldlabel" for="cardOrientMode">卡片方向</label><select class="select" id="cardOrientMode"><option selected="" value="mixed">智能省纸 · 允许横竖混排</option><option value="auto">同页统一方向（自动）</option><option value="portrait">全部竖放</option><option value="landscape">全部横放</option></select></div>
+</div>
+<div class="line2" id="customPaperBox" style="margin-top:10px;display:none">
+<div><label class="fieldlabel" for="customW">自定义纸张宽度（mm）</label><input class="textInput" id="customW" inputmode="decimal" max="420" min="60" step="0.1" type="number" value="210"/></div>
+<div><label class="fieldlabel" for="customH">自定义纸张高度（mm）</label><input class="textInput" id="customH" inputmode="decimal" max="420" min="60" step="0.1" type="number" value="297"/></div>
+</div>
+<div class="line2" style="margin-top:10px">
+<div><label class="fieldlabel" for="maxSlots">每页最多照片位</label><select class="select" id="maxSlots"><option>8</option><option>12</option><option>20</option><option>30</option><option selected="">40</option><option>60</option></select></div>
+<div><label class="fieldlabel" for="gapMm">卡片间距（mm）</label><input class="textInput" id="gapMm" max="12" min="1" step="0.5" type="number" value="4"/></div>
+</div>
+<div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="safeMargin">期望成品边距（mm，不减容量）</label><input class="textInput" id="safeMargin" type="number" min="3.2" max="25" step="0.1" value="6.5"/></div><div><label class="fieldlabel">期望边距快捷选项</label><div class="miniBtns"><button class="minor" type="button" data-margin="3.2">紧凑</button><button class="minor" type="button" data-margin="6.5">安全</button><button class="minor" type="button" data-margin="10">宽松</button></div></div></div>
+<p class="filmNote">排版按 3.2 mm 最小边距计算容量，再尽量扩大留白。期望边距只用于提示，不会缩小成品。</p>
+<div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="cutGapTarget">期望裁切间距（mm）</label><input class="textInput" id="cutGapTarget" type="number" min="1" max="12" step="0.5" value="6"/></div><div><label class="fieldlabel" for="skewReserve">预计随机进纸歪斜（±°）</label><input class="textInput" id="skewReserve" type="number" min="0" max="5" step="0.1" value="1"/></div></div>
+<div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="feedReserve">预计随机进纸偏移（±mm）</label><input class="textInput" id="feedReserve" type="number" min="0" max="10" step="0.1" value="1"/></div><div><label class="fieldlabel" for="printerBorder">打印机非打印区（mm，四边）</label><input class="textInput" id="printerBorder" type="number" min="0" max="15" step="0.1" value="2"/></div></div>
+<p class="filmNote">仅从成品四角向外延伸虚线至纸边，成品及白边内不绘制；遇到其他成品自动截断，不可沿被截断的方向整页直切。打印机非打印区可能截去最外侧虚线。歪斜与偏移为保守风险估算，并非实际检测。已知固定误差使用下方整页补偿；随机误差使用此处余量预检。默认 1°、1 mm、非打印区 2 mm，请按试印结果修改。</p><div class="footerHint" id="paperMeta">纸张规格改变后自动计算最大张数；也可为每张单独固定横放或竖放。</div>
+<p class="footerHint" id="batchOverview">已导入 0 张照片 · 预计 0 页。</p>
+</section>
+<section class="box">
+<div class="itemHead"><strong>03 / 批量导入与编号管理</strong><span class="smallTag">BATCH</span></div>
+<label class="picker">＋ 一次导入多张照片（自动延续至后续页，最多240张）<input accept="image/*,.heic,.heif" id="batchInput" multiple="" type="file"/></label>
+<div class="line2">
+<div><label class="fieldlabel" for="seriesStart">本批次起始编号</label><input class="textInput" id="seriesStart" max="9999999" min="1" step="1" type="number"/></div>
+<div><label class="fieldlabel">批次操作</label><div class="miniBtns"><button class="minor" id="applySequence" type="button">按起始号重排</button><button class="minor" id="useNext" type="button">自动取新编号</button><button class="minor" id="saveSeriesStart" type="button">设为全局默认起始号</button></div></div>
+</div>
+<div class="miniBtns" style="margin-top:10px"><button class="minor" id="newBatch" type="button">新建下一批（保留档案）</button><button class="minor" id="clearAll" type="button">清空当前页面照片</button></div>
+<p class="numberMessage" id="numberWarning">尚未导入照片。编号不会因预览而消耗。</p>
+<details class="collapse">
+<summary>历史编号管理与备份</summary>
+<div style="margin-top:10px">
+<label class="fieldlabel" for="historySearch">搜索历史编号或文件名</label>
+<input class="textInput" id="historySearch" placeholder="No.012 / 文件名"/>
+<div class="historyList" id="historyList"></div>
+<div class="miniBtns" style="margin-top:10px"><button class="minor" id="backupLedger" type="button">导出编号档案 JSON</button><label class="fileBtn">导入编号档案 JSON<input accept="application/json,.json" id="restoreLedger" style="display:none" type="file"/></label><button class="minor" id="clearLedger" type="button">清除历史编号数据</button></div>
+</div>
+</details>
+</section>
+
+<section class="box projectBox" id="projectBox">
+<div class="itemHead"><strong>04 / 项目存档 · 排序 · 查重</strong><span class="smallTag">PROJECT / V20</span></div>
+<div class="line2" style="margin-top:12px">
+<div><label class="fieldlabel" for="projectName">项目名称</label><input class="textInput" id="projectName" value="我的拍立得收藏" maxlength="64" placeholder="例如 东京旅行 2026" /></div>
+<div><label class="fieldlabel" for="projectImport">恢复完整项目</label><label class="fileBtn" style="display:block;text-align:center">打开 .ifsproj 项目包<input type="file" id="projectImport" accept=".ifsproj,.zip,application/zip" style="display:none" /></label></div>
+</div>
+<div class="projectMain">
+<button class="primary projectBtn" type="button" id="saveProject">保存完整项目（含原照片）</button>
+<button class="minor projectBtn" type="button" id="saveProjectSettings">仅导出编辑设置 JSON</button>
+</div>
+<label class="checkbox"><input type="checkbox" id="mergeProjectLedger"/><span>导入项目时，尝试合并项目中的编号历史（默认关闭，不覆盖已有记录）</span></label>
+<p class="projectNotice" id="projectStatus">完整项目包含原始照片、每张编辑参数、纸张配置、校准值和相关打印批次。保存为可离线恢复的 .ifsproj 文件；照片不会上传。项目较大时请使用电脑浏览器。</p>
+<div class="rule"></div>
+<div class="itemHead"><strong>照片排序</strong><span class="smallTag">ALL PAGES</span></div>
+<div class="line2" style="margin-top:10px">
+<div><label class="fieldlabel" for="sortMethod">排序规则</label><select class="select" id="sortMethod"><option value="capture">拍摄时间（EXIF优先）</option><option value="name">文件名（自然排序）</option><option value="number">照片编号</option><option value="import">初次导入顺序</option></select></div>
+<div><label class="fieldlabel" for="sortDirection">方向</label><select class="select" id="sortDirection"><option value="asc">升序</option><option value="desc">降序</option></select></div>
+</div>
+<div class="miniBtns" style="margin-top:9px"><button type="button" class="minor" id="sortPhotos">按规则重新排序</button><button type="button" class="minor" id="reversePhotos">反转当前顺序</button></div>
+<p class="projectNotice">下方缩略图支持电脑拖动排序；手机可用 ↑ ↓ 调整。排序不会修改每张照片的裁切位置或滤镜。</p>
+<div class="projectList" id="projectOrderList" aria-label="照片排序列表"><p class="projectNotice">尚未导入照片。</p></div>
+<div class="rule"></div>
+<div class="itemHead"><strong>重复照片检查</strong><span class="smallTag">DUPLICATES</span></div>
+<div class="miniBtns" style="margin-top:10px"><button class="minor" id="scanDuplicates" type="button">扫描相同与相似照片</button><button class="minor" id="removeExactDuplicates" type="button">保留第一张并移除相同副本</button></div>
+<div class="projectResults" id="duplicateResults" role="status">尚未扫描。相似度仅作提醒，程序不会自动删除相似照片。</div>
+</section>
+<section class="box projectBox" id="printJobBox">
+<div class="itemHead"><strong>05 / 打印批次记录</strong><span class="smallTag">PRINT LOG</span></div>
+<p class="projectNotice">生成 PNG、ZIP、PDF 或打开打印页时记录一次任务；这不代表实体照片已经打印。可自行标记「待打印 / 已打印 / 需重印」，记录重印原因。保存在本机并写入完整项目包。</p>
+<div class="miniBtns" style="margin-top:10px"><button class="minor" id="exportJobs" type="button">导出批次记录 JSON</button><button class="minor" id="clearJobs" type="button">清空本机批次记录</button></div>
+<div class="projectResults" id="printJobList">暂无打印批次。</div>
+</section>
+<section class="box calibBox" id="calibrationBox">
+<div class="itemHead"><strong>打印机尺寸校准向导</strong><span class="smallTag">100 mm TEST / V20</span></div>
+<p class="filmNote">第一步：打印100 mm标尺测试页（不要启用适应页面、自动放大或无边距缩放）。第二步：用尺测量实物标尺，再填写实际长度。校准只作用于导出的图片与PDF，不改变裁切规格。</p>
+<div class="miniBtns" style="margin-top:9px"><button class="minor" id="printCalibration" type="button">① 打开100 mm校准测试页</button></div>
+<div class="line3" style="margin-top:10px">
+<div><label class="fieldlabel" for="measuredMm">② 打印实测长度（mm）</label><input class="textInput" id="measuredMm" type="number" value="100" min="90" max="110" step="0.1" inputmode="decimal"/></div>
+<div><label class="fieldlabel" for="calOffsetX">水平偏移（mm，右为＋）</label><input class="textInput" id="calOffsetX" type="number" value="0" min="-10" max="10" step="0.1" inputmode="decimal"/></div>
+<div><label class="fieldlabel" for="calOffsetY">垂直偏移（mm，下为＋）</label><input class="textInput" id="calOffsetY" type="number" value="0" min="-10" max="10" step="0.1" inputmode="decimal"/></div>
+</div>
+<div class="miniBtns" style="margin-top:10px"><button class="primary alt" id="applyCalibration" type="button">③ 应用并保存校准</button><button class="minor" id="resetCalibration" type="button">恢复1:1默认尺寸</button></div>
+<div style="margin-top:10px"><label class="fieldlabel" for="calAngle">整页旋转补偿（°，顺时针为＋）</label><input class="textInput" id="calAngle" type="number" min="-3" max="3" step="0.1" value="0" inputmode="decimal"/></div>
+<div class="miniBtns" style="margin-top:10px"><button class="minor" type="button" data-nudge="dx,-0.5">← 0.5 mm</button><button class="minor" type="button" data-nudge="dx,0.5">→ 0.5 mm</button><button class="minor" type="button" data-nudge="dy,-0.5">↑ 0.5 mm</button><button class="minor" type="button" data-nudge="dy,0.5">↓ 0.5 mm</button><button class="minor" type="button" data-nudge="angle,-0.1">↶ 0.1°</button><button class="minor" type="button" data-nudge="angle,0.1">↷ 0.1°</button><button class="minor" id="centerPosition" type="button">回到中心（保留尺寸补偿）</button></div>
+<label class="checkbox"><input id="showSafeGuides" type="checkbox" checked/><span>预览显示预计进纸偏差安全线（仅预览，不导出）</span></label>
+<p class="filmNote" id="clearanceStatus" role="status"></p><p class="filmNote">整页移动和旋转会同步影响照片及裁切线，不会移动照片内部画面；仅适合补偿稳定的进纸偏差。余量预检按你填写的非打印区和随机误差计算；实际以打印机试印为准。</p>
+<p class="filmNote" id="calibrationStatus">当前缩放校准：100.00%。请优先在打印机中选择正确纸型和100%打印。</p>
+</section>
+<label class="checkbox"><input checked="" id="cropMarks" type="checkbox"/><span>在打印稿上绘制四角延伸裁切虚线</span></label>
+<section class="box" style="margin-top:12px">
+<div class="itemHead"><strong>高清输出设置</strong><span class="smallTag">OUTPUT / V25</span></div>
+<div class="line2" style="margin-top:10px"><div><label class="fieldlabel" for="outputPpi">输出分辨率（PPI）</label><select id="outputPpi" class="select"><option value="300">300 · 兼容模式</option><option value="450">450 · 精细</option><option value="600" selected>600 · 高清（默认）</option><option value="720">720 · 超高清</option><option value="1200">1200 · 桌面极限</option></select></div><div><label class="fieldlabel" for="pdfEncoding">PDF 图像编码</label><select id="pdfEncoding" class="select"><option value="lossless" selected>无损 RGB（Flate）</option><option value="jpeg">高质量 JPEG（1.0）</option></select></div></div>
+<p id="qualityStatus" class="filmNote" role="status"></p><p class="filmNote">从原图重新渲染，PNG 无损；PDF 无损模式不做 JPEG 二次压缩。预览分辨率独立于导出。有效源图 PPI 受裁切、缩放和校准影响；提高输出像素不会创造原图细节。大纸型或高分辨率可能超出设备内存限制，请降低 PPI 或拆分批次。</p></section>
+<section id="printPreflight97" class="box" aria-label="打印预检"><strong>打印预检</strong><p id="preflightSummary97" class="filmNote">导入照片后计算实际排版。</p><p id="preflightRisk97" class="filmNote"></p><button type="button" class="minor" id="compatiblePpi98" hidden>使用兼容分辨率</button><p class="filmNote">实际尺寸 100% · 禁用适合页面和无边距自动放大。未试印的打印机建议先打印校准标尺。</p></section>
+<div class="actionGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px">
+<button class="primary alt" disabled="" id="pngBtn">当前页 PNG</button>
+<button class="primary alt" disabled="" id="zipBtn">整批 PNG（ZIP）</button>
+<button class="primary" disabled="" id="pdfBtn">整批 PDF 文件</button>
+<button class="primary" disabled="" id="printBtn">整批打印 / 另存PDF</button>
+</div>
+<p class="statusText" id="message" role="status"></p>
+<div id="removalNotice" hidden>
+ <span id="removedCount" role="status"></span>
+ <button type="button" id="restoreRemoved" class="minor">撤销移除</button>
+ <button type="button" id="forgetRemoved" class="minor" aria-label="关闭并放弃恢复">×</button>
+</div>
+<p class="help" id="outputHelp">PNG 按所选 PPI 输出并写入分辨率信息。整批PNG以ZIP压缩包下载；PDF直接生成与纸张尺寸相匹配的多页文件。不会输出空白槽位。打印时必须选择100%实际尺寸，关闭无边距放大。批量输出不分配照片编号。</p>
+<section class="box" style="margin-top:14px">
+<div class="itemHead"><strong>06 / 当前页面照片位</strong><span class="smallTag" id="slotSummary">0 SLOTS</span></div>
+<div class="footerHint" id="slotsMeta">请先选择规格。</div>
+<div class="box" style="margin-top:12px;padding:12px;background:#22232a;border-color:#454149">
+<div class="itemHead"><strong>批量旋转已导入照片</strong><span class="smallTag">BATCH ROTATE</span></div>
+<div class="miniBtns" style="margin-top:10px">
+<button class="minor" id="batchRotate90" type="button">全部 +90°</button>
+<button class="minor" id="batchRotate180" type="button">全部 +180°</button>
+<button class="minor" id="batchRotateMinus90" type="button">全部 −90°</button>
+<button class="minor" id="batchRotateReset" type="button">全部恢复 0°</button>
+</div>
+<div class="footerHint">角度是相对各张照片当前方向累加的；恢复 0° 会清除所有已导入照片的旋转角度，不会影响镜像、裁切位置或印戳。</div>
+</div>
+<div class="box" id="captionSettings" style="margin-top:12px;padding:13px;background:#1e2025;border-color:#5a4d42">
+<div class="itemHead"><strong>日期戳第二行 · 替换原地点</strong><span class="smallTag">CAPTION / EXIF</span></div>
+<p class="filmNote">默认读取焦距、光圈等拍摄参数。无EXIF时显示“MEMORY”；也可改成短标题、胶片风格或留空。所有文字只用于打印，不会修改照片文件。</p>
+<div class="line2" style="margin-top:10px">
+<div><label class="fieldlabel" for="batchCaptionMode">全部照片的第二行内容</label><select class="select" id="batchCaptionMode"><option value="meta">自动拍摄参数（默认）</option><option value="title">自定义短标题</option><option value="film">胶片风格名称</option><option value="none">不显示</option></select></div>
+<div><label class="fieldlabel" for="batchCaptionText">统一短标题（仅短标题模式）</label><input class="textInput" id="batchCaptionText" maxlength="48" placeholder="例如 SUMMER DAYS / 日常碎片"/></div>
+</div>
+<div class="miniBtns" style="margin-top:10px"><button class="minor" id="applyCaptionBatch" type="button">套用到本批已导入照片</button></div>
+</div><div class="box" id="frameStyleBox" style="margin-top:12px;padding:13px;background:#1f2025;border-color:#5a4d42">
+<div class="itemHead"><strong>边框与文字风格</strong><span class="smallTag">FRAME STYLE / V20</span></div>
+<p class="filmNote">可分别应用相框版式与颜色，不改变照片画幅、纸张规格、字体或胶片滤镜。字体在印戳之后独立设置。</p>
+<div class="line2" style="margin-top:10px">
+<div><label class="fieldlabel" for="batchFrameStyle">整批边框风格</label><select class="select" id="batchFrameStyle"></select></div>
+<div><label class="fieldlabel" for="frameStyleScope">整批套用范围</label><select class="select" id="frameStyleScope"><option value="loaded">仅已导入照片</option><option value="page">当前页面全部槽位</option></select></div>
+</div>
+<div class="line2" style="margin-top:12px">
+<div><label class="fieldlabel" for="batchBorderColor">整批边框配色</label><select class="select" id="batchBorderColor"></select></div>
+<div><label class="fieldlabel" for="batchFontStyle">整批文字字体</label><select class="select" id="batchFontStyle"></select></div>
+</div>
+<div class="colorSwatches" id="borderSwatches" role="group" aria-label="快速选择边框颜色"></div>
+<div class="miniBtns" style="margin-top:9px">
+<button class="primary" id="applyAppearanceBatch" type="button">应用边框颜色</button>
+<button class="minor" id="resetAppearanceBatch" type="button">边框颜色恢复默认</button>
+</div>
+<p class="filmNote" id="appearanceStatus" role="status">默认纯白边框。深色边框自动使用浅色文字。</p>
+<div class="miniBtns" style="margin-top:10px">
+<button class="minor" id="applyFrameStyleBatch" type="button">套用边框风格</button>
+<button class="minor" id="resetFrameStyleBatch" type="button">恢复经典日期戳</button>
+</div>
+<p class="filmNote" id="frameStyleStatus">默认使用「01 经典日期戳」。建议与胶片滤镜分开调节，以免信息过多。</p>
+</div>
+<div class="box filmBox" id="filmBox" style="margin-top:12px;padding:13px">
+<div class="itemHead"><strong>一键胶片模拟</strong><span class="smallTag">FILM LOOKS / V15</span></div>
+<p class="filmNote">先选风格，一键套用至全部照片，也可逐张设置。胶片效果只影响照片内容，不影响白边、日期、短标题、参数和印戳。</p>
+<div aria-label="批量胶片效果预设" class="filmPresets" id="filmPresetButtons" role="group"></div>
+<div class="filmAdjust">
+<div><label class="fieldlabel" for="filmBatchStrength">批量预设强度 <span id="filmBatchStrengthValue">75%</span></label><input id="filmBatchStrength" max="100" min="0" step="5" type="range" value="75"/></div>
+<div><label class="fieldlabel" for="filmBatchGrain">批量颗粒强度 <span id="filmBatchGrainValue">18%</span></label><input id="filmBatchGrain" max="100" min="0" step="5" type="range" value="18"/></div>
+</div>
+<div class="miniBtns" style="margin-top:9px">
+<button class="primary" id="applyFilmBatch" type="button">一键套用至已导入照片</button>
+<button class="minor" id="resetFilmBatch" type="button">整批恢复原图</button>
+</div>
+<p class="filmNote" id="filmBatchStatus" role="status">尚未应用胶片效果。胶片预设是视觉模拟，并非对应实体胶卷的严格色彩标定。</p>
+<div class="rule"></div>
+<div class="itemHead"><strong>归档模式与编号显示</strong><span class="smallTag">BADGE / V25</span></div>
+<p class="filmNote">归档与水印独立控制。非归档不登记或占用正式编号；已有历史记录不删除。切回归档时重新核对编号。</p>
+<p class="filmNote">全局归档模式在功能栏顶部一键切换；下方整批水印设置也会自动延续到后续导入。</p>
+<div class="line2" style="margin-top:10px">
+  <div><label class="fieldlabel" for="batchShowNumber">整批编号显示</label><select class="select" id="batchShowNumber"><option value="show">显示编号</option><option value="hide">隐藏编号</option></select></div>
+  <div><label class="fieldlabel" for="batchNumberReplacement">隐藏编号后的替换元素</label><select class="select" id="batchNumberReplacement"><option value="none">不使用印戳</option></select></div>
+</div>
+<div class="miniBtns" style="margin-top:9px"><button class="minor" id="applyNumberBadgeBatch" type="button">套用全部及后续照片</button><button class="minor" id="showArchiveNumbers" type="button">显示编号（不改变归档）</button><button class="minor" id="hideArchiveNumbers" type="button">隐藏编号（不改变归档）</button></div>
+<p class="filmNote" id="numberBadgeStatus">默认保留自动编号。隐藏时不会清除编号数据，只影响打印成品显示。</p>
+<div class="rule"></div>
+<div class="itemHead"><strong>LUT 调色</strong><span class="smallTag">.CUBE / V25</span></div>
+<p class="filmNote">支持导入常见 <code>.cube</code> 3D LUT，并与当前胶片滤镜叠加。建议先在 50%–80% 强度下试印。</p>
+<div class="line2" style="margin-top:10px">
+  <div><label class="fieldlabel" for="lutUpload">导入 LUT 文件</label><input class="textInput" id="lutUpload" type="file" accept=".cube,text/plain"/></div>
+  <div><label class="fieldlabel" for="batchLutSelect">整批 LUT</label><select class="select" id="batchLutSelect"><option value="">不使用 LUT</option></select><div class="softSelectNote">若浏览器不支持高强度像素处理，建议降低输出分辨率后再导出。</div></div>
+</div>
+<div class="line2" style="margin-top:10px">
+  <div><label class="fieldlabel" for="batchLutStrength">LUT 强度 <span id="batchLutStrengthValue">100%</span></label><input id="batchLutStrength" max="100" min="0" step="5" type="range" value="100"/></div>
+  <div><label class="fieldlabel">快速操作</label><div class="miniBtns"><button class="minor" id="applyLutBatch" type="button">套用 LUT</button><button class="minor" id="clearLutBatch" type="button">清除 LUT</button></div></div>
+</div>
+<div class="line2" style="margin-top:10px"><div><label class="fieldlabel">LUT 对照预览</label><select class="select" id="lutPreviewSource"><option value="auto">选中照片或当前页首张</option><option value="sample">测试色板</option></select></div><div><label class="checkbox"><input id="lutFavoritesOnly" type="checkbox"/>仅显示收藏</label><button class="minor" id="refreshLutThumbs" type="button">刷新缩略图</button></div></div><p class="filmNote" id="lutFavoriteStatus">收藏保存在本机浏览器；完整项目包也会保存 LUT。缩略图仅显示 LUT 效果，不叠加胶片滤镜。</p><div class="lutLibrary" id="lutLibrary"><span class="filmNote">尚未导入自定义 LUT。</span></div>
+<p class="filmNote" id="lutStatus">未启用 LUT。已导入的 LUT 可用于当前页面，也会写入完整项目包。</p>
+</div>
+
+<div class="photoSlots" id="photoSlots"></div>
+</section>
+</section>
+</div>
+</div>
+
+<nav class="mobileDock" aria-label="快捷操作"><button id="dockImport" type="button">导入</button><button id="dockPreview" type="button">预览</button><button id="dockEdit" type="button">风格</button><button id="dockExport" type="button">保存</button></nav>
+<script>
+(()=>{'use strict';
+/*__PRINT_SOURCES__*/
+})();
+</script>
+
+</body>
+</html>

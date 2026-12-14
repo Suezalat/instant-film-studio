@@ -1,0 +1,18 @@
+// Legacy project fields are round-tripped without initializing a second editor.
+
+const DF={post45:[1080,1350],square:[1080,1080],story:[1080,1920],landscape:[1600,900],post34:[1080,1440],native:[1080,1350],wallpaper:[1080,2340],photo23:[1080,1620],photo32:[1620,1080]};
+const DT={cream:['#f4eadb','#dac6ac','#493c31'],charcoal:['#20242c','#39434e','#f8eee0'],pastel:['#f3dfe7','#cdddec','#533d50'],grid:['#f7f1e7','#e5d9ca','#554438']};
+const DM=['memory','scrapbook','minimal','ticket','photo','full','margin'], fonts={film:'monospace',hand:FONT_FAMILIES.hand,magazine:'Georgia,"Songti SC",serif',clean:'system-ui,sans-serif'};
+
+const dDefaults=()=>({digitalEdit54:null,digitalFormat:'post45',digitalTheme:'cream',digitalTemplate:'memory',digitalTitle:'',digitalSubtitle:'',digitalFont:'film',digitalHideNumber:false,digitalDoodles:[],digitalStickers:[]});
+function resetDigitalRecord(r){Object.assign(r,dDefaults());}
+function dClamp(v,a,b,def){v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):def;}
+function isStickerData(v){return typeof v==='string'&&v.length<=1500000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v);}
+function ensureDigital(r){if(!r)return null;for(const [k,v] of Object.entries(dDefaults()))if(r[k]===undefined)r[k]=v;return r;}
+function sanitizeDigital(r){ensureDigital(r);if(!Object.hasOwn(DF,r.digitalFormat))r.digitalFormat='post45';if(!Object.hasOwn(DT,r.digitalTheme))r.digitalTheme='cream';if(!DM.includes(r.digitalTemplate))r.digitalTemplate='memory';if(!Object.hasOwn(fonts,r.digitalFont))r.digitalFont='film';r.digitalTitle=String(r.digitalTitle||'').slice(0,48);r.digitalSubtitle=String(r.digitalSubtitle||'').slice(0,68);r.digitalHideNumber=r.digitalHideNumber!==false;
+ r.digitalDoodles=(Array.isArray(r.digitalDoodles)?r.digitalDoodles:[]).slice(0,150).filter(x=>x&&Array.isArray(x.points)&&x.points.length).map(x=>({type:['marker','highlight','fine'].includes(x.type)?x.type:'marker',color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#ffffff',size:dClamp(x.size,3,48,14),opacity:dClamp(x.opacity,5,100,x.type==='highlight'?35:93),points:x.points.slice(0,2000).map(p=>({x:dClamp(p?.x,0,1,0),y:dClamp(p?.y,0,1,0)}))}));
+ r.digitalStickers=(Array.isArray(r.digitalStickers)?r.digitalStickers:[]).slice(0,48).filter(x=>x&&(isStickerData(x.src)||typeof x.text==='string')).map(x=>({type:isStickerData(x.src)?'image':x.type==='label'?'label':'emoji',src:isStickerData(x.src)?x.src:'',text:String(x.text||'').slice(0,24),x:dClamp(x.x,0,1,.5),y:dClamp(x.y,0,1,.5),size:dClamp(x.size,.05,.45,.15),rotate:dClamp(x.rotate,-180,180,0),opacity:dClamp(x.opacity,5,100,100)}));return r;}
+
+const papers57={auto:['跟随配色',null,null,'none'],ivory:['暖白纸','#faf4e7','#e9ddca','none'],cream:['奶油纸','#f6e7cf','#e5cfae','none'],kraft:['牛皮纸','#d5b585','#b89566','none'],dark:['深色卡纸','#292b32','#191b20','none'],blush:['雾粉纸','#f5e1e4','#e5c8ce','none'],sage:['鼠尾草纸','#e4e9da','#c7d5c0','none'],grid:['方格本','#fbf5e7','#eee1cf','grid'],dot:['点阵手账','#f9f4e9','#e8ddca','dot'],rule:['横线日记','#fbf3e4','#ede0ca','rule'],blue:['蓝图笔记','#dae8ef','#b7d0df','grid'],journal:['复古日记','#f0dfbc','#d9bc91','rule'],memo:['便签墙','#eee9dd','#d9d0bf','dot']};
+function fields57(v={}){return {paper:Object.hasOwn(papers57,v.paper)?v.paper:'auto',frameSize:dClamp(v.frameSize,35,96,90),frameX:dClamp(v.frameX,0,1,.5),frameY:dClamp(v.frameY,0,1,.5),frameAngle:dClamp(v.frameAngle,-30,30,0),frameShadow:dClamp(v.frameShadow,0,100,24),dateMode:['auto','frame','canvas','both','none'].includes(v.dateMode)?v.dateMode:'auto'};}
+const validate57=validateDigital54;validateDigital54=function(v,r){return Object.assign(validate57(v,r),fields57(v||{}));};

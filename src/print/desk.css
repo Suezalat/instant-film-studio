@@ -1,0 +1,229 @@
+/* Per-photo physical sizes and optional comparison of the batch on other paper. */
+/* The original panel has been replaced by the visible size row in the editor. */
+.container #workflowScroll #filmPriority46{display:none!important}
+#workflowScroll .startSizeRow,#frameEditor110 .sizeBar,#physicalOutput #paperPlan{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#e9d4be
+}
+#workflowScroll .startSizeRow{margin:7px 0 9px}
+#workflowScroll #startSize{flex:1 1 160px;min-width:0;min-height:44px;font-size:14px}
+#workflowScroll #frameEditor110 .sizeBar button,#physicalOutput #comparePapers{
+ min-height:44px;background:none;border:0;color:#f0cba3;padding:4px 6px;white-space:normal;font-size:13px
+}
+#workflowScroll #frameEditor110 #filmButtons{
+ display:flex!important;gap:6px;position:relative;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+ scrollbar-width:thin;scroll-snap-type:x proximity;margin:0 0 5px;padding-bottom:4px
+}
+#workflowScroll #frameEditor110 #filmButtons button{
+ display:flex;flex-direction:column;align-items:center;justify-content:end;gap:3px;scroll-snap-align:start;
+ flex:0 0 auto;min-width:80px;min-height:89px;line-height:1.3;color:#eee4d7;background:#25292e;
+ border:1px solid #484b50;border-radius:9px;padding:7px 6px
+}
+#workflowScroll #frameEditor110 #filmButtons button[aria-pressed=true]{
+ background:#403328;color:#ffe7c9;border-color:#ecc49b;box-shadow:inset 0 0 0 1px #ecc49b
+}
+#frameEditor110 #filmButtons i{box-sizing:border-box;background:#f4ece0;border-radius:1px;margin:auto}
+#frameEditor110 #filmButtons i:after{content:"";display:block;width:100%;height:100%;background:#797978}
+#frameEditor110 #filmButtons b{font-size:14px}
+#frameEditor110 #filmButtons small{font-size:11px;white-space:nowrap;color:#d0cbc6}
+#workflowScroll #frameEditor110 #filmMeta{font-size:12px;line-height:1.5;color:#c1c1c2}
+#pinnedPreview .photoThumb76 .thumbSize{
+ position:absolute;bottom:2px;left:2px;right:2px;text-align:center;line-height:1.35;
+ background:#121212df;border-radius:3px;font-weight:600;font-size:10px;color:white
+}
+#pinnedPreview .photoThumb76 .thumbIndex76{bottom:auto;top:2px;right:auto;left:2px}
+#physicalOutput #paperChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,100%),1fr));gap:5px;margin-bottom:8px}
+#physicalOutput #paperChoices #saveSheet{grid-column:1/-1;color:#ffe2be;background:#453629;border-color:#d6ae8b;font-size:13px}
+#physicalOutput #paperChoices p{grid-column:1/-1;color:#c2c3c3;font-size:12px;line-height:1.6;margin:0 0 4px}
+#physicalOutput #paperChoices button{min-height:44px;font-size:12px;white-space:normal;padding:6px 2px}
+#physicalOutput #paperChoices button[aria-pressed=true]{border-color:#d6ae8b;background:#453629}
+#physicalOutput #paperPlan[hidden],#physicalOutput #paperChoices[hidden]{display:none!important}
+/* Touch layout, with a warm paper accent against charcoal. */
+:root{
+ --studio-paper:#f1d0aa;--studio-line:#3b3e43;--studio-surface:#1c1f23;
+ --studio-quiet:#bcbfc4;--studio-focus:#ffdaad;--studio-success:#a8dec4
+}
+#workflowScroll button,#pinnedPreview button,.canvasDock76 button{touch-action:manipulation}
+#workflowScroll :is(button,input,select,summary):focus-visible,
+#pinnedPreview :is(select,summary):focus-visible{outline:2px solid var(--studio-focus);outline-offset:-2px}
+#workflowScroll .context76 .contextExtras82{margin:0;gap:4px;align-items:center;flex:0 0 auto}
+#workflowScroll .context76 .closeTool{order:2;color:var(--studio-paper);background:#332d27;border-color:#715844}
+#workflowScroll .context76 button{padding:5px 9px;min-width:44px;font-size:13px;white-space:nowrap}
+#workflowScroll .context76 .contextExtras82 button{background:transparent;color:#d2d3d6;border-color:transparent}
+#workflowScroll .context76 .contextExtras82 button[aria-expanded=true]{background:#393027;color:var(--studio-paper)}
+#workflowScroll .context76 .contextExtras82 button:first-child{color:var(--studio-paper)}
+.container[data-layout91] #workflowScroll .context76{padding:4px 6px;gap:5px;background:#181b1f;border-color:var(--studio-line)}
+.container[data-layout91] #workflowScroll .context76 strong{font-size:15px;line-height:1.4}
+.container[data-layout91] #workflowScroll .scope76{color:var(--studio-quiet);font-size:12px}
+#workflowScroll .hint82{padding:8px 12px;background:#28282b;border-left:2px solid #c69b6d;margin:2px 0 6px}
+#pinnedPreview .canvasActions76 .canvasSave76{background:var(--studio-paper);border-color:var(--studio-paper);color:#231c15}
+#pinnedPreview[data-tool76=copy] :is(#workflowViewToggle,.canvasActions76){display:none!important}
+#pinnedPreview[data-tool76=output] .workflowBar,
+#workflowScroll[data-step47=output] :is(#flowFilm,#flowOutput>h2,.guideHub75),
+#workflowScroll[data-tool76=output] .guideHub75{display:none!important}
+.container[data-layout91=stack][data-preview-large108=true].hasPhoto76 #pinnedPreview .workflowBar{display:none!important}
+.container[data-layout91=stack][data-preview-large108=true] #pinnedPreview #message:empty{display:none}
+.container[data-layout91] #workflowScroll[data-step47=output] #flowOutput{padding:0 3px;margin:0}
+#workflowScroll #physicalOutput{min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+#workflowScroll #physicalOutput [hidden],#pinnedPreview #paperPinned46 [hidden]{display:none!important}
+#physicalOutput #sheetOptions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#sheetOptions>div{min-width:0}
+#sheetOptions label.fieldlabel{font-size:12px;display:block;color:var(--studio-quiet);margin:0 0 4px}
+#workflowScroll #sheetOptions .select{height:auto;min-height:44px;line-height:1.25;padding:8px 7px;background:#1d2025;border-color:#464950}
+#sheetMarks{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#sheetMarks .checkbox{display:flex;align-items:center;gap:7px;min-height:44px;margin:0;color:#f0dfcc;font-size:13px;cursor:pointer}
+#sheetMarks #cropMarks{margin:0;accent-color:#e7bd8d;width:18px;height:18px}
+#sheetSize{font-size:12px;color:#c1c2c6;line-height:1.5}
+#physicalOutput #printPreflight97{
+ --check:var(--studio-success);border-left:3px solid var(--check);padding:8px 10px;
+ background:#1b2825;border-radius:3px 8px 8px 3px;margin:0 0 10px;color:#e2ebe7
+}
+#physicalOutput #printPreflight97[data-state=blocked]{--check:#ffb19e;background:#302222;color:#f9d0c7}
+#physicalOutput #printPreflight97[data-state=review]{--check:#f4c889;background:#31291f;color:#f9dec0}
+#sheetOverview{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:baseline}
+#sheetState{font-weight:650;font-size:13px;color:var(--check)}
+#physicalOutput #preflightSummary97,#physicalOutput #preflightRisk97{font-size:12px;line-height:1.55;color:inherit;margin:0;overflow-wrap:anywhere}
+#physicalOutput #preflightRisk97{font-size:13px;margin-top:5px}
+#physicalOutput #printPreflight97 button{min-height:44px;margin:6px 6px 0 0;font-size:13px;color:var(--check);border-color:currentColor;background:transparent;white-space:normal}
+#physicalOutput .actionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#physicalOutput .actionGrid button{min-height:46px;line-height:1.4;white-space:normal;font-size:14px;min-width:0;padding:7px 3px}
+#physicalOutput #pdfBtn{background:var(--studio-paper);color:#211913}
+#physicalOutput #proofPdfBtn{color:var(--studio-paper);border-color:#866c4f;background:#342d25}
+#physicalOutput .actionGrid:has(#proofPdfBtn:not([hidden])) #printBtn{grid-column:1/-1;grid-row:3}
+#physicalOutput #printScaleNote{font-size:12px;line-height:1.6;color:var(--studio-quiet);margin:9px 0 14px}
+#physicalOutput .line2.singleField{grid-template-columns:minmax(0,1fr)}
+#physicalOutput .foldGroup>summary strong{font-size:14px}
+#physicalOutput .foldGroup>summary .compactValue46{flex-shrink:0}
+#pinnedPreview #paperPinned46 .pageNavigator{gap:7px;margin:0;align-items:center}
+#pinnedPreview #paperPinned46 .pageNavigator :is(#nextPage,#prevPage){
+ min-width:44px;min-height:44px;padding:0;line-height:1;font-size:25px;background:transparent;border-color:transparent
+}
+#pinnedPreview #paperPinned46 #pageIndicator{min-height:32px;display:flex;align-items:center;font-size:13px}
+#sheetJump{color:#f4e2c9;font:inherit;font-size:16px;border:1px solid #46474b;background:#202228;border-radius:9px;min-height:44px;min-width:0;padding:5px;max-width:54%}
+#pinnedPreview #paperPinned46 #viewStage{background:#0e1013;border:1px solid #2d3035;border-radius:8px;overscroll-behavior:contain}
+#paperPinned46 #viewSheet{box-shadow:0 3px 16px #0009}
+#paperPinned46 #sheetViewBar{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;min-width:0;max-height:45%;overflow:auto}
+#pinnedPreview #sheetViewBar :is(button,summary){
+ display:flex;align-items:center;justify-content:center;min-height:44px;padding:5px 7px;line-height:1.3;
+ font-size:12px;color:#eadcc9;white-space:normal;background:#202329;border:1px solid #393d44;border-radius:8px
+}
+#pinnedPreview #sheetViewBar #proofView[aria-pressed=true]{background:#3b3125;border-color:#795f42;color:var(--studio-paper)}
+#pinnedPreview #sheetViewBar #paperViewTools46{margin:0}
+#pinnedPreview #sheetViewBar summary::after{content:'⌄';margin-left:4px}
+#pinnedPreview #sheetViewBar summary::-webkit-details-marker{display:none}
+#pinnedPreview #sheetViewBar #paperViewTools46[open]{flex:1 0 100%;min-width:0;max-height:none}
+#pinnedPreview #sheetViewBar #paperViewTools46[open] summary::after{content:'⌃'}
+#pinnedPreview #sheetViewBar .previewTools{justify-content:center}
+#pinnedPreview #sheetViewBar .previewTools button{min-width:44px}
+@container (max-width:430px){
+ #workflowScroll .context76 .scope76{display:none}
+ #workflowScroll .context76 .contextExtras82 button{padding:4px 6px}
+}
+@media(max-width:359px){
+ #pinnedPreview #sheetViewBar :is(button,summary){font-size:12px;padding:4px}
+ #physicalOutput .actionGrid button{font-size:13px}
+}
+@media(max-height:565px){
+ #paperPinned46 #sheetViewBar{max-height:38%}
+}
+#pinnedPreview #removalNotice:not([hidden]){
+ display:flex;align-items:center;gap:6px;padding:2px 6px 2px 10px;border-radius:9px;
+ font-size:13px;color:#eddbc8;background:#2d2926;line-height:1.5
+}
+#pinnedPreview #removedCount{flex:1;min-width:0}
+#pinnedPreview #removalNotice button{min-height:44px;min-width:44px;padding:5px 10px;color:var(--studio-paper);background:transparent;border:0}
+#pinnedPreview #restoreRemoved{font-weight:700}
+#pinnedPreview #forgetRemoved{font-size:21px}
+
+/* A to-scale sample appears before photos are selected. */
+.container:not(.hasPhoto76):has(#workflowScroll.empty75) .workflowShortcuts{display:none!important}
+#workflowScroll.empty75 .guideStart75{flex:none;text-align:center}
+#workflowScroll .guideStart75 .startPreview{min-width:0;--edge:min(62vw,23vh,210px)}
+#workflowScroll .guideStart75 .startSample{
+ width:calc(var(--edge) * var(--sample-w));height:calc(var(--edge) * var(--sample-h));
+ position:relative;margin:0 auto 14px;background:#e0dbce;border-radius:2px;box-shadow:0 6px 20px #0006
+}
+.startSample>i{position:absolute;background:#fffaf0;box-shadow:0 1px 3px #3124134a;overflow:hidden}
+.startSample>i::before{
+ content:"";position:absolute;inset:6% 8% 21%;
+ background:radial-gradient(circle at 68% 26%,#ffe4b3 0 9%,transparent 10%),
+   linear-gradient(145deg,transparent 56%,#3a5756 57%),
+   linear-gradient(35deg,#729183 39%,transparent 40%),linear-gradient(#8babb2,#efc89e)
+}
+.startSample>i.wide::before{inset:8% 15% 8% 6%}
+.startSample>i:nth-child(3n+2)::before{
+ background:radial-gradient(circle at 35% 38%,#fff1c8 0 13%,transparent 14%),
+   linear-gradient(30deg,#61555a 30%,transparent 31%),
+   linear-gradient(155deg,transparent 54%,#ad705e 55%),linear-gradient(#d89b82,#fcd4ae)
+}
+.startSample>i:nth-child(3n)::before{
+ background:linear-gradient(153deg,transparent 62%,#405167 63%),
+   linear-gradient(45deg,#768697 40%,transparent 41%),linear-gradient(#97afca,#ecdbc7)
+}
+#workflowScroll.empty75 .guideStart75 .startInfo{font-size:13px;color:#e2cbb1;line-height:1.6;margin:0 0 14px;text-wrap:balance}
+#workflowScroll .guideStart75 .startActions{min-width:0}
+#workflowScroll .guideStart75 :is(.startPapers,.startSaved){display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#workflowScroll .guideStart75 .startSaved{grid-template-columns:repeat(2,minmax(0,1fr))}
+#workflowScroll .guideStart75 .startPapers{margin:14px 0 8px}
+#workflowScroll .guideStart75 :is(.startSaved,.startPapers) button{
+ margin:0;min-width:0;min-height:44px;padding:6px 2px;font-size:13px;line-height:1.4;
+ border-radius:10px;color:#d9d8d6;background:transparent;border-color:#48474a;white-space:normal
+}
+#workflowScroll .guideStart75 .startPapers button[aria-pressed=true]{background:#3b3128;color:#ffdfba;border-color:#e2b98e}
+#workflowScroll .guideStart75 .startSaved button{border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#787572}
+@media(min-width:760px) and (min-height:500px){
+ #workflowScroll .guideStart75 .startPreview{--edge:min(32vw,42vh,310px)}
+ #workflowScroll.empty75 .guideStart75 .startInfo{margin:18px 0 0;font-size:14px}
+}
+@media(max-height:549px){
+ #workflowScroll .guideStart75 .startSample{display:none}
+}
+
+/* Film strip. Keep the strength controls within reach while browsing. */
+#pColor55 .filmActions{display:grid;grid-template-columns:1.2fr 1fr .85fr;gap:6px}
+#pColor55 :is(.filmActions,.filmStripHead) button{padding:5px;min-height:44px;min-width:0;font-size:13px;line-height:1.4;white-space:normal}
+#pColor55 #pCompare54{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#pColor55 .filmStripHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#pColor55 .filmStripHead strong{margin-right:auto;color:var(--studio-paper);font-size:15px}
+#pColor55 .filmStripHead .checkbox{display:flex;align-items:center;gap:5px;font-size:13px;min-height:44px;margin:0}
+#pColor55 .filmStripHead input{width:18px;height:18px;margin:0;accent-color:var(--studio-paper)}
+#pColor55 .filmStripHead button{border:0;color:#f2d8b9;background:transparent}
+#pColor55 #pFilmThumbs54{
+ position:relative;display:flex;align-items:stretch;gap:7px;min-width:0;overflow-x:auto;
+ overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 0 5px;padding-bottom:4px;scrollbar-width:thin
+}
+#pColor55 #pFilmThumbs54.expandedFilm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(86px,100%),1fr))}
+#pColor55 .thumb54{flex:0 0 92px;padding:4px;border-radius:8px;scroll-snap-align:start;font-size:12px;line-height:1.5}
+#pColor55 .thumb54 canvas{background:#121417;object-fit:contain;width:100%;height:90px}
+#pColor55 .thumb54[aria-pressed=true]{box-shadow:inset 0 0 0 1px #e9c29c;color:#fff1e3}
+#pColor55 #filmRecipe{font-size:13px;color:#ddcfbf;line-height:1.5;margin:0 0 8px}
+#pColor55 .filmFeedback:empty{display:none}
+#pColor55 label.fieldlabel output{float:right;font-variant-numeric:tabular-nums;color:var(--studio-paper)}
+#pColor55 input[type=range]{min-height:36px;margin:0;accent-color:var(--studio-paper)}
+
+/* Full-width, upright print-band detail, including when the card is rotated. */
+#workflowScroll :is(.bandLoupe,#frameEditor110,.visualBank82) [hidden],
+#workflowScroll .bandLoupe[hidden]{display:none!important}
+#workflowScroll .bandLoupe{padding:6px 8px 3px;max-width:470px;margin-inline:auto}
+#workflowScroll .bandLoupe canvas{display:block;width:100%;height:auto;border-radius:3px}
+#workflowScroll .bandLoupe .filmNote{margin:6px 0;color:#f6c997;line-height:1.5}
+#workflowScroll #frameEditor110 .frameBank110,
+#workflowScroll .currentPhotoSlot .visualBank82{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px
+}
+#workflowScroll #frameEditor110 .frameChoice110,
+#workflowScroll .currentPhotoSlot .visualBank82 .visualChoice82{
+ background:#22252a;padding:5px 5px 7px;border:1px solid #45484e;color:#ece5db;min-width:0;gap:6px
+}
+#workflowScroll #frameEditor110 .frameChoice110 canvas,
+#workflowScroll .currentPhotoSlot .visualBank82 .bandChoice{
+ display:block;width:100%;height:auto;border-radius:2px
+}
+#workflowScroll #frameEditor110 button[aria-pressed=true],
+#workflowScroll .currentPhotoSlot .visualBank82 .visualChoice82[aria-pressed=true]{
+ background:#3b3027;color:#ffddb3;border:1px solid #e9c19b;box-shadow:inset 0 0 0 1px #e9c19b
+}
+#workflowScroll .currentPhotoSlot .visualBank82 .visualLabel82{font-size:12px;white-space:normal;line-height:1.4}
+#workflowScroll #frameEditor110 .colorBank110{grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr))}
+#workflowScroll #frameEditor110 .colorChoice110{flex-direction:row;min-width:0}
+#workflowScroll #frameEditor110 .swatch110{width:18px;height:18px;flex:none}
+#workflowScroll #frameEditor110 .filmNote{margin:4px 0;color:var(--studio-quiet);font-size:12px}
