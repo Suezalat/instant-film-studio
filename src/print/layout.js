@@ -103,10 +103,10 @@ function optimizePlacement(PW,PH,count,mode,need,baseGap){
  if(count>1&&target>baseGap){const full=fit(target);if(full){best=full;gl=target;}else{for(let i=0;i<9;i++){const mid=(gl+gh)/2,v=fit(mid);if(v){gl=mid;best=v;}else gh=mid;}}}
  return {...best,actualGap:gl,optimizedMargin:lo};
 }
-function chooseLayout(paper=paperSpec()){
+function chooseLayout(paper=paperSpec(),gap=Number($('#gapMm').value)){
  if(!paper)return null;
- const gap=Number($('#gapMm').value);if(!Number.isFinite(gap)||gap<1||gap>12)return null;
- const limit=Math.min(MAX_RENDER_SLOTS,Number($('#maxSlots').value)||40),needs={portrait:0,landscape:0,loaded:0},mode=$('#cardOrientMode').value,options=[];
+ if(!Number.isFinite(gap)||gap<1||gap>12)return null;
+ const limit=Math.max(1,Math.min(MAX_RENDER_SLOTS,Math.floor(Number($('#maxSlots').value)||40))),needs={portrait:0,landscape:0,loaded:0},mode=$('#cardOrientMode').value,options=[];
  const live=records.filter(r=>r.file);
  if(sizeCounts(live).size>1||(['mixed','auto'].includes(mode)&&live.some(r=>r.cardOrient!=='auto'))){
   return planPrintSheets(live,paper,gap,limit,mode);
@@ -130,7 +130,7 @@ function cardsForPage(n){
  const needs={portrait:pool.filter(r=>r.cardOrient==='portrait').length,landscape:pool.filter(r=>r.cardOrient==='landscape').length,loaded:pool.length};
  let v=optimizePlacement(L.PW,L.PH,pool.length,L.mode,needs,L.baseGap);
  if(!v)v=optimizePlacement(L.PW,L.PH,pool.length,L.mode,{portrait:0,landscape:0,loaded:pool.length},L.baseGap);
- if(!v&&L.mode==='mixed'){
+ if(!v&&L.mode==='mixed'&&pool.length<L.count){
   const group=planPrintSheets(pool,L.paper,L.baseGap,L.count,L.mode);
   if(group?.sheets.length===1&&group.PW===L.PW)v={cards:group.cards,actualGap:group.cards.actualGap};
  }
@@ -200,10 +200,10 @@ function updateMeta(){
  $('#filmMeta').textContent=`${f.name}：成品 ${dimStr(f.w)} × ${dimStr(f.h)} mm；图像区 ${dimStr(f.imgW)} × ${dimStr(f.imgH)} mm。${f.photoY+f.imgH>=f.h-.05?' 无边框：不印相框日期、参数及印戳。':' 日期、参数及印戳仅显示在原相纸留白区。'}`;
  if(!L){$('#paperMeta').textContent='纸张尺寸或安全边距不适合当前相纸；请降低边距或换大纸张。';$('#slotSummary').textContent='0 SLOTS';$('#paperLabel').textContent='纸张配置错误';return;}
  const used=records.filter(r=>r.file).length;
- $('#paperMeta').innerHTML=`<strong>${p.name}</strong> ${dimStr(L.PW)}×${dimStr(L.PH)} mm：每页预计可放 <strong>${L.count} 张</strong>，${L.rows} 行（${$('#cardOrientMode').value==='mixed'?'智能横竖混排':'整齐排列'}），已导入 ${used} 张。`;
+ if(!L.sheets)$('#paperMeta').innerHTML=`<strong>${p.name}</strong> ${dimStr(L.PW)}×${dimStr(L.PH)} mm：每页预计可放 <strong>${L.count} 张</strong>，${L.rows} 行（${$('#cardOrientMode').value==='mixed'?'智能混排':'整齐排列'}），已导入 ${used} 张。`;
  if(L.sheets)$('#paperMeta').textContent=p.name+' · '+used+' 张照片 · '+L.sheets.length+' 页。按成品尺寸自动补位，原图顺序不变。';
- $('#slotSummary').textContent=`${L.count} SLOTS`;
- $('#slotsMeta').textContent='可批量导入或逐张编辑；变更纸张后保留已导入照片，超出的照片会提示转用更大纸张。';
+ $('#slotSummary').textContent=L.sheets?L.sheets.length+' 页':`${L.count} SLOTS`;
+ $('#slotsMeta').textContent='可批量导入或逐张编辑；变更纸张后保留已导入照片，自动分页，放不下时会提示换纸。';
  $('#paperLabel').textContent=`${p.name} · ${L.paperMode==='landscape'?'横':'竖'}向`;
 }
 // V109: slot controls belong to a specific record, not the current array position alone.

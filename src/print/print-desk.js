@@ -32,15 +32,23 @@ function initPrintDesk(){
  const compare=add('button','comparePapers','比较纸型'),choices=add('div','paperChoices');
  compare.className='minor';compare.setAttribute('aria-expanded','false');
  compare.setAttribute('aria-controls','paperChoices');choices.hidden=true;
- compare.onclick=()=>{
+ compare.onclick=async()=>{
   if(archiveBusy())return;
   if(!choices.hidden){closePaperChoices();return;}
-  const options=paperAlternatives();
+  const pending=Symbol();
+  choices.pending=pending;
+  choices.hidden=false;compare.setAttribute('aria-expanded','true');
+  compare.textContent='取消比较';
+  choices.replaceChildren(add('p',null,'正在按成品尺寸计算各纸型用纸量…'));
+  const valid=()=>choices.pending===pending&&!choices.hidden;
+  const options=await paperAlternatives(valid);
+  if(!valid())return;
+  if(archiveBusy()){closePaperChoices();return;}
   choices.replaceChildren();
   for(const {key,pages,rate,area} of options){
    const chosen=key===paper.value;
    const label=key.toUpperCase()+' · '+pages+' 页 · '+rate+'%';
-   const button=add('button',null,label);button.className='minor';
+   const button=add('button',null,label);button.className='minor';button.disabled=archiveBusy();
    button.setAttribute('aria-pressed',String(chosen));
    button.title='总纸张面积 '+Math.round(area/100)+' cm²';
    button.onclick=()=>{
@@ -49,6 +57,20 @@ function initPrintDesk(){
     paper.value=key;paper.dispatchEvent(new Event('change',{bubbles:true}));
    };
    choices.append(button);
+  }
+  const compact=await tighterPlan(valid);
+  if(!valid())return;
+  if(archiveBusy()){closePaperChoices();return;}
+  if(compact){
+   const {gap,pages}=compact;
+   const btn=add('button','saveSheet','本纸改用 '+gap+' mm 间距 · '+pages+' 页 · 节省 '+(occupiedPageIndices96().length-pages)+' 页');
+   btn.className='minor';
+   btn.onclick=()=>{
+    if(archiveBusy())return;
+    $('#gapMm').value=String(gap);
+    relayout();msg('已缩小裁切间距，请检查纸边余量并先试印。');
+   };
+   choices.prepend(btn);
   }
   const assist=add('p',null,options.length?'按总用纸面积从小到大排列，仅显示能放下全部照片的标准纸。百分比为成品面积占比。切换前请确认打印机支持该纸型。':'当前方向下无可用标准纸，请改用智能混排或自定义纸张。');
   choices.prepend(assist);
@@ -136,19 +158,43 @@ function initPrintDesk(){
 function closePaperChoices(){
  const choices=$('#paperChoices'),compare=$('#comparePapers');
  if(!choices||choices.hidden)return;
- choices.hidden=true;choices.replaceChildren();compare.textContent='比较纸型';compare.setAttribute('aria-expanded','false');
+ choices.pending=null;choices.hidden=true;choices.replaceChildren();compare.textContent='比较纸型';compare.setAttribute('aria-expanded','false');
 }
 function finishedArea(list){
  return list.reduce((sum,r)=>sum+(r.file?filmOf(r).w*filmOf(r).h:0),0);
 }
-function paperAlternatives(){
+function pageCost(L){
+ if(!L)return 0;
+ if(L.sheets)return L.sheets.length;
+ return new Set(records.flatMap((r,i)=>r.file?[Math.floor(i/L.count)]:[])).size;
+}
+async function nextPaperFrame(){
+ await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+}
+async function tighterPlan(valid){
+ const L=currentLayout,count=occupiedPageIndices96().length;
+ if(!L||count<2||L.baseGap<=2||mismatchedPages().length)return null;
+ let best=null;
+ for(const gap of [4,3,2]){
+  if(gap>=L.baseGap)continue;
+  if(records.length>24)await nextPaperFrame();
+  if(!valid())return null;
+  const alternative=chooseLayout(L.paper,gap),pages=pageCost(alternative);
+  if(pages&&pages<(best?.pages||count))best={gap,pages};
+  if(pages===1)break;
+ }
+ return best;
+}
+async function paperAlternatives(valid){
  const result=[],occupied=finishedArea(records);
  for(const [key,paper] of Object.entries(PAPERS)){
+  if(records.length>24)await nextPaperFrame();
+  if(!valid())return [];
   const L=chooseLayout(paper);
   if(!L)continue;
   if(L.sheets&&L.sheets.some(s=>s.records.some((r,i)=>r.cardOrient!=='auto'&&r.cardOrient!==s.cards[i].mode)))continue;
   if(!L.sheets&&records.some(r=>r.file&&r.cardOrient!=='auto'&&r.cardOrient!==L.cards[0].mode))continue;
-  const pages=L.sheets?.length||new Set(records.flatMap((r,i)=>r.file?[Math.floor(i/L.count)]:[])).size;
+  const pages=pageCost(L);
   if(!pages)continue;
   const area=pages*L.PW*L.PH;
   result.push({key,pages,rate:Math.round(100*occupied/area),area});

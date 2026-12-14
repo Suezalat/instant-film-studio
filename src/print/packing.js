@@ -49,13 +49,22 @@ function tryPrint(bin,item,gap,rule,grid){
  return true;
 }
 function packOrder(items,PW,PH,gap,limit,rule,grid,maxPages=Infinity){
- const bins=[];
+ const bins=[],open=[];
+ const minShort=Math.min(...items.map(c=>c.short))+gap,minLong=Math.min(...items.map(c=>c.long))+gap;
+ const useful=b=>{
+  const w=b.right-b.x+PACK_EPS,h=b.bottom-b.y+PACK_EPS;
+  return Math.min(w,h)>=minShort&&Math.max(w,h)>=minLong;
+ };
  for(const item of items){
-  if(bins.some(bin=>bin.cards.length<limit&&tryPrint(bin,item,gap,rule,grid)))continue;
-  if(bins.length>=maxPages)return null;
-  const bin={cards:[],free:[{x:0,y:0,right:PW-2*PACK_EDGE+gap,bottom:PH-2*PACK_EDGE+gap}]};
-  if(!tryPrint(bin,item,gap,rule,grid))return null;
-  bins.push(bin);
+  let bin=open.find(b=>tryPrint(b,item,gap,rule,grid));
+  if(!bin){
+   if(bins.length>=maxPages)return null;
+   bin={cards:[],free:[{x:0,y:0,right:PW-2*PACK_EDGE+gap,bottom:PH-2*PACK_EDGE+gap}]};
+   if(!tryPrint(bin,item,gap,rule,grid))return null;
+   bins.push(bin);open.push(bin);
+  }
+  bin.free=bin.free.filter(useful);
+  if(!bin.free.length||bin.cards.length>=limit)open.splice(open.indexOf(bin),1);
  }
  return bins;
 }
@@ -103,8 +112,12 @@ function planPrintSheets(live,paper,baseGap,limit,mode){
  for(const paperMode of ['landscape','portrait']){
   const PW=paperMode==='landscape'?paper.wide:paper.short,PH=paperMode==='landscape'?paper.short:paper.wide;
   if(items.some(item=>!fitsPrint(item,PW,PH)))continue;
-  for(const order of orders)for(const rule of [0,1,2,3,4]){
-   const bins=packOrder(order,PW,PH,baseGap,limit,rule,mode==='auto',best?.bins.length);
+  // A smaller minimum gap can change the greedy order. Retain the default
+  // 4 mm and intermediate feasible plans, even when a new fit scores worse.
+  const gaps=[baseGap];
+  for(let g=Math.floor(baseGap)+1;g<=4;g++)gaps.push(g);
+  for(const gap of gaps)for(const order of orders)for(const rule of [0,1,2,3,4]){
+   const bins=packOrder(order,PW,PH,gap,limit,rule,mode==='auto',best?.bins.length);
    if(!bins)continue;
    let least=Infinity,marginSum=0,rotated=0,displaced=0,position=0;
    for(const bin of bins){
@@ -113,12 +126,13 @@ function planPrintSheets(live,paper,baseGap,limit,mode){
     for(const c of bin.cards){rotated+=c.penalty;displaced+=Math.abs(c.item.index-position++);}
    }
    const score=[bins.length,-least,-marginSum,displaced,rotated];
-   if(betterPack(score,best?.score))best={score,bins,PW,PH,paperMode};
+   if(betterPack(score,best?.score))best={score,bins,PW,PH,paperMode,gap};
   }
  }
  if(!best)return null;
- const {bins,PW,PH,paperMode}=best;
- const sheets=bins.map(bin=>finishSheet(bin,PW,PH,baseGap));
+ const {bins,PW,PH,paperMode,gap}=best;
+ bins.sort((a,b)=>Math.min(...a.cards.map(c=>c.item.index))-Math.min(...b.cards.map(c=>c.item.index)));
+ const sheets=bins.map(bin=>finishSheet(bin,PW,PH,gap));
  const locations=new Map();
  sheets.forEach((sheet,p)=>sheet.records.forEach((r,j)=>locations.set(r,{p,j})));
  const count=Math.max(...sheets.map(s=>s.cards.length));
@@ -131,6 +145,21 @@ function extraUniformLayout(PW,PH,gap,limit,baseline){
  const bound=Math.min(limit,Math.floor((PW-2*PACK_EDGE+gap)*(PH-2*PACK_EDGE+gap)/((f.w+gap)*(f.h+gap))));
  if(!baseline||bound<=baseline.count)return null;
  let best=null;
+ // A square sheet can hold four interlocking prints even when an
+ // ordinary row of two portrait cards leaves room for just one more.
+ const a=Math.min(f.w,f.h),b=Math.max(f.w,f.h),pitch=a+b+2*gap;
+ const nx=Math.floor((PW-2*PACK_EDGE+gap+PACK_EPS)/pitch);
+ const ny=Math.floor((PH-2*PACK_EDGE+gap+PACK_EPS)/pitch);
+ if(nx*ny*4>baseline.count&&limit>baseline.count){
+  const pinwheel=[[0,0,'landscape'],[b+gap,0,'portrait'],[a+gap,b+gap,'landscape'],[0,a+gap,'portrait']];
+  const raw=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)for(const [x,y,mode] of pinwheel){
+   if(raw.length===limit)break;
+   raw.push({x:x+i*pitch,y:y+j*pitch,mode,...orientDims(mode,f),item:{index:raw.length}});
+  }
+  const {cards}=finishSheet({cards:raw},PW,PH,gap);
+  best={cards,count:cards.length,rows:new Set(cards.map(c=>c.y)).size,actualGap:cards.actualGap};
+ }
  for(const rule of [0,1,2,3]){
   const bin={cards:[],free:[{x:0,y:0,right:PW-2*PACK_EDGE+gap,bottom:PH-2*PACK_EDGE+gap}]};
   while(bin.cards.length<bound&&tryPrint(bin,printItem(empty,bin.cards.length,'mixed'),gap,rule,false)){}

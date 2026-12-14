@@ -97,7 +97,7 @@ function initCanvasUX82(){
  const selected=new Set(),effects=new Set(),checks=new Map();let multi=false,source107=null,targetMode107='selected';
  const panel=node('section','multiPanel82'),status=node('p','multiStatus82'),heading=node('h3','','从当前照片复制效果'),effectHead=node('h4','','1. 选择复制效果'),targetHead=node('h4','','2. 选择目标照片'),effectGrid=node('div','batchEffects107'),effectActions=node('div','multiActions82'),targetActions=node('div','multiActions82'),selectActions=node('div','multiActions82'),targetHint=node('p','filmNote'),footer=node('div','batchFooter107');
  panel.hidden=true;panel.setAttribute('aria-label','复制照片效果');status.setAttribute('role','status');
- const allEffects=button('全部外观（不含尺寸）',()=>{for(const e of BATCH_EFFECTS107)if(e.key!=='size')effects.add(e.key);refreshMulti();}),clearEffects=button('清空效果',()=>{effects.clear();refreshMulti();});
+ const allEffects=button('全部外观（不含尺寸）',()=>{effects.delete('size');for(const e of BATCH_EFFECTS107)if(e.key!=='size')effects.add(e.key);refreshMulti();}),clearEffects=button('清空效果',()=>{effects.clear();refreshMulti();});
  effectActions.append(allEffects,clearEffects);
  for(const e of BATCH_EFFECTS107){const label=node('label','batchEffect107'),input=node('input');input.type='checkbox';input.value=e.key;input.onchange=()=>{if(input.checked)effects.add(e.key);else effects.delete(e.key);refreshMulti();};label.append(input,node('span','',e.label));checks.set(e.key,input);effectGrid.append(label);}
  const allTarget=button('全部其他照片',()=>{targetMode107='all';refreshMulti();}),manualTarget=button('手动选择照片',()=>{targetMode107='selected';selected.clear();refreshMulti();});

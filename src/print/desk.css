@@ -1,4 +1,6 @@
 /* Per-photo physical sizes and optional comparison of the batch on other paper. */
+/* The original panel has been replaced by the visible size row in the editor. */
+.container #workflowScroll #filmPriority46{display:none!important}
 #workflowScroll .startSizeRow,#frameEditor110 .sizeBar,#physicalOutput #paperPlan{
  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#e9d4be
 }
@@ -30,6 +32,7 @@
 }
 #pinnedPreview .photoThumb76 .thumbIndex76{bottom:auto;top:2px;right:auto;left:2px}
 #physicalOutput #paperChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,100%),1fr));gap:5px;margin-bottom:8px}
+#physicalOutput #paperChoices #saveSheet{grid-column:1/-1;color:#ffe2be;background:#453629;border-color:#d6ae8b;font-size:13px}
 #physicalOutput #paperChoices p{grid-column:1/-1;color:#c2c3c3;font-size:12px;line-height:1.6;margin:0 0 4px}
 #physicalOutput #paperChoices button{min-height:44px;font-size:12px;white-space:normal;padding:6px 2px}
 #physicalOutput #paperChoices button[aria-pressed=true]{border-color:#d6ae8b;background:#453629}

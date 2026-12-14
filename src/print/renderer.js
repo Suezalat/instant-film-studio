@@ -2,8 +2,11 @@ function sourcePhotoDirection(rec){const w=rec?.img?.naturalWidth||0,h=rec?.img?
 function effectivePhotoRotation(rec,w,h,mode){
  const manual=((Number(rec?.rotate)||0)%360+360)%360;if(!rec?.autoRotate||!rec.img)return manual;
  const source=sourcePhotoDirection(rec),target=mode|| (w>h?'landscape':h>w?'portrait':'square');
- if(source==='portrait'&&target==='landscape')return 270;
- if(source==='landscape'&&target==='portrait')return 90;
+ // The physical band turns counterclockwise on a rotated print. A Wide
+ // frame starts in landscape, so its rotation must be the reverse of Mini.
+ const wide=filmOf(rec).native==='landscape';
+ if(source==='portrait'&&target==='landscape')return wide?90:270;
+ if(source==='landscape'&&target==='portrait')return wide?270:90;
  return 0;
 }
 function coverImage(rec,x,y,w,h,mode){
@@ -195,7 +198,7 @@ function drawBottomStyleNative(f,rec,style,x,y,native){
  return L;
 }
 function drawFrame(card,rec,i,cardMode){
- const f=filmOf(rec), x=card.x, y=card.y, native=(cardMode===f.native), styleKey=currentFrameStyle(rec).name? (rec?.frameStyle||'classic'):'classic';
+ const f=filmOf(rec?.file?rec:null), x=card.x, y=card.y, native=(cardMode===f.native), styleKey=currentFrameStyle(rec).name? (rec?.frameStyle||'classic'):'classic';
  const palette=borderPalette(rec); ctx.fillStyle=palette.fill; ctx.fillRect(PX(x),PX(y),PX(card.w),PX(card.h));
  const ph = native ? {x:x+f.photoX,y:y+f.photoY,w:f.imgW,h:f.imgH} : {x:x+f.photoY,y:y+f.w-f.photoX-f.imgW,w:f.imgH,h:f.imgW};
  if(!rec || !rec.img) drawPlaceholder(i,ph.x,ph.y,ph.w,ph.h); else coverImage(rec,ph.x,ph.y,ph.w,ph.h,cardMode);
