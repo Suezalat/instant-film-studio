@@ -59,7 +59,27 @@ function initGuide75(){
  recover.innerHTML='恢复草稿 <span>Draft</span>';
  recover.onclick=()=>go('project','#draftPanel');
  const saved=make('div','startSaved');saved.append(restore,recover);
- actions.append(eyebrow,heading,lead,importBtn,perks,saved);
+ const sizes=make('div','startPapers');
+ sizes.setAttribute('role','group');sizes.setAttribute('aria-label','选择打印纸');
+ for(const [key,label] of [['4r','4R · 6 寸'],['5r','5R · 7 寸'],['a4','A4']]){
+  const btn=make('button','minor',label);
+  btn.type='button';btn.dataset.paper=key;
+  btn.onclick=()=>{
+   if(archiveBusy()||records.some(r=>r.file))return;
+   const select=$('#paperType');
+   select.value=key;
+   select.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  sizes.append(btn);
+ }
+ const initial=make('select','select');initial.id='startSize';
+ initial.setAttribute('aria-label','新导入照片的默认成品尺寸');
+ for(const [k,f] of Object.entries(FILMS))initial.add(new Option(PRINT_LABELS[k]+' · '+dimStr(f.w)+' × '+dimStr(f.h)+' mm',k));
+ initial.value=filmKey;
+ initial.onchange=()=>{if(!archiveBusy()&&!records.some(r=>r.file)&&Object.hasOwn(FILMS,initial.value)){filmKey=initial.value;relayout();}};
+ const row=make('label','startSizeRow','默认相框');row.append(initial);
+ preview.append(make('p','startInfo'));
+ actions.append(eyebrow,heading,lead,sizes,row,importBtn,perks,saved);
  start.append(preview,actions);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}
