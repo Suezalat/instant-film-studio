@@ -60,7 +60,7 @@ function buildSlots(){
   gradeSyncControls(true);
   box.querySelectorAll('[data-file]').forEach(inp=>inp.addEventListener('change',async ev=>{ const i=+ev.target.dataset.file; const file=ev.target.files?.[0]; ev.target.value='';if(file)await importPhotos([file],i); }));
   box.querySelectorAll('[data-date]').forEach(el=>el.addEventListener('input',ev=>{ const r=recordForControl109(ev.target);if(!r)return;r.date=ev.target.value.trim()||'----.--.--'; draw(); }));
-  box.querySelectorAll('[data-number]').forEach(el=>el.addEventListener('change',ev=>{ const i=+ev.target.dataset.number, p=parseNumber(ev.target.value); if(p){ records[i].number=p.label; ev.target.value=p.label; } draw(); }));
+  box.querySelectorAll('[data-number]').forEach(el=>el.addEventListener('change',ev=>{ const r=recordForControl109(ev.target);if(!r)return;const p=parseNumber(ev.target.value); if(p){ r.number=p.label; ev.target.value=p.label; } draw(); }));
   box.querySelectorAll('[data-captionmode]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r)return;r.captionMode=el.value;draw();});
   box.querySelectorAll('[data-captiontext]').forEach(el=>el.oninput=()=>{const r=recordForControl109(el);if(!r)return;r.captionText=el.value;
    if(el.value.trim()&&r.captionMode!=='title'){
@@ -72,28 +72,28 @@ function buildSlots(){
   box.querySelectorAll('[data-framestyle]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r||!setSingleAppearance109(records,selectedPreviewRecord,r,+el.dataset.framestyle,'frameStyle',el.value,archiveBusy()))return;draw();msg(`仅照片 ${records.indexOf(r)+1} 已切换为「${FRAME_STYLES[r.frameStyle].name}」。`);});
   box.querySelectorAll('[data-bordercolor]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r||!setSingleAppearance109(records,selectedPreviewRecord,r,+el.dataset.bordercolor,'borderColor',el.value,archiveBusy()))return;draw();msg(`仅照片 ${records.indexOf(r)+1} 边框已改为「${BORDER_COLORS[r.borderColor].name}」。`);});
   box.querySelectorAll('[data-fontstyle]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r||!setSingleAppearance109(records,selectedPreviewRecord,r,+el.dataset.fontstyle,'fontStyle',el.value,archiveBusy()))return;draw();msg(`照片 ${r.slot+1} 文字字体已切换为「${FONT_STYLES[r.fontStyle].name}」。`);});
-  box.querySelectorAll('[data-cardmode]').forEach(sel=>sel.onchange=()=>{const i=+sel.dataset.cardmode;records[i].cardOrient=sel.value;relayout();msg('已根据该张照片的方向要求重新排版。');});
+  box.querySelectorAll('[data-cardmode]').forEach(sel=>sel.onchange=()=>{const r=recordForControl109(sel);if(!r)return;r.cardOrient=sel.value;relayout();msg('已根据该张照片的方向要求重新排版。');});
   box.querySelectorAll('[data-clear]').forEach(btn=>btn.onclick=()=>{if(recordForControl109(btn))removeCurrent110();});
-  box.querySelectorAll('[data-rotate]').forEach(sel=>sel.onchange=()=>{ const i=+sel.dataset.rotate; records[i].autoRotate=sel.value==='auto';records[i].rotate=Number(sel.value)||0; draw(); msg('已更新照片旋转角度。'); });
-  box.querySelectorAll('[data-fliph]').forEach(inp=>inp.onchange=()=>{records[+inp.dataset.fliph].flipH=inp.checked;draw();msg('已更新左右镜像。');});
-  box.querySelectorAll('[data-flipv]').forEach(inp=>inp.onchange=()=>{records[+inp.dataset.flipv].flipV=inp.checked;draw();msg('已更新上下翻转。');});
+  box.querySelectorAll('[data-rotate]').forEach(sel=>sel.onchange=()=>{ const r=recordForControl109(sel);if(!r)return;r.autoRotate=sel.value==='auto';r.rotate=Number(sel.value)||0; draw(); msg('已更新照片旋转角度。'); });
+  box.querySelectorAll('[data-fliph]').forEach(inp=>inp.onchange=()=>{const r=recordForControl109(inp);if(!r)return;r.flipH=inp.checked;draw();msg('已更新左右镜像。');});
+  box.querySelectorAll('[data-flipv]').forEach(inp=>inp.onchange=()=>{const r=recordForControl109(inp);if(!r)return;r.flipV=inp.checked;draw();msg('已更新上下翻转。');});
   box.querySelectorAll('[data-filmpreset]').forEach(el=>el.addEventListener('change',()=>{
     const r=recordForControl109(el);if(!r)return;r.filmPreset=FILM_LOOKS[el.value]?el.value:'original';draw();msg(`照片 ${r.slot+1} 已切换为「${FILM_LOOKS[r.filmPreset].name}」。`);
   }));
   box.querySelectorAll('[data-filmstrength]').forEach(el=>el.addEventListener('input',()=>{
-    const i=+el.dataset.filmstrength;records[i].filmStrength=Number(el.value);const lab=box.querySelector(`[data-filmstrengthv="${i}"]`);if(lab)lab.textContent=el.value+'%';draw();
+    const i=+el.dataset.filmstrength,r=recordForControl109(el);if(!r)return;r.filmStrength=Number(el.value);const lab=box.querySelector(`[data-filmstrengthv="${i}"]`);if(lab)lab.textContent=el.value+'%';draw();
   }));
   box.querySelectorAll('[data-filmgrain]').forEach(el=>el.addEventListener('input',()=>{
-    const i=+el.dataset.filmgrain;records[i].filmGrain=Number(el.value);const lab=box.querySelector(`[data-filmgrainv="${i}"]`);if(lab)lab.textContent=el.value+'%';draw();
+    const i=+el.dataset.filmgrain,r=recordForControl109(el);if(!r)return;r.filmGrain=Number(el.value);const lab=box.querySelector(`[data-filmgrainv="${i}"]`);if(lab)lab.textContent=el.value+'%';draw();
   }));
   box.querySelectorAll('[data-archive]').forEach(el=>el.onchange=()=>{if(archiveBusy()){el.value=records[+el.dataset.archive].archive!==false?'archive':'casual';return msg('请先完成当前操作。');}setArchive(records[+el.dataset.archive],el.value==='archive');refreshUI();});
-  box.querySelectorAll('[data-shownumber]').forEach(el=>el.onchange=()=>{const r=records[+el.dataset.shownumber];r.showNumber=r.archive!==false&&el.value!=='hide';draw();});
-  box.querySelectorAll('[data-numberreplacement]').forEach(el=>el.onchange=()=>{const r=records[+el.dataset.numberreplacement];r.numberReplacement=NUMBER_REPLACEMENTS[el.value]?el.value:'none';draw();});
+  box.querySelectorAll('[data-shownumber]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r)return;r.showNumber=r.archive!==false&&el.value!=='hide';draw();});
+  box.querySelectorAll('[data-numberreplacement]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r)return;r.numberReplacement=NUMBER_REPLACEMENTS[el.value]?el.value:'none';draw();});
   box.querySelectorAll('[data-lutid]').forEach(el=>el.onchange=()=>{const r=recordForControl109(el);if(!r)return;r.lutId=findLut(el.value)?el.value:'';clearLutCache(r);draw();msg(`照片 ${r.slot+1} 的 LUT 已更新。`);});
-  box.querySelectorAll('[data-lutstrength]').forEach(el=>el.addEventListener('input',()=>{const i=+el.dataset.lutstrength;records[i].lutStrength=Number(el.value)||0;clearLutCache(records[i]);const lab=box.querySelector(`[data-lutstrengthv="${i}"]`);if(lab)lab.textContent=el.value+'%';draw();}));
-  box.querySelectorAll('[data-zoom]').forEach(el=>el.addEventListener('input',ev=>{ const i=+ev.target.dataset.zoom; records[i].zoom=Number(ev.target.value)/100; const lab=box.querySelector(`[data-zv="${i}"]`); if(lab) lab.textContent=ev.target.value+'%'; draw(); }));
-  box.querySelectorAll('[data-dx]').forEach(el=>el.addEventListener('input',ev=>{ records[+ev.target.dataset.dx].dx=Number(ev.target.value)/100; draw(); }));
-  box.querySelectorAll('[data-dy]').forEach(el=>el.addEventListener('input',ev=>{ records[+ev.target.dataset.dy].dy=Number(ev.target.value)/100; draw(); }));
+  box.querySelectorAll('[data-lutstrength]').forEach(el=>el.addEventListener('input',()=>{const i=+el.dataset.lutstrength,r=recordForControl109(el);if(!r)return;r.lutStrength=Number(el.value)||0;clearLutCache(r);const lab=box.querySelector(`[data-lutstrengthv="${i}"]`);if(lab)lab.textContent=el.value+'%';draw();}));
+  box.querySelectorAll('[data-zoom]').forEach(el=>el.addEventListener('input',ev=>{ const i=+ev.target.dataset.zoom,r=recordForControl109(ev.target);if(!r)return;r.zoom=Number(ev.target.value)/100; const lab=box.querySelector(`[data-zv="${i}"]`); if(lab) lab.textContent=ev.target.value+'%'; draw(); }));
+  box.querySelectorAll('[data-dx]').forEach(el=>el.addEventListener('input',ev=>{ const r=recordForControl109(ev.target);if(!r)return;r.dx=Number(ev.target.value)/100; draw(); }));
+  box.querySelectorAll('[data-dy]').forEach(el=>el.addEventListener('input',ev=>{ const r=recordForControl109(ev.target);if(!r)return;r.dy=Number(ev.target.value)/100; draw(); }));
 }
 // V110: remove a photo by identity, preserving the other record objects and their settings.
 function removalPlan110(list,source){const live=list.filter(r=>r?.file),i=live.indexOf(source);if(i<0)return null;const rest=live.filter(r=>r!==source);return {rest,next:rest[Math.min(i,rest.length-1)]||null,index:i};}

@@ -43,17 +43,16 @@ function smartRows(PW,PH,gap,limit,need,margin=3.2){
    candidates.push({count,pCount,landscapeCount:count-pCount,height:e.height,rows:e.rows,mixed});
  }
  if(!candidates.length)return null;
- candidates.sort((a,b)=>b.count-a.count||a.height-b.height||b.mixed-a.mixed);
+ candidates.sort((a,b)=>b.count-a.count||a.height-b.height||a.mixed-b.mixed);
  const best=candidates[0],cards=[];
  const usedHeight=best.height,startY=(PH-usedHeight)/2;
+ const maxRowW=Math.max(...best.rows.map(r=>r.w)),blockX0=(PW-maxRowW)/2;
  let y=startY;
  for(const row of best.rows){
-   const x0=(PW-row.w)/2;let x=x0;
-   // Interleave within each row only when both types occur, keeping dense mixed arrangement.
-   let pp=row.p,ll=row.l;
-   const modes=[];
-   while(pp||ll){if(pp){modes.push('portrait');pp--;}if(ll){modes.push('landscape');ll--;}}
-   for(const mode of modes){const d=mode==='portrait'?P:L;cards.push({x,y:y+(row.h-d.h)/2,w:d.w,h:d.h,mode});x+=d.w+gap;}
+   let x=blockX0;
+   // Group same-orientation cards and align to top/left edges for straight guillotine cuts.
+   const modes=[...Array(row.p).fill('portrait'),...Array(row.l).fill('landscape')];
+   for(const mode of modes){const d=mode==='portrait'?P:L;cards.push({x,y,w:d.w,h:d.h,mode});x+=d.w+gap;}
    y+=row.h+gap;
  }
  return{cards,count:best.count,rows:best.rows.length,cols:Math.max(...best.rows.map(r=>r.total)),height:best.height};
@@ -67,9 +66,9 @@ function gridLayout(PW,PH,gap,limit,mode,margin=3.2){
   if(count<1)continue;
   const usedCols=Math.min(cols,count),usedRows=Math.ceil(count/cols);
   let cards=[];
-  const y0=(PH-(usedRows*d.h+(usedRows-1)*gap))/2;
+  const y0=(PH-(usedRows*d.h+(usedRows-1)*gap))/2,x0=(PW-(usedCols*d.w+(usedCols-1)*gap))/2;
   for(let r=0;r<usedRows;r++){
-    const n=Math.min(cols,count-r*cols),x0=(PW-(n*d.w+(n-1)*gap))/2;
+    const n=Math.min(cols,count-r*cols);
     for(let c=0;c<n;c++)cards.push({x:x0+c*(d.w+gap),y:y0+r*(d.h+gap),w:d.w,h:d.h,mode:cm});
   }
   candidates.push({cards,count,cols,rows:usedRows,score:count*100000+count*d.w*d.h});

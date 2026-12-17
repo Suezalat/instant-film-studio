@@ -5,10 +5,10 @@ function syncStartSheet(L){
  const key=$('#paperType').value;
  if($('#startSize'))$('#startSize').value=filmKey;
  for(const b of document.querySelectorAll('.startPapers button'))b.setAttribute('aria-pressed',String(key===b.dataset.paper));
- const name=key==='custom'?'自定义':key.toUpperCase();
- $('.startInfo').textContent=L?
-  name+' 纸 · 每页最多 '+L.count+' 张 · 成品 '+dimStr(film().w)+' × '+dimStr(film().h)+' mm':
-  '当前设置无法排版，请换纸或在导入后调整。';
+ const infoEl=$('.startInfo');
+ if(infoEl)infoEl.textContent=L?
+  '当前默认 '+key.toUpperCase()+' · 每页最多 '+L.count+' 张':
+  '当前设置无法排版，导入后可调整。';
  sample.hidden=!L;
  sample.replaceChildren();
  if(!L)return;
@@ -34,9 +34,31 @@ function initGuide75(){
  $('#frontImport').textContent='添加照片';
  const start=make('section','guideStart75');start.setAttribute('aria-label','开始制作');
  const preview=make('div','startPreview'),actions=make('div','startActions');
- const sample=make('div','startSample'),info=make('p','startInfo');
- sample.setAttribute('aria-hidden','true');
- info.setAttribute('aria-live','polite');
+ const stage=make('div','startStage'),sample=make('div','startSample'),tag=make('span','startProofTag','CONTACT SHEET · 1:1 PRINT');
+ sample.setAttribute('aria-hidden','true');tag.setAttribute('aria-hidden','true');
+ stage.append(sample,tag);
+ preview.append(stage);
+ const eyebrow=make('div','startEyebrow','拾光印社 · Instant Film Studio');
+ const heading=make('h2','');
+ heading.innerHTML='制作拍立得相片<span class="startEnSub">Bespoke Instant Print Studio</span>';
+ const lead=make('p','guideSteps75','本机暗房离线处理 · 胶片调色、印戳定制与直切对齐排版');
+ const perks=make('div','startPerks');
+ perks.setAttribute('aria-hidden','true');
+ for(const [cn,en] of [['隐私离线','Local Only'],['实体比例','True Scale'],['直切对齐','Easy Trim']]){
+  const pill=make('div','startPerk');
+  pill.innerHTML=`<strong>${cn}</strong><span>${en}</span>`;
+  perks.append(pill);
+ }
+ const importBtn=make('button','primary');importBtn.type='button';
+ importBtn.innerHTML='选择照片 <span class="btnEn">Select Photos</span>';
+ importBtn.onclick=()=>$('#frontImport').click();
+ const restore=make('button','minor');restore.type='button';
+ restore.innerHTML='打开项目 <span>Open</span>';
+ restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
+ const recover=make('button','minor');recover.type='button';
+ recover.innerHTML='恢复草稿 <span>Draft</span>';
+ recover.onclick=()=>go('project','#draftPanel');
+ const saved=make('div','startSaved');saved.append(restore,recover);
  const sizes=make('div','startPapers');
  sizes.setAttribute('role','group');sizes.setAttribute('aria-label','选择打印纸');
  for(const [key,label] of [['4r','4R · 6 寸'],['5r','5R · 7 寸'],['a4','A4']]){
@@ -50,18 +72,14 @@ function initGuide75(){
   };
   sizes.append(btn);
  }
- preview.append(sample,info);
- const importBtn=make('button','primary','选择照片');importBtn.type='button';importBtn.onclick=()=>$('#frontImport').click();
- const restore=make('button','minor','打开项目');restore.type='button';restore.onclick=()=>{if(!archiveBusy())$('#projectImport').click();};
- const recover=make('button','minor','恢复本机草稿');recover.type='button';recover.onclick=()=>go('project','#draftPanel');
- const saved=make('div','startSaved');saved.append(restore,recover);
  const initial=make('select','select');initial.id='startSize';
  initial.setAttribute('aria-label','新导入照片的默认成品尺寸');
  for(const [k,f] of Object.entries(FILMS))initial.add(new Option(PRINT_LABELS[k]+' · '+dimStr(f.w)+' × '+dimStr(f.h)+' mm',k));
  initial.value=filmKey;
  initial.onchange=()=>{if(!archiveBusy()&&!records.some(r=>r.file)&&Object.hasOwn(FILMS,initial.value)){filmKey=initial.value;relayout();}};
  const row=make('label','startSizeRow','默认相框');row.append(initial);
- actions.append(make('h2','','制作拍立得相片'),sizes,row,importBtn,make('p','guideSteps75','支持混合尺寸 · 照片仅在本机处理'),saved);
+ preview.append(make('p','startInfo'));
+ actions.append(eyebrow,heading,lead,sizes,row,importBtn,perks,saved);
  start.append(preview,actions);scroll.prepend(start);
  const hub=make('section','guideHub75'),title=make('h2'),desc=make('p'),grid=make('div','guideTasks75');hub.setAttribute('aria-label','常用操作');hub.append(title,desc,grid);start.after(hub);
  function jump(el){if(!el)return;for(let p=el;p&&p!==scroll;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;const d=el.querySelector(':scope>details.foldGroup,:scope>details.slotFold');if(d)d.open=true;el.scrollIntoView({block:'start',behavior:'smooth'});}

@@ -93,3 +93,23 @@ test('production matches the approved print build and preserves the existing pro
     assert.ok(entry.includes('function projectVersion('));
   }
 });
+
+test('both application shells display the approved brand and keep their existing PWA identities',()=>{
+  const brand='拾光印社 · Instant Film Studio';
+  for(const prefix of ['','offline-test/']){
+    const html=fs.readFileSync(path.join(root,prefix,'index.html'),'utf8');
+    const manifest=JSON.parse(fs.readFileSync(path.join(root,prefix,'manifest.webmanifest'),'utf8'));
+    assert.ok(manifest.name.startsWith(brand));
+    assert.equal(manifest.id,'./');
+    assert.equal(manifest.start_url,'./');
+    assert.equal(manifest.scope,'./');
+    assert.ok(html.includes('<title>'+brand+' |'));
+    assert.ok(html.includes("brand.textContent='"+brand+"'"));
+    assert.ok(html.includes("'startEyebrow','"+brand+"'"));
+    assert.ok(html.includes(brand+' · 打印预览'));
+    assert.doesNotMatch(html,/Instant Press|INSTANT PRESS|Instant Flim Studio/);
+  }
+  const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+  assert.equal(pkg.version,manifest.version);
+});

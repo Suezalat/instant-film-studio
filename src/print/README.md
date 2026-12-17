@@ -1,4 +1,4 @@
-# Instant Film Studio 实体打印版
+# 拾光印社 · Instant Film Studio 实体打印版
 
 `offline-test/index.html` 与根目录的正式版 `index.html` 由同一套打印源码构建。两个版本保留各自的服务工作线程、缓存和本机存储范围。
 
@@ -33,6 +33,10 @@ node --test --test-reporter=spec tests/*regression.cjs
 IFS_TEST_PRODUCTION=1 node --test --test-reporter=spec tests/mixed-regression.cjs tests/workspace-regression.cjs tests/finish-regression.cjs
 IFS_TEST_PRODUCTION=1 node tests/proof-mixed.cjs dist/qa/production
 ```
+
+## RC10-L 修订 8
+
+- 统一正式版和测试版的中英文品牌名称。正式版更新至 100.0.8，刷新离线应用外壳缓存，保留原有本机数据范围及入口。
 
 ## RC10-L 修订 7
 

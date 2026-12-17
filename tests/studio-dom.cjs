@@ -2,7 +2,7 @@
 // npm install --no-save --package-lock=false linkedom@0.18.15 @napi-rs/canvas@0.1.100
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const {Image,createCanvas,Path2D,DOMMatrix}=require('@napi-rs/canvas');
-const {parseHTML,HTMLElement,HTMLSelectElement,HTMLInputElement,HTMLCanvasElement}=require('linkedom/worker');
+const {parseHTML,HTMLElement,HTMLSelectElement,HTMLInputElement,HTMLCanvasElement}=require('linkedom');
 const surfaces=new WeakMap();
 Object.defineProperty(HTMLElement.prototype,"htmlFor",{get(){return this.getAttribute("for")},set(v){this.setAttribute("for",v)}});
 function canvas(node){

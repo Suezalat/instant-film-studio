@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Instant Film Studio · 实体打印",
-  "short_name": "Film Studio",
+  "name": "拾光印社 · Instant Film Studio",
+  "short_name": "拾光印社",
   "lang": "zh-CN",
   "description": "逐张设置相框尺寸、胶片风格和印戳，自动混排并按实物尺寸打印。",
   "start_url": "./",
@@ -29,5 +29,5 @@
       "purpose": "maskable"
     }
   ],
-  "version": "100.0.7"
+  "version": "100.0.8"
 }

@@ -137,10 +137,19 @@
 /* A to-scale sample appears before photos are selected. */
 .container:not(.hasPhoto76):has(#workflowScroll.empty75) .workflowShortcuts{display:none!important}
 #workflowScroll.empty75 .guideStart75{flex:none;text-align:center}
-#workflowScroll .guideStart75 .startPreview{min-width:0;--edge:min(62vw,23vh,210px)}
+#workflowScroll .guideStart75 .startPreview{min-width:0;--edge:min(60vw,22vh,220px);margin-bottom:16px}
+#workflowScroll .guideStart75 .startStage{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+ padding:18px 14px 14px;border-radius:14px;
+ background:radial-gradient(circle at 50% 42%,#2b2824 0%,#15171c 78%);
+ border:1px solid #353438;box-shadow:inset 0 1px 0 #ffffff10
+}
+#workflowScroll .guideStart75 .startProofTag{
+ font-size:10px;letter-spacing:.14em;color:#9d9589;font-weight:600
+}
 #workflowScroll .guideStart75 .startSample{
  width:calc(var(--edge) * var(--sample-w));height:calc(var(--edge) * var(--sample-h));
- position:relative;margin:0 auto 14px;background:#e0dbce;border-radius:2px;box-shadow:0 6px 20px #0006
+ position:relative;margin:0 auto;background:#e7e1d4;border-radius:5px;box-shadow:0 14px 28px #0009,0 0 0 1px #ffffff20
 }
 .startSample>i{position:absolute;background:#fffaf0;box-shadow:0 1px 3px #3124134a;overflow:hidden}
 .startSample>i::before{
@@ -169,7 +178,30 @@
  border-radius:10px;color:#d9d8d6;background:transparent;border-color:#48474a;white-space:normal
 }
 #workflowScroll .guideStart75 .startPapers button[aria-pressed=true]{background:#3b3128;color:#ffdfba;border-color:#e2b98e}
-#workflowScroll .guideStart75 .startSaved button{border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#787572}
+#workflowScroll .guideStart75 .startEyebrow{
+ display:inline-block;padding:4px 10px;margin:0 0 10px;border-radius:999px;
+ font-size:10px;letter-spacing:.14em;font-weight:650;color:#e5c6a3;
+ background:#2d261f;border:1px solid #4d3f31
+}
+#workflowScroll .guideStart75 .startEnSub{
+ display:block;margin-top:4px;font-size:12px;font-weight:500;letter-spacing:.08em;color:#a89f93;text-transform:uppercase
+}
+#workflowScroll .guideStart75 .primary .btnEn{font-size:13px;font-weight:500;opacity:.78;margin-left:6px}
+#workflowScroll .guideStart75 .startPerks{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 4px
+}
+#workflowScroll .guideStart75 .startPerk{
+ padding:8px 6px;border-radius:10px;background:#1e2026;border:1px solid #2d3038;
+ display:flex;flex-direction:column;gap:2px;text-align:center
+}
+#workflowScroll .guideStart75 .startPerk strong{font-size:12px;color:#e8dfd2;font-weight:600}
+#workflowScroll .guideStart75 .startPerk span{font-size:10px;color:#8e887f;letter-spacing:.04em}
+#workflowScroll .guideStart75 .startSaved{margin-top:12px;padding-top:12px;border-top:1px solid #2d2f36}
+#workflowScroll .guideStart75 .startSaved button{
+ border-color:#32353d;background:#1d1f25;color:#d2cbc0;font-size:13px;border-radius:10px;
+ display:flex;align-items:center;justify-content:center;gap:5px
+}
+#workflowScroll .guideStart75 .startSaved button span{font-size:11px;color:#8f8980}
 @media(min-width:760px) and (min-height:500px){
  #workflowScroll .guideStart75 .startPreview{--edge:min(32vw,42vh,310px)}
  #workflowScroll.empty75 .guideStart75 .startInfo{margin:18px 0 0;font-size:14px}

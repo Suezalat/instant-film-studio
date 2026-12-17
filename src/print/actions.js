@@ -12,8 +12,8 @@
    b.onclick=()=>{color.value=key;renderSwatches();$('#appearanceStatus').textContent=`已选择「${v.name}」，点击“应用边框颜色”即可套用到照片。`;};swatches.appendChild(b);
   }}
  renderSwatches();color.onchange=renderSwatches;
- $('#applyFrameStyleBatch').onclick=()=>{const list=scopeRecords(),key=FRAME_STYLES[frame.value]?frame.value:'classic';list.forEach(r=>r.frameStyle=key);buildSlots();draw();$('#frameStyleStatus').textContent=`已将「${FRAME_STYLES[key].name}」套用至 ${list.length} 个照片位。`;msg(`已更新 ${list.length} 个照片位的边框版式。`);};
- $('#resetFrameStyleBatch').onclick=()=>{const list=scopeRecords();list.forEach(r=>r.frameStyle='classic');frame.value='classic';buildSlots();draw();$('#frameStyleStatus').textContent=`已恢复 ${list.length} 个照片位的经典日期戳。`;msg('已恢复经典日期戳版式。');};
+ $('#applyFrameStyleBatch').onclick=()=>{if(archiveBusy())return;const list=scopeRecords(),key=FRAME_STYLES[frame.value]?frame.value:'classic';list.forEach(r=>r.frameStyle=key);buildSlots();draw();$('#frameStyleStatus').textContent=`已将「${FRAME_STYLES[key].name}」套用至 ${list.length} 个照片位。`;msg(`已更新 ${list.length} 个照片位的边框版式。`);};
+ $('#resetFrameStyleBatch').onclick=()=>{if(archiveBusy())return;const list=scopeRecords();list.forEach(r=>r.frameStyle='classic');frame.value='classic';buildSlots();draw();$('#frameStyleStatus').textContent=`已恢复 ${list.length} 个照片位的经典日期戳。`;msg('已恢复经典日期戳版式。');};
  $('#applyAppearanceBatch').onclick=()=>{if(archiveBusy())return;const list=scopeRecords(),k=BORDER_COLORS[color.value]?color.value:'white';list.forEach(r=>r.borderColor=k);buildSlots();draw();$('#appearanceStatus').textContent=`已为 ${list.length} 个照片位应用「${BORDER_COLORS[k].name}」。`;msg('已应用边框颜色，字体保持不变。');};
  $('#resetAppearanceBatch').onclick=()=>{if(archiveBusy())return;const list=scopeRecords();list.forEach(r=>r.borderColor='white');color.value='white';renderSwatches();buildSlots();draw();$('#appearanceStatus').textContent=`已将 ${list.length} 个照片位恢复为纯白边框。`;msg('已恢复默认边框颜色，字体保持不变。');};
 })();
@@ -53,21 +53,23 @@ renderFilmPresetButtons();
 $('#filmBatchStrength').addEventListener('input',()=>{$('#filmBatchStrengthValue').textContent=$('#filmBatchStrength').value+'%';});
 $('#filmBatchGrain').addEventListener('input',()=>{$('#filmBatchGrainValue').textContent=$('#filmBatchGrain').value+'%';});
 $('#applyFilmBatch').onclick=()=>{
+ if(archiveBusy())return;
  const loaded=records.filter(r=>r.file&&r.img);if(!loaded.length){msg('请先导入照片，再应用胶片效果。');return;}
  loaded.forEach(r=>{r.filmPreset=selectedFilmBatch;r.filmStrength=Number($('#filmBatchStrength').value);r.filmGrain=Number($('#filmBatchGrain').value);});
  buildSlots();draw();$('#filmBatchStatus').textContent=`已将「${FILM_LOOKS[selectedFilmBatch].name}」应用到 ${loaded.length} 张照片。`;
  msg(`已为 ${loaded.length} 张照片套用胶片效果，导出打印稿也会包含该效果。`);
 };
 $('#resetFilmBatch').onclick=()=>{
+ if(archiveBusy())return;
  const loaded=records.filter(r=>r.file&&r.img);if(!loaded.length){msg('当前没有已导入照片。');return;}
  loaded.forEach(r=>{r.filmPreset='original';r.filmStrength=75;r.filmGrain=18; r.lutId=''; r.lutStrength=100;r.adjustments=cleanGrade();});clearLutCache();buildSlots();gradeSyncControls(true);draw();
  $('#filmBatchStatus').textContent=`已还原 ${loaded.length} 张照片的原始色彩。`;
  msg(`已还原 ${loaded.length} 张照片的原图效果。`);
 };
 $('#batchLutStrength').addEventListener('input',()=>{$('#batchLutStrengthValue').textContent=$('#batchLutStrength').value+'%';});$('#batchLutStrength').addEventListener('change',refreshLutLibrary);
-$('#lutUpload').onchange=async e=>{const f=e.target.files?.[0]; if(!f) return; try{await importLutFile(f);}catch(err){$('#lutStatus').textContent='LUT 导入失败：'+err.message; msg('LUT 导入失败：'+err.message);} finally{e.target.value='';}}
-$('#applyLutBatch').onclick=()=>{const loaded=records.filter(r=>r.file&&r.img); const id=$('#batchLutSelect').value; if(!loaded.length){msg('请先导入照片。');return;} loaded.forEach(r=>{r.lutId=findLut(id)?id:''; r.lutStrength=Number($('#batchLutStrength').value);}); clearLutCache(); buildSlots(); draw(); $('#lutStatus').textContent=id&&findLut(id)?`已将 LUT「${findLut(id).name}」套用到 ${loaded.length} 张照片。`:`已清除 ${loaded.length} 张照片的 LUT。`; msg($('#lutStatus').textContent);};
-$('#clearLutBatch').onclick=()=>{const loaded=records.filter(r=>r.file&&r.img); if(!loaded.length){msg('当前没有已导入照片。');return;} loaded.forEach(r=>{r.lutId=''; r.lutStrength=100;}); clearLutCache(); buildSlots(); draw(); $('#lutStatus').textContent=`已清除 ${loaded.length} 张照片的 LUT。`; msg($('#lutStatus').textContent);};
+$('#lutUpload').onchange=async e=>{if(archiveBusy()){e.target.value='';return;}const f=e.target.files?.[0]; if(!f) return; try{await importLutFile(f);}catch(err){$('#lutStatus').textContent='LUT 导入失败：'+err.message; msg('LUT 导入失败：'+err.message);} finally{e.target.value='';}}
+$('#applyLutBatch').onclick=()=>{if(archiveBusy())return;const loaded=records.filter(r=>r.file&&r.img); const id=$('#batchLutSelect').value; if(!loaded.length){msg('请先导入照片。');return;} loaded.forEach(r=>{r.lutId=findLut(id)?id:''; r.lutStrength=Number($('#batchLutStrength').value);}); clearLutCache(); buildSlots(); draw(); $('#lutStatus').textContent=id&&findLut(id)?`已将 LUT「${findLut(id).name}」套用到 ${loaded.length} 张照片。`:`已清除 ${loaded.length} 张照片的 LUT。`; msg($('#lutStatus').textContent);};
+$('#clearLutBatch').onclick=()=>{if(archiveBusy())return;const loaded=records.filter(r=>r.file&&r.img); if(!loaded.length){msg('当前没有已导入照片。');return;} loaded.forEach(r=>{r.lutId=''; r.lutStrength=100;}); clearLutCache(); buildSlots(); draw(); $('#lutStatus').textContent=`已清除 ${loaded.length} 张照片的 LUT。`; msg($('#lutStatus').textContent);};
 function archiveBusy(){return isBatchImporting||isProjectWorking||exportInProgress;}
 function syncArchiveControls(syncBadge=true){
  $('#archiveAll').setAttribute('aria-pressed',String(archiveDefault));$('#casualAll').setAttribute('aria-pressed',String(!archiveDefault));
@@ -104,13 +106,13 @@ function batchRotate(degrees){
  buildSlots();draw();
  msg(`已更新 ${loaded.length} 张照片的旋转角度${degrees===null?'（全部恢复 0°）':`（${degrees>0?'+':''}${degrees}°）`}。`);
 }
-$('#applyCaptionBatch').onclick=()=>{if(archiveBusy())return;const mode=$('#batchCaptionMode').value,txt=$('#batchCaptionText').value.trim();const loaded=records.filter(r=>r.file);loaded.forEach(r=>{r.captionMode=mode;if(mode==='title')r.captionText=txt||'MEMORY';});buildSlots();draw();msg(`已把第二行模式套用至 ${loaded.length} 张照片。`);};
+$('#applyCaptionBatch').onclick=()=>{if(archiveBusy())return;const mode=$('#batchCaptionMode').value,txt=$('#batchCaptionText').value.trim();const loaded=records.filter(r=>r.file&&r.img);loaded.forEach(r=>{r.captionMode=mode;if(mode==='title')r.captionText=txt||'MEMORY';});buildSlots();draw();msg(`已把第二行模式套用至 ${loaded.length} 张照片。`);};
 $('#batchRotate90').onclick=()=>batchRotate(90);
 $('#batchRotate180').onclick=()=>batchRotate(180);
 $('#batchRotateMinus90').onclick=()=>batchRotate(-90);
 $('#batchRotateReset').onclick=()=>batchRotate(null);
 try{const q=JSON.parse(testStorage86.getItem('instant_film_v25_quality')||'{}');if(OUTPUT_PPIS.includes(q.ppi))$('#outputPpi').value=String(q.ppi);if(q.pdf==='jpeg')$('#pdfEncoding').value='jpeg';}catch(e){}
-function saveOutputQuality(){try{testStorage86.setItem('instant_film_v25_quality',JSON.stringify({ppi:outputPpi(),pdf:pdfEncoding()}));}catch(e){}draw();}
+function saveOutputQuality(){if(archiveBusy())return;try{testStorage86.setItem('instant_film_v25_quality',JSON.stringify({ppi:outputPpi(),pdf:pdfEncoding()}));}catch(e){}draw();}
 $('#outputPpi').onchange=saveOutputQuality;$('#pdfEncoding').onchange=saveOutputQuality;
 $('#pngBtn').onclick=exportPNG;
 $('#zipBtn').onclick=exportZIP;
@@ -118,12 +120,12 @@ $('#pdfBtn').onclick=()=>exportPDF();
 $('#printBtn').onclick=openPrintPage;
 $('#printCalibration').onclick=openCalibrationPage;
 $('#applyCalibration').onclick=applyCalibration;
-$('#resetCalibration').onclick=()=>{calibration={scale:1,dx:0,dy:0,angle:0};persistCalibration();showCalibration();draw();msg('已恢复1:1默认尺寸。');};
+$('#resetCalibration').onclick=()=>{if(exportInProgress)return;calibration={scale:1,dx:0,dy:0,angle:0};persistCalibration();showCalibration();draw();msg('已恢复1:1默认尺寸。');};
 function applyPositionOnly(){if(exportInProgress)return;const dx=Number($('#calOffsetX').value),dy=Number($('#calOffsetY').value),angle=Number($('#calAngle').value);if(!Number.isFinite(dx)||!Number.isFinite(dy)||!Number.isFinite(angle)||Math.abs(dx)>10||Math.abs(dy)>10||Math.abs(angle)>3){msg('偏移限 ±10 mm，旋转限 ±3°。');return;}Object.assign(calibration,{dx,dy,angle});persistCalibration();showCalibration();draw();}
 for(const id of ['calOffsetX','calOffsetY','calAngle'])$('#'+id).addEventListener('change',applyPositionOnly);
 $$('[data-nudge]').forEach(b=>b.onclick=()=>{if(exportInProgress)return;const [key,step]=b.dataset.nudge.split(','),lim=key==='angle'?3:10;calibration[key]=Math.max(-lim,Math.min(lim,Math.round(((calibration[key]||0)+Number(step))*10)/10));persistCalibration();showCalibration();draw();});
 $('#centerPosition').onclick=()=>{if(exportInProgress)return;Object.assign(calibration,{dx:0,dy:0,angle:0});persistCalibration();showCalibration();draw();};
-$('#showSafeGuides').onchange=draw;
+$('#showSafeGuides').onchange=()=>{if(!archiveBusy())draw();};
 for(const id of ['cutGapTarget','skewReserve','feedReserve','printerBorder'])$('#'+id).onchange=()=>{if(exportInProgress)return;const r=reserveSettings(),k={cutGapTarget:'gap',skewReserve:'angle',feedReserve:'shift',printerBorder:'border'}[id];$('#'+id).value=r[k];if(id==='cutGapTarget')relayout();else draw();};
 $('#safeMargin').onchange=()=>{if(exportInProgress)return;$('#safeMargin').value=safetyMargin();relayout();};
 $$('[data-margin]').forEach(b=>b.onclick=()=>{if(exportInProgress)return;$('#safeMargin').value=b.dataset.margin;relayout();});
@@ -163,5 +165,5 @@ $('#batchInput').addEventListener('change',async ev=>{
  await importPhotos(files);
 });
 $('#backupLedger').onclick=()=>{ downloadBlob(new Blob([JSON.stringify({schema:5, exportedAt:new Date().toISOString(), highWater:ledger.highWater, entries:ledger.entries},null,2)], {type:'application/json'}), 'instant_film_v20_number_ledger.json'); msg('编号档案 JSON 已导出。'); };
-$('#restoreLedger').addEventListener('change', async ev=>{ const file=ev.target.files?.[0]; if(!file) return; try{ const raw=JSON.parse(await file.text());if(!raw||!Array.isArray(raw.entries)||raw.entries.length>50000)throw new Error('无效档案');const entries=raw.entries.filter(x=>x&&typeof x.fingerprint==='string'&&typeof x.key==='string');if(new Set(entries.map(x=>x.key)).size!==entries.length||new Set(entries.map(x=>x.fingerprint)).size!==entries.length)throw new Error('档案含重复编号或重复照片');if(!confirm(`将用 ${entries.length} 条记录替换本地现有 ${ledger.entries.length} 条编号，确定继续？`))return;ledger={schema:5,highWater:Math.max(0,Number(raw.highWater)||0),entries}; persistLedger(); refreshHistory(); updateSequenceSummary(); msg('编号档案已导入。'); }catch(e){ msg('编号档案导入失败：'+e.message); } });
-$('#clearLedger').onclick=()=>{ if(!confirm(`这会清空本浏览器保存的全部历史编号数据（当前共 ${ledger.entries.length} 条），且会把自动编号起点重置。此操作不可撤销，确定继续？`)) return; ledger={schema:5,highWater:0,entries:[]}; persistLedger(); records.forEach((r,i)=>{ if(r.file&&r.archive!==false) r.number=displayKey(i+1);else if(r.archive===false)r.number=''; }); refreshHistory(); updateSequenceSummary(); draw(); buildSlots(); msg('历史编号数据已清空，自动编号已重置。'); };
+$('#restoreLedger').addEventListener('change', async ev=>{ if(archiveBusy()){ev.target.value='';return;} const file=ev.target.files?.[0]; if(!file) return; try{ const raw=JSON.parse(await file.text());if(!raw||!Array.isArray(raw.entries)||raw.entries.length>50000)throw new Error('无效档案');const entries=raw.entries.filter(x=>x&&typeof x.fingerprint==='string'&&typeof x.key==='string');if(new Set(entries.map(x=>x.key)).size!==entries.length||new Set(entries.map(x=>x.fingerprint)).size!==entries.length)throw new Error('档案含重复编号或重复照片');if(!confirm(`将用 ${entries.length} 条记录替换本地现有 ${ledger.entries.length} 条编号，确定继续？`))return;ledger={schema:5,highWater:Math.max(0,Number(raw.highWater)||0),entries}; persistLedger(); refreshHistory(); updateSequenceSummary(); msg('编号档案已导入。'); }catch(e){ msg('编号档案导入失败：'+e.message); } });
+$('#clearLedger').onclick=()=>{ if(archiveBusy())return; if(!confirm(`这会清空本浏览器保存的全部历史编号数据（当前共 ${ledger.entries.length} 条），且会把自动编号起点重置。此操作不可撤销，确定继续？`)) return; ledger={schema:5,highWater:0,entries:[]}; persistLedger(); records.forEach((r,i)=>{ if(r.file&&r.archive!==false) r.number=displayKey(i+1);else if(r.archive===false)r.number=''; }); refreshHistory(); updateSequenceSummary(); draw(); buildSlots(); msg('历史编号数据已清空，自动编号已重置。'); };
