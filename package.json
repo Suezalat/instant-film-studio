@@ -1,0 +1,12 @@
+{
+  "name": "instant-press",
+  "version": "100.0.7",
+  "private": true,
+  "engines": {"node": "24.x"},
+  "scripts": {
+    "check:build": "node scripts/build-print.cjs --check && node scripts/build-release.cjs --check",
+    "test": "node --test --test-reporter=spec tests/*regression.cjs",
+    "test:production": "IFS_TEST_PRODUCTION=1 node --test --test-reporter=spec tests/mixed-regression.cjs tests/workspace-regression.cjs tests/finish-regression.cjs"
+  },
+  "devDependencies": {"@napi-rs/canvas": "0.1.100", "linkedom": "0.18.15"}
+}

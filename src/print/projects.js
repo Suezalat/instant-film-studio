@@ -106,7 +106,7 @@ async function exportProject(full){if(isProjectWorking||exportInProgress||isBatc
  }catch(e){$('#projectStatus').textContent='项目保存失败：'+e.message;msg('项目保存失败：'+e.message);}finally{isProjectWorking=false;saveBtn.disabled=false;}
 }
 function readProjectZip(buf){const bytes=new Uint8Array(buf),dv=new DataView(buf),entries=new Map(),decoder=new TextDecoder();let p=0;
- if(bytes.length<22||dv.getUint32(0,true)!==0x04034b50)throw new Error('不是有效的 Instant Film Studio 项目包。');
+ if(bytes.length<22||dv.getUint32(0,true)!==0x04034b50)throw new Error('不是有效的拾光印社项目包。');
  while(p+4<=bytes.length){const sig=dv.getUint32(p,true);if(sig===0x02014b50||sig===0x06054b50)break;if(sig!==0x04034b50)throw new Error('项目ZIP结构损坏。');
   if(p+30>bytes.length)throw new Error('ZIP头部不完整。');
   const flags=dv.getUint16(p+6,true),method=dv.getUint16(p+8,true),crc=dv.getUint32(p+14,true),compressed=dv.getUint32(p+18,true),uncompressed=dv.getUint32(p+22,true),nameLen=dv.getUint16(p+26,true),extra=dv.getUint16(p+28,true);
@@ -174,7 +174,8 @@ async function importProject(file){if(isProjectWorking||exportInProgress||isBatc
   // Merge job log by identifier. The existing log is not overwritten.
   if(Array.isArray(manifest.printJobs)){
    const ids=new Set(printJobs.map(j=>j.id));for(const j of manifest.printJobs.slice(0,400))if(j?.id&&!ids.has(j.id)){printJobs.push(j);ids.add(j.id);}
-   printJobs=printJobs.slice(-400);persistPrintJobs();
+   printJobs.sort((a,b)=>(Date.parse(b?.createdAt)||0)-(Date.parse(a?.createdAt)||0));
+   printJobs=printJobs.slice(0,400);persistPrintJobs();
   }
   let merged=0,conflicts=0;
   if($('#mergeProjectLedger').checked&&Array.isArray(manifest.ledger?.entries)){

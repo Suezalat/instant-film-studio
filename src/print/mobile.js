@@ -149,7 +149,7 @@ function initPrintFirst92(){
  .container[data-print-only92][data-layout91=desktop].hasPhoto76{grid-template-columns:74px 108px minmax(0,1fr) clamp(320px,27vw,440px)}
  @media(min-width:760px) and (min-height:500px){
  .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,1fr);gap:12px 36px;align-items:center;max-width:900px;padding:clamp(28px,5vw,64px)}
- .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{font-size:clamp(24px,2.4vw,34px);margin:0 0 20px}
+ .container[data-print-only92]:not(.hasPhoto76) .guideStart75 h2{font-size:clamp(22px,2.2vw,30px);margin:0 0 10px}
  }
  @media(max-height:499px){.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75{justify-content:flex-start}.container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{margin:0 auto!important}}
  `;
@@ -282,10 +282,10 @@ function initMobilePreview108(){
  .container[data-layout91]:not(.hasPhoto76) #pinnedPreview .releaseBrand{font-size:15px}
  .container[data-layout91]:not(.hasPhoto76) #pinnedPreview #workflowCount{display:none}
  .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{
-  border-color:#403e3a;background:linear-gradient(150deg,#252423,#191b20 68%);border-radius:18px
+  padding:26px 20px 20px;border-color:#38383d;background:radial-gradient(circle at 50% 0%,#2d2925 0%,#1a1c21 58%);border-radius:20px;box-shadow:0 18px 44px #0006
  }
  .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75 .primary{
-  font-size:16px;min-height:52px;background:#e6c5a1;color:#241d16;border-color:#e6c5a1
+  font-size:16px;font-weight:650;min-height:52px;border-radius:12px;background:#e8c7a3;color:#221b14;border-color:#e8c7a3;box-shadow:0 6px 18px #e8c7a329
  }
  @media(max-width:759px){
   .container[data-layout91]:not(.hasPhoto76) #workflowScroll.empty75 .guideStart75{text-align:center}
