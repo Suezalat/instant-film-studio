@@ -3,9 +3,9 @@
 <html lang="zh-CN" data-pwa="yes">
 <head>
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.7"/>
+<meta name="ifs-release" content="v100.0.8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>拾光印社 · Instant Press | 实体打印 100.0.7</title>
+<title>拾光印社 · Instant Film Studio | 实体打印 100.0.8</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -377,7 +377,7 @@
 <body>
 <div class="container">
 <div class="eyebrow">INSTANT FILM STUDIO / AUTO FILL LAYOUT</div>
-<div class="title">拾光印社 · Instant Press</div>
+<div class="title">拾光印社 · Instant Film Studio</div>
 <p class="lead">选照片、选胶片风格、写下回忆，快速制作可收藏或赠送的纪念照片。支持纪念印戳、LUT、600 PPI 默认高清输出和安全裁切。照片在本机处理。</p>
 <div class="appBar" aria-label="应用状态"><span id="appState" role="status">正在检查应用环境…</span><button id="appInstall" class="minor" type="button">安装说明</button><button id="appUpdate" class="minor" type="button" hidden>检查更新</button><button id="appActivate" class="minor" type="button" hidden>应用新版</button></div>
 <div class="appHelp" id="appHelp" hidden><strong>添加到主屏幕</strong><p>iPhone：使用 Safari 打开 HTTPS 版，点击分享 → 添加到主屏幕 → 打开为 Web App（如有该选项）→ 添加。Android / 桌面：使用浏览器的安装应用菜单。</p><p>首次联网访问，等待离线就绪，再尝试断网打开。缓存可能被系统清理。照片只在本机处理；关闭应用前请保存完整项目，原图与编辑进度不会自动保存。</p><p>本地 HTML 与不同网址的浏览器存储相互独立；迁移时请先导出旧项目、编号历史和原始 LUT/贴纸文件。</p></div>
@@ -2217,7 +2217,7 @@ async function exportZIP(){
    encoded=checkEncodedBudget98(encoded,arr.byteLength);files.push({name:`sheet_${String(index+1).padStart(3,'0')}_${exportPpi}ppi.png`,data:arr});
    msg(`正在生成批量PNG：${index+1} / ${pages} 页`);
   }
-  const note=`拾光印社 (Instant Press)\nPaper: ${dimStr(L.PW)} x ${dimStr(L.PH)} mm\nResolution: ${exportPpi} PPI\nSheets: ${pages}\nCalibration scale: ${(calibration.scale*100).toFixed(3)}%\nCalibration offset X,Y: ${calibration.dx}, ${calibration.dy}\nRotation: ${calibration.angle||0} deg\nPrint at 100% actual size. Disable fit-to-page and borderless enlargement.\n`;
+  const note=`拾光印社 (Instant Film Studio)\nPaper: ${dimStr(L.PW)} x ${dimStr(L.PH)} mm\nResolution: ${exportPpi} PPI\nSheets: ${pages}\nCalibration scale: ${(calibration.scale*100).toFixed(3)}%\nCalibration offset X,Y: ${calibration.dx}, ${calibration.dy}\nRotation: ${calibration.angle||0} deg\nPrint at 100% actual size. Disable fit-to-page and borderless enlargement.\n`;
   files.push({name:'README.txt',data:te.encode(note)});
   downloadBlob(zipUncompressed(files),printName(`${pages}_pages_${exportPpi}ppi`,'zip'));
   registerBatch();recordPrintJob('ZIP整批PNG');msg(`整批 ${pages} 页PNG已打包为ZIP。`);
@@ -2276,7 +2276,7 @@ async function openPrintPage(){
   await prepareFonts72(records);const L=currentLayout,pgs=[],indices=occupiedPageIndices96();let encoded=0;
   for(const [index,pg] of indices.entries()){const blob=await pageBlob(pg);encoded=checkEncodedBudget98(encoded,blob.size);if(win.closed)throw new Error('打印窗口已关闭');pgs.push(win.URL.createObjectURL(blob));msg(`正在准备打印：${index+1}/${indices.length} 页`);}
   const wIn=(L.PW/25.4).toFixed(6),hIn=(L.PH/25.4).toFixed(6);
-  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>拾光印社 · Instant Press · 打印预览</title><style>@page{size:${wIn}in ${hIn}in;margin:0}html,body{margin:0;padding:0;background:#fff}.sheet{width:${L.PW}mm;height:${L.PH}mm;page-break-after:always;break-after:page;overflow:hidden}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet img{display:block;width:100%;height:100%;object-fit:contain} @media screen{.sheet{box-shadow:0 0 10px #777;margin:14px auto}}</style></head><body>${pgs.map(src=>`<div class="sheet"><img src="${src}" /></div>`).join('')}<script>Promise.all(Array.from(document.images).map(i=>i.decode())).then(()=>setTimeout(()=>window.print(),300)).catch(()=>{const p=document.createElement('p');p.textContent='打印图片未能完整加载，已停止自动打印，请关闭此页并重新输出。';document.body.prepend(p);});window.addEventListener('pagehide',()=>{for(const i of document.images)try{URL.revokeObjectURL(i.src);}catch(_){}});<\/script>
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>拾光印社 · Instant Film Studio · 打印预览</title><style>@page{size:${wIn}in ${hIn}in;margin:0}html,body{margin:0;padding:0;background:#fff}.sheet{width:${L.PW}mm;height:${L.PH}mm;page-break-after:always;break-after:page;overflow:hidden}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet img{display:block;width:100%;height:100%;object-fit:contain} @media screen{.sheet{box-shadow:0 0 10px #777;margin:14px auto}}</style></head><body>${pgs.map(src=>`<div class="sheet"><img src="${src}" /></div>`).join('')}<script>Promise.all(Array.from(document.images).map(i=>i.decode())).then(()=>setTimeout(()=>window.print(),300)).catch(()=>{const p=document.createElement('p');p.textContent='打印图片未能完整加载，已停止自动打印，请关闭此页并重新输出。';document.body.prepend(p);});window.addEventListener('pagehide',()=>{for(const i of document.images)try{URL.revokeObjectURL(i.src);}catch(_){}});<\/script>
 </body></html>`);
   win.document.close(); registerBatch();recordPrintJob('打开打印对话框');msg(`已打开 ${pgs.length} 页打印页；请在打印设置中选择实际尺寸、关闭缩放。`);
  }catch(e){for(const u of pgs)try{win.URL.revokeObjectURL(u);}catch(_){}win.close();reportExportError(e);}finally{finishBatchExport();}
@@ -2837,7 +2837,7 @@ function initReleaseSources85(){
  const bar=$('#appState')?.closest('.appBar');if(!bar)return;
  const panel=document.createElement('div');panel.className='appHelp';panel.id='releaseSources85';panel.hidden=true;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='minor';toggle.textContent='离线与字体';toggle.setAttribute('aria-expanded','false');bar.append(toggle);bar.after(panel);
- const title=document.createElement('strong');title.textContent='拾光印社 · Instant Press 100.0.7 · 离线使用';
+ const title=document.createElement('strong');title.textContent='拾光印社 · Instant Film Studio 100.0.8 · 离线使用';
  const info=document.createElement('p');info.textContent='只从当前站点获取应用与更新。照片、EXIF、印戳搜索、滤镜、LUT 和导出均在本机。正式版和试用页的本机草稿独立，可通过完整项目转移。地标库为内置资料，不提供在线逆地理编码。';
  const test=document.createElement('button');test.className='minor';test.type='button';test.textContent='测试实际网络下载（绕过离线缓存）';
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
@@ -3021,8 +3021,8 @@ initWorkflow46();
 // Release identity and focused tool navigation. No changes to image or print rendering.
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
- const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 · Instant Press';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 · Instant Press · 版本 100.0.7 · 实体打印 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 · Instant Film Studio';brand.classList.add('releaseBrand');
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 · Instant Film Studio · 版本 100.0.8 · 实体打印 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -3523,7 +3523,7 @@ function initGuide75(){
  sample.setAttribute('aria-hidden','true');tag.setAttribute('aria-hidden','true');
  stage.append(sample,tag);
  preview.append(stage);
- const eyebrow=make('div','startEyebrow','INSTANT PRESS · 拾光印社');
+ const eyebrow=make('div','startEyebrow','拾光印社 · Instant Film Studio');
  const heading=make('h2','');
  heading.innerHTML='制作拍立得相片<span class="startEnSub">Bespoke Instant Print Studio</span>';
  const lead=make('p','guideSteps75','本机暗房离线处理 · 胶片调色、印戳定制与直切对齐排版');

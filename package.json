@@ -1,6 +1,6 @@
 {
-  "name": "instant-press",
-  "version": "100.0.7",
+  "name": "instant-film-studio",
+  "version": "100.0.8",
   "private": true,
   "engines": {"node": "24.x"},
   "scripts": {

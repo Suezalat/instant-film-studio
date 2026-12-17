@@ -38,7 +38,7 @@ function initGuide75(){
  sample.setAttribute('aria-hidden','true');tag.setAttribute('aria-hidden','true');
  stage.append(sample,tag);
  preview.append(stage);
- const eyebrow=make('div','startEyebrow','INSTANT PRESS · 拾光印社');
+ const eyebrow=make('div','startEyebrow','拾光印社 · Instant Film Studio');
  const heading=make('h2','');
  heading.innerHTML='制作拍立得相片<span class="startEnSub">Bespoke Instant Print Studio</span>';
  const lead=make('p','guideSteps75','本机暗房离线处理 · 胶片调色、印戳定制与直切对齐排版');

@@ -6,7 +6,7 @@ const {execFileSync}=require('node:child_process');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
 execFileSync(process.execPath,[path.join(__dirname,'build-print.cjs'),'--check'],{cwd:root});
-const version='100.0.7';
+const version='100.0.8';
 const preview=read('offline-test/index.html');
 const channel=preview.match(/<meta name="ifs-release" content="(v100-rc10-l\.0\.(\d+))"/);
 if(!channel)throw Error('Unknown preview release');
@@ -18,7 +18,7 @@ function apply(source,edits){
  return source;
 }
 const manifest=JSON.parse(read('manifest.webmanifest'));
-manifest.name='拾光印社 · Instant Press';
+manifest.name='拾光印社 · Instant Film Studio';
 manifest.short_name='拾光印社';
 manifest.description='逐张设置相框尺寸、胶片风格和印戳，自动混排并按实物尺寸打印。';
 manifest.version=version;
@@ -31,7 +31,7 @@ const html=apply(preview,[
  ['IFS_OFFLINE_TEST_','IFS_'],
  ['测试版独立本机字体库','本机字体库'],
  ['离线测试与字体','离线与字体'],
- ['V100-RC10-L · GitHub 直连离线测试','拾光印社 · Instant Press '+version+' · 离线使用'],
+ ['V100-RC10-L · GitHub 直连离线测试','拾光印社 · Instant Film Studio '+version+' · 离线使用'],
  ['只从当前 GitHub Pages 站点','只从当前站点'],
  ['首次通过 GitHub Pages 联网访问','首次联网访问'],
  ['滤镜、LUT、贴纸和导出','滤镜、LUT 和导出'],
