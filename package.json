@@ -1,6 +1,6 @@
 {
   "name": "instant-film-studio",
-  "version": "100.0.8",
+  "version": "100.0.9",
   "private": true,
   "engines": {"node": "24.x"},
   "scripts": {

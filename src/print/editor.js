@@ -9,6 +9,158 @@ function revealThumbnail(strip,button){
   track.scrollLeft+=a.left-b.left-(b.width-a.width)/2;
  }
 }
+// Reorder only on drop. A short swipe keeps native scrolling on touch screens.
+function enableThumbSorting(strip){
+ let drag=null;
+ const vertical=()=>strip.classList.contains('vertical91');
+ const ready=()=>!archiveBusy()&&!strip.classList.contains('multi82')&&
+  $('#workflowScroll').dataset.tool76!=='copy'&&!records.some(r=>r.file&&!r.img);
+ function commit(button,to,keyboard=false){
+  if(!ready()||!strip.contains(button))return;
+  const track=button.parentElement,from=Array.from(track.children).indexOf(button);
+  if(from===to||to<0||to>=track.children.length)return;
+  const r=button._record76,left=track.scrollLeft,top=track.scrollTop;
+  if(records.filter(item=>item.file)[from]!==r)return;
+  moveRecord(from,to);
+  const next=strip.querySelector('.thumbTrack'),moved=next.children[to];
+  if(moved?._record76!==r)return;
+  next.scrollLeft=left;next.scrollTop=top;
+  if(keyboard)moved.focus({preventScroll:true});
+  revealThumbnail(strip,moved);
+ }
+ function clearMark(d){
+  d.mark?.classList.remove('insertBefore','insertAfter');
+  d.mark=null;
+ }
+ function finish(drop=false){
+  const d=drag;if(!d)return;
+  drag=null;
+  clearTimeout(d.timer);
+  if(d.raf)cancelAnimationFrame(d.raf);
+  if(!d.ghost)return;
+  clearMark(d);d.ghost.remove();d.button.classList.remove('sortingThumb');
+  if(drop&&d.axis===vertical())commit(d.button,d.to);
+ }
+ function render(){
+  const d=drag;
+  if(!d?.ghost)return;
+  d.raf=0;
+  if(!strip.contains(d.button)||!ready()||vertical()!==d.axis)return finish();
+  const {track,axis,x,y}=d,box=track.getBoundingClientRect();
+  const pos=axis?y:x,start=axis?box.top:box.left,end=axis?box.bottom:box.right;
+  // Keep the insertion line visible, even under a fingertip.
+  const offset=axis?'translate(20%,-50%)':box.top>90?'translate(-50%,-130%)':'translate(-50%,30%)';
+  d.ghost.style.transform='translate('+x+'px,'+y+'px) '+offset;
+  clearMark(d);d.to=d.from;
+  // Outside the track (including Add and Remove) releases without a move.
+  if(x<box.left-12||x>box.right+12||y<box.top-12||y>box.bottom+12||pos<start||pos>end)return;
+  const edge=Math.min(32,(end-start)/5);
+  const speed=pos<start+edge?-8:pos>end-edge?8:0;
+  if(speed&&d.moved){
+   const key=axis?'scrollTop':'scrollLeft',before=track[key];
+   track[key]+=speed;
+   if(track[key]!==before)d.raf=requestAnimationFrame(render);
+  }
+  // Midpoints define insertion slots, excluding the lifted photo.
+  let to=0;
+  for(const b of track.children){
+   if(b===d.button)continue;
+   const a=b.getBoundingClientRect();
+   const mid=axis?a.top+a.height/2:a.left+a.width/2;
+   if(pos<mid||(pos===mid&&to<d.from))break;
+   to++;
+  }
+  d.to=to;
+  if(to!==d.from){
+   d.mark=track.children[to];
+   d.mark.classList.add(to<d.from?'insertBefore':'insertAfter');
+  }
+ }
+ function lift(){
+  const d=drag;
+  if(!d||!ready()||!strip.contains(d.button))return finish();
+  const img=d.button.querySelector('img').cloneNode();
+  img.className='floatingThumb';img.setAttribute('aria-hidden','true');
+  img.style.width=d.button.getBoundingClientRect().width+'px';
+  document.body.append(img);d.ghost=img;
+  d.button.classList.add('sortingThumb');
+  render();
+ }
+ function begin(e,p,touch){
+  finish();
+  const button=e.target.closest('.photoThumb76'),track=button?.parentElement;
+  if(!button||!ready()||track.children.length<2)return;
+  const from=Array.from(track.children).indexOf(button);
+  drag={button,track,from,to:from,axis:vertical(),touch,id:touch?p.identifier:p.pointerId,
+   x:p.clientX,y:p.clientY,startX:p.clientX,startY:p.clientY};
+  if(touch)drag.timer=setTimeout(lift,320);
+  else button.setPointerCapture?.(p.pointerId);
+ }
+ function move(p){
+  const d=drag;
+  d.x=p.clientX;d.y=p.clientY;
+  if(!d.moved&&Math.hypot(d.x-d.startX,d.y-d.startY)>=(d.touch?8:5))d.moved=true;
+  if(!d.ghost){
+   if(!d.moved)return;
+   if(d.touch)return finish();
+   lift();
+  }else if(!d.raf)render();
+ }
+ function drop(p){
+  if(drag.ghost){
+   if(drag.raf)cancelAnimationFrame(drag.raf);
+   drag.x=p.clientX;drag.y=p.clientY;render();
+  }
+  finish(!!drag?.moved);
+ }
+ let blockClick=false;
+ strip.addEventListener('pointerdown',e=>{
+  blockClick=false;
+  if(e.pointerType!=='touch'&&e.button===0&&e.isPrimary!==false)begin(e,e,false);
+ });
+ strip.addEventListener('pointermove',e=>{
+  if(drag&&!drag.touch&&e.pointerId===drag.id){
+   move(e);if(drag?.ghost)blockClick=true;
+  }
+ });
+ strip.addEventListener('pointerup',e=>{
+  if(drag&&!drag.touch&&e.pointerId===drag.id)drop(e);
+ });
+ for(const type of ['pointercancel','lostpointercapture'])strip.addEventListener(type,e=>{
+  if(drag&&!drag.touch&&e.pointerId===drag.id)finish();
+ });
+ strip.addEventListener('click',e=>{
+  if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}
+ },true);
+ strip.addEventListener('touchstart',e=>{
+  if(e.touches.length===1)begin(e,e.touches[0],true);else finish();
+ },{passive:true});
+ strip.addEventListener('touchmove',e=>{
+  if(!drag?.touch)return;
+  if(e.touches.length!==1||e.touches[0].identifier!==drag.id)return finish();
+  if(drag.ghost){
+   if(!e.cancelable)return finish();
+   e.preventDefault();
+  }
+  move(e.touches[0]);
+ },{passive:false});
+ strip.addEventListener('touchend',e=>{
+  if(!drag?.touch)return;
+  if(drag.ghost)e.preventDefault();
+  const p=e.changedTouches[0];
+  if(p.identifier===drag.id)drop(p);else finish();
+ },{passive:false});
+ strip.addEventListener('touchcancel',()=>finish());
+ strip.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault();});
+ window.addEventListener('blur',()=>finish());
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')finish();});
+ strip.addEventListener('keydown',e=>{
+  const b=e.target.closest('.photoThumb76');
+  if(!b||drag||!e.altKey||!ready())return;
+  const step={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];
+  if(step){e.preventDefault();commit(b,Array.from(b.parentElement.children).indexOf(b)+step,true);}
+ });
+}
 function initCanvasEditor76(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),root=$('.container'),bar=head?.querySelector('.workflowBar');
  if(!head||!scroll||!nav||!root||!bar)return;
@@ -19,7 +171,7 @@ function initCanvasEditor76(){
  const btn=(name,cls,fn)=>{const n=create('button',cls,name);n.type='button';n.onclick=fn;return n;};
  const top=create('div','canvasActions76'),save=btn('排版打印','primary canvasSave76',()=>open(active==='output'?'idle':'output')),undo=btn('撤销','minor',()=>travelPrint82(false)),redo=btn('重做','minor',()=>travelPrint82(true));
  top.append(undo,redo,save);bar.append(top);
- const strip=create('div','photoStrip76');strip.setAttribute('aria-label','照片缩略图，左右滑动切换');strip.setAttribute('role','group');head.append(strip);
+ const strip=create('div','photoStrip76');strip.setAttribute('aria-label','照片栏，拖动或长按排序，也可按 Alt 加方向键移动');strip.setAttribute('role','group');head.append(strip);enableThumbSorting(strip);
  const dock=create('nav','canvasDock76');dock.setAttribute('aria-label','照片编辑工具');root.insertBefore(dock,nav);
  const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor closeTool',()=>open('idle'));
  context.append(contextName,scope,close);scroll.prepend(context);
@@ -85,6 +237,7 @@ function initCanvasEditor76(){
      if(!compactUI104())requestAnimationFrame(openGroups);
     });
     button._record76=r;
+    button.title='拖动排序 · 触屏长按后拖动 · Alt + 方向键移动';
     button.setAttribute('aria-label','选择第 '+(i+1)+' 张照片');
     const image=create('img');
     image.src=thumbnail(r);

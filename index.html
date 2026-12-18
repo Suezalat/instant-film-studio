@@ -3,9 +3,9 @@
 <html lang="zh-CN" data-pwa="yes">
 <head>
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.8"/>
+<meta name="ifs-release" content="v100.0.9"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>拾光印社 · Instant Film Studio | 实体打印 100.0.8</title>
+<title>拾光印社 · Instant Film Studio | 实体打印 100.0.9</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -139,11 +139,23 @@
 #frameEditor110 #filmButtons b{font-size:14px}
 #frameEditor110 #filmButtons small{font-size:11px;white-space:nowrap;color:#d0cbc6}
 #workflowScroll #frameEditor110 #filmMeta{font-size:12px;line-height:1.5;color:#c1c1c2}
-#pinnedPreview .photoThumb76 .thumbSize{
+.photoStrip76:not(.multi82) .photoThumb76{cursor:grab}
+.photoStrip76 .photoThumb76,.photoStrip76 .photoThumb76 *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.photoStrip76 .photoThumb76.sortingThumb{opacity:.38;cursor:grabbing}
+.floatingThumb{position:fixed;left:0;top:0;aspect-ratio:1;object-fit:cover;z-index:10000;pointer-events:none;
+ border:2px solid #ffd4a5;border-radius:8px;box-shadow:0 5px 16px #000b;opacity:.84}
+.photoStrip76 .photoThumb76:is(.insertBefore,.insertAfter)::before{
+ content:"";position:absolute;inset:0;z-index:1;border:0 solid #ffd4a5;border-radius:3px;pointer-events:none
+}
+.photoStrip76:not(.vertical91) .photoThumb76.insertBefore::before{border-left-width:4px}
+.photoStrip76:not(.vertical91) .photoThumb76.insertAfter::before{border-right-width:4px}
+.photoStrip76.vertical91 .photoThumb76.insertBefore::before{border-top-width:4px}
+.photoStrip76.vertical91 .photoThumb76.insertAfter::before{border-bottom-width:4px}
+.photoStrip76 .photoThumb76 .thumbSize{
  position:absolute;bottom:2px;left:2px;right:2px;text-align:center;line-height:1.35;
  background:#121212df;border-radius:3px;font-weight:600;font-size:10px;color:white
 }
-#pinnedPreview .photoThumb76 .thumbIndex76{bottom:auto;top:2px;right:auto;left:2px}
+.photoStrip76 .photoThumb76 .thumbIndex76{bottom:auto;top:2px;right:auto;left:2px}
 #physicalOutput #paperChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,100%),1fr));gap:5px;margin-bottom:8px}
 #physicalOutput #paperChoices #saveSheet{grid-column:1/-1;color:#ffe2be;background:#453629;border-color:#d6ae8b;font-size:13px}
 #physicalOutput #paperChoices p{grid-column:1/-1;color:#c2c3c3;font-size:12px;line-height:1.6;margin:0 0 4px}
@@ -489,7 +501,7 @@
 <div><label class="fieldlabel" for="sortDirection">方向</label><select class="select" id="sortDirection"><option value="asc">升序</option><option value="desc">降序</option></select></div>
 </div>
 <div class="miniBtns" style="margin-top:9px"><button type="button" class="minor" id="sortPhotos">按规则重新排序</button><button type="button" class="minor" id="reversePhotos">反转当前顺序</button></div>
-<p class="projectNotice">下方缩略图支持电脑拖动排序；手机可用 ↑ ↓ 调整。排序不会修改每张照片的裁切位置或滤镜。</p>
+<p class="projectNotice">照片栏可直接拖动排序，手机长按后拖动。也可用下方 ↑ ↓ 调整。排序不会修改每张照片的裁切位置或滤镜。</p>
 <div class="projectList" id="projectOrderList" aria-label="照片排序列表"><p class="projectNotice">尚未导入照片。</p></div>
 <div class="rule"></div>
 <div class="itemHead"><strong>重复照片检查</strong><span class="smallTag">DUPLICATES</span></div>
@@ -2346,7 +2358,12 @@ function compactAndOrder(arr){
  ensureRecords(keep);pageIndex=Math.min(pageIndex,getPageCount()-1);refreshUI();
 }
 function moveRecord(from,to){const list=records.filter(r=>r.file);if(from===to||from<0||to<0||from>=list.length||to>=list.length)return;
- const [item]=list.splice(from,1);list.splice(to,0,item);compactAndOrder(list);msg(`已将 ${item.file.name} 移至第 ${to+1} 位。`);
+ if(archiveBusy())return;
+ const before=currentLayout?occupiedPageIndices96().length:0;
+ const [item]=list.splice(from,1);list.splice(to,0,item);compactAndOrder(list);
+ const after=currentLayout?occupiedPageIndices96().length:0;
+ const paper=after?(before&&before!==after?` · 用纸 ${before} → ${after} 张`:` · 用纸 ${after} 张`):' · 请调整相纸设置';
+ msg(`第 ${from+1} 张移至第 ${to+1} 位`+paper);
 }
 let dragRecordIndex=-1;
 function refreshProjectGallery(){lastDupScan=null;renderDuplicates();const box=$('#projectOrderList');if(!box)return;box.replaceChildren();const items=records.filter(r=>r.file);
@@ -2837,7 +2854,7 @@ function initReleaseSources85(){
  const bar=$('#appState')?.closest('.appBar');if(!bar)return;
  const panel=document.createElement('div');panel.className='appHelp';panel.id='releaseSources85';panel.hidden=true;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='minor';toggle.textContent='离线与字体';toggle.setAttribute('aria-expanded','false');bar.append(toggle);bar.after(panel);
- const title=document.createElement('strong');title.textContent='拾光印社 · Instant Film Studio 100.0.8 · 离线使用';
+ const title=document.createElement('strong');title.textContent='拾光印社 · Instant Film Studio 100.0.9 · 离线使用';
  const info=document.createElement('p');info.textContent='只从当前站点获取应用与更新。照片、EXIF、印戳搜索、滤镜、LUT 和导出均在本机。正式版和试用页的本机草稿独立，可通过完整项目转移。地标库为内置资料，不提供在线逆地理编码。';
  const test=document.createElement('button');test.className='minor';test.type='button';test.textContent='测试实际网络下载（绕过离线缓存）';
  const status=document.createElement('pre');status.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace';status.setAttribute('role','status');
@@ -3022,7 +3039,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 · Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 · Instant Film Studio · 版本 100.0.8 · 实体打印 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 · Instant Film Studio · 版本 100.0.9 · 实体打印 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -3817,6 +3834,158 @@ function revealThumbnail(strip,button){
   track.scrollLeft+=a.left-b.left-(b.width-a.width)/2;
  }
 }
+// Reorder only on drop. A short swipe keeps native scrolling on touch screens.
+function enableThumbSorting(strip){
+ let drag=null;
+ const vertical=()=>strip.classList.contains('vertical91');
+ const ready=()=>!archiveBusy()&&!strip.classList.contains('multi82')&&
+  $('#workflowScroll').dataset.tool76!=='copy'&&!records.some(r=>r.file&&!r.img);
+ function commit(button,to,keyboard=false){
+  if(!ready()||!strip.contains(button))return;
+  const track=button.parentElement,from=Array.from(track.children).indexOf(button);
+  if(from===to||to<0||to>=track.children.length)return;
+  const r=button._record76,left=track.scrollLeft,top=track.scrollTop;
+  if(records.filter(item=>item.file)[from]!==r)return;
+  moveRecord(from,to);
+  const next=strip.querySelector('.thumbTrack'),moved=next.children[to];
+  if(moved?._record76!==r)return;
+  next.scrollLeft=left;next.scrollTop=top;
+  if(keyboard)moved.focus({preventScroll:true});
+  revealThumbnail(strip,moved);
+ }
+ function clearMark(d){
+  d.mark?.classList.remove('insertBefore','insertAfter');
+  d.mark=null;
+ }
+ function finish(drop=false){
+  const d=drag;if(!d)return;
+  drag=null;
+  clearTimeout(d.timer);
+  if(d.raf)cancelAnimationFrame(d.raf);
+  if(!d.ghost)return;
+  clearMark(d);d.ghost.remove();d.button.classList.remove('sortingThumb');
+  if(drop&&d.axis===vertical())commit(d.button,d.to);
+ }
+ function render(){
+  const d=drag;
+  if(!d?.ghost)return;
+  d.raf=0;
+  if(!strip.contains(d.button)||!ready()||vertical()!==d.axis)return finish();
+  const {track,axis,x,y}=d,box=track.getBoundingClientRect();
+  const pos=axis?y:x,start=axis?box.top:box.left,end=axis?box.bottom:box.right;
+  // Keep the insertion line visible, even under a fingertip.
+  const offset=axis?'translate(20%,-50%)':box.top>90?'translate(-50%,-130%)':'translate(-50%,30%)';
+  d.ghost.style.transform='translate('+x+'px,'+y+'px) '+offset;
+  clearMark(d);d.to=d.from;
+  // Outside the track (including Add and Remove) releases without a move.
+  if(x<box.left-12||x>box.right+12||y<box.top-12||y>box.bottom+12||pos<start||pos>end)return;
+  const edge=Math.min(32,(end-start)/5);
+  const speed=pos<start+edge?-8:pos>end-edge?8:0;
+  if(speed&&d.moved){
+   const key=axis?'scrollTop':'scrollLeft',before=track[key];
+   track[key]+=speed;
+   if(track[key]!==before)d.raf=requestAnimationFrame(render);
+  }
+  // Midpoints define insertion slots, excluding the lifted photo.
+  let to=0;
+  for(const b of track.children){
+   if(b===d.button)continue;
+   const a=b.getBoundingClientRect();
+   const mid=axis?a.top+a.height/2:a.left+a.width/2;
+   if(pos<mid||(pos===mid&&to<d.from))break;
+   to++;
+  }
+  d.to=to;
+  if(to!==d.from){
+   d.mark=track.children[to];
+   d.mark.classList.add(to<d.from?'insertBefore':'insertAfter');
+  }
+ }
+ function lift(){
+  const d=drag;
+  if(!d||!ready()||!strip.contains(d.button))return finish();
+  const img=d.button.querySelector('img').cloneNode();
+  img.className='floatingThumb';img.setAttribute('aria-hidden','true');
+  img.style.width=d.button.getBoundingClientRect().width+'px';
+  document.body.append(img);d.ghost=img;
+  d.button.classList.add('sortingThumb');
+  render();
+ }
+ function begin(e,p,touch){
+  finish();
+  const button=e.target.closest('.photoThumb76'),track=button?.parentElement;
+  if(!button||!ready()||track.children.length<2)return;
+  const from=Array.from(track.children).indexOf(button);
+  drag={button,track,from,to:from,axis:vertical(),touch,id:touch?p.identifier:p.pointerId,
+   x:p.clientX,y:p.clientY,startX:p.clientX,startY:p.clientY};
+  if(touch)drag.timer=setTimeout(lift,320);
+  else button.setPointerCapture?.(p.pointerId);
+ }
+ function move(p){
+  const d=drag;
+  d.x=p.clientX;d.y=p.clientY;
+  if(!d.moved&&Math.hypot(d.x-d.startX,d.y-d.startY)>=(d.touch?8:5))d.moved=true;
+  if(!d.ghost){
+   if(!d.moved)return;
+   if(d.touch)return finish();
+   lift();
+  }else if(!d.raf)render();
+ }
+ function drop(p){
+  if(drag.ghost){
+   if(drag.raf)cancelAnimationFrame(drag.raf);
+   drag.x=p.clientX;drag.y=p.clientY;render();
+  }
+  finish(!!drag?.moved);
+ }
+ let blockClick=false;
+ strip.addEventListener('pointerdown',e=>{
+  blockClick=false;
+  if(e.pointerType!=='touch'&&e.button===0&&e.isPrimary!==false)begin(e,e,false);
+ });
+ strip.addEventListener('pointermove',e=>{
+  if(drag&&!drag.touch&&e.pointerId===drag.id){
+   move(e);if(drag?.ghost)blockClick=true;
+  }
+ });
+ strip.addEventListener('pointerup',e=>{
+  if(drag&&!drag.touch&&e.pointerId===drag.id)drop(e);
+ });
+ for(const type of ['pointercancel','lostpointercapture'])strip.addEventListener(type,e=>{
+  if(drag&&!drag.touch&&e.pointerId===drag.id)finish();
+ });
+ strip.addEventListener('click',e=>{
+  if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}
+ },true);
+ strip.addEventListener('touchstart',e=>{
+  if(e.touches.length===1)begin(e,e.touches[0],true);else finish();
+ },{passive:true});
+ strip.addEventListener('touchmove',e=>{
+  if(!drag?.touch)return;
+  if(e.touches.length!==1||e.touches[0].identifier!==drag.id)return finish();
+  if(drag.ghost){
+   if(!e.cancelable)return finish();
+   e.preventDefault();
+  }
+  move(e.touches[0]);
+ },{passive:false});
+ strip.addEventListener('touchend',e=>{
+  if(!drag?.touch)return;
+  if(drag.ghost)e.preventDefault();
+  const p=e.changedTouches[0];
+  if(p.identifier===drag.id)drop(p);else finish();
+ },{passive:false});
+ strip.addEventListener('touchcancel',()=>finish());
+ strip.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault();});
+ window.addEventListener('blur',()=>finish());
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')finish();});
+ strip.addEventListener('keydown',e=>{
+  const b=e.target.closest('.photoThumb76');
+  if(!b||drag||!e.altKey||!ready())return;
+  const step={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];
+  if(step){e.preventDefault();commit(b,Array.from(b.parentElement.children).indexOf(b)+step,true);}
+ });
+}
 function initCanvasEditor76(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),root=$('.container'),bar=head?.querySelector('.workflowBar');
  if(!head||!scroll||!nav||!root||!bar)return;
@@ -3827,7 +3996,7 @@ function initCanvasEditor76(){
  const btn=(name,cls,fn)=>{const n=create('button',cls,name);n.type='button';n.onclick=fn;return n;};
  const top=create('div','canvasActions76'),save=btn('排版打印','primary canvasSave76',()=>open(active==='output'?'idle':'output')),undo=btn('撤销','minor',()=>travelPrint82(false)),redo=btn('重做','minor',()=>travelPrint82(true));
  top.append(undo,redo,save);bar.append(top);
- const strip=create('div','photoStrip76');strip.setAttribute('aria-label','照片缩略图，左右滑动切换');strip.setAttribute('role','group');head.append(strip);
+ const strip=create('div','photoStrip76');strip.setAttribute('aria-label','照片栏，拖动或长按排序，也可按 Alt 加方向键移动');strip.setAttribute('role','group');head.append(strip);enableThumbSorting(strip);
  const dock=create('nav','canvasDock76');dock.setAttribute('aria-label','照片编辑工具');root.insertBefore(dock,nav);
  const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor closeTool',()=>open('idle'));
  context.append(contextName,scope,close);scroll.prepend(context);
@@ -3893,6 +4062,7 @@ function initCanvasEditor76(){
      if(!compactUI104())requestAnimationFrame(openGroups);
     });
     button._record76=r;
+    button.title='拖动排序 · 触屏长按后拖动 · Alt + 方向键移动';
     button.setAttribute('aria-label','选择第 '+(i+1)+' 张照片');
     const image=create('img');
     image.src=thumbnail(r);

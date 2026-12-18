@@ -243,3 +243,65 @@ test('seven sizes, all standard papers, rotation, gap stability, custom stock an
   }
  }
 });
+
+test('dragging a Wide to the front saves a 5R sheet, keeps identity and updates PDF and draft',async()=>{
+ const {api,all,$,env,flush,downloads,drafts,click}=await start(10);
+ const original=live(api),last=original[9];
+ const sizes=['square','square','mini','wide','mini','square','square','mini','mini','wide'];
+ original.forEach((r,i)=>r.printSize=sizes[i]);
+ Object.assign(last,{zoom:1.7,dx:.3,captionText:'保留文字',frameStyle:'diary'});
+ api.relayout();await flush();
+ assert.equal(api.getPageCount(),5);
+ await click(all('.photoThumb76')[9]);await click('.canvasSave76');
+ const strip=$('.photoStrip76'),track=$('.thumbTrack'),buttons=all('.photoThumb76');
+ strip.classList.add('vertical91');
+ track.getBoundingClientRect=()=>({left:0,right:90,top:0,bottom:1000});
+ buttons.forEach((b,i)=>b.getBoundingClientRect=()=>({top:100*i,height:90,width:90}));
+ const pointer=(type,y)=>buttons[9].dispatchEvent(Object.assign(new env.Event(type,{bubbles:true}),
+  {button:0,pointerId:1,pointerType:'mouse',clientX:45,clientY:y}));
+ pointer('pointerdown',945);pointer('pointermove',45);
+ assert.ok(buttons[0].classList.contains('insertBefore'));
+ assert.deepEqual(live(api),original);
+ pointer('pointercancel',45);
+ assert.equal($('.floatingThumb'),null);assert.deepEqual(live(api),original);
+ pointer('pointerdown',945);pointer('pointermove',45);pointer('pointerup',45);await flush();
+ assert.deepEqual(live(api),[last,...original.slice(0,-1)]);
+ assert.equal(api.selected,last);
+ assert.equal($('#sheetJump').value,'0');
+ assert.equal(api.getPageCount(),4);
+ assert.match($('#message').textContent,/用纸 5 → 4 张/);
+ assert.equal($('.photoThumb76')._record76,last);
+ assert.equal($('.thumbSize').textContent,'Wide');
+ assert.deepEqual([last.slot,last.zoom,last.dx,last.captionText,last.frameStyle],[0,1.7,.3,'保留文字','diary']);
+ verify(api,api.layout,live(api));
+ await $('#draftSave').onclick();await flush();
+ assert.deepEqual(JSON.parse(drafts.get('latest').json).photos.map(p=>p.fileName),live(api).map(r=>r.file.name));
+ await api.exportPDF();await flush();
+ const pdf=Buffer.from(await downloads.pop().blob.arrayBuffer()).toString('latin1');
+ assert.equal((pdf.match(/\/Type \/Page\b/g)||[]).length,4);
+});
+
+test('a quick swipe scrolls, a held touch inserts, and batch selection prevents sorting',async()=>{
+ const {api,all,$,env,flush,click}=await start(4);
+ const [a,b,c,d]=live(api);
+ const thumb=()=>all('.photoThumb76')[0];
+ const strip=$('.photoStrip76');
+ const touch=(type,x)=>{
+  const p={identifier:1,clientX:x,clientY:22};
+  const e=Object.assign(new env.Event(type,{bubbles:true,cancelable:true}),{touches:[p],changedTouches:[p]});
+  thumb().dispatchEvent(e);return e;
+ };
+ $('.thumbTrack').getBoundingClientRect=()=>({left:0,right:200,top:0,bottom:44});
+ all('.photoThumb76').forEach((b,i)=>b.getBoundingClientRect=()=>({left:50*i,width:44,height:44}));
+ touch('touchstart',22);assert.ok(!touch('touchmove',140).defaultPrevented);touch('touchend',140);
+ assert.deepEqual(live(api),[a,b,c,d]);
+ touch('touchstart',22);await new Promise(resolve=>setTimeout(resolve,350));
+ assert.ok($('.floatingThumb'));
+ assert.ok(touch('touchmove',140).defaultPrevented);touch('touchend',140);await flush();
+ assert.deepEqual(live(api),[b,c,a,d]);assert.equal(api.selected,a);
+ const step=()=>thumb().dispatchEvent(Object.assign(new env.Event('keydown',{bubbles:true}),{altKey:true,key:'ArrowRight'}));
+ step();await flush();assert.deepEqual(live(api),[c,b,a,d]);
+ await click(frame);await click('.sizeBar button');
+ assert.ok(strip.classList.contains('multi82'));
+ step();await flush();assert.deepEqual(live(api),[c,b,a,d]);
+});
