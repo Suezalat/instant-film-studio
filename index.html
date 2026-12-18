@@ -2069,10 +2069,11 @@ function buildCornerOnlyCutGuides(cards,bounds){
  return lines;
 }
 // The corner extensions alone can be lost in the printer's unprintable margin.
-// Place the entire stroke on the waste side. Its INNER edge is the trim line.
+// Keep the stroke on the waste side, with a subpixel guard against antialiasing
+// into a finished card even with feed rotation and scaling applied.
 // Draw one edge at a time so a short dash never turns a corner into the frame.
 function drawTrimEdges(cards,ink){
- const offset=ink/2;
+ const offset=ink/2+.8/PX(1);
  ctx.save();
  ctx.strokeStyle='#706c68';ctx.lineWidth=PX(ink);ctx.lineCap='butt';
  ctx.setLineDash([PX(3),PX(1.5)]);
@@ -2126,8 +2127,10 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
  // Paint guides behind the finished cards so no ink is added inside the photo/frame.
  if($('#cropMarks').checked){
   // Slightly heavier preview strokes survive downsampling on small screens.
-  drawFullSheetCutGuides(visible,printOnly ? .20 : .38);
-  if($('#cropStyle').value==='full')drawTrimEdges(visible,printOnly ? .16 : .38);
+  const viewport=!printOnly&&cv.closest?.('#viewStage')?.clientWidth;
+  const small=viewport>0&&viewport<L.PW/.16;
+  drawFullSheetCutGuides(visible,small ? .38 : .20);
+  if($('#cropStyle').value==='full')drawTrimEdges(visible,small ? .38 : .16);
  }
  for(let j=0;j<cards.length;j++){
   const c=cards[j],r=rs[j];if(c&&visible.includes(c))drawFrame(c,r,r?records.indexOf(r):j,c.mode);
