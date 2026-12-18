@@ -24,7 +24,12 @@ function compactAndOrder(arr){
  ensureRecords(keep);pageIndex=Math.min(pageIndex,getPageCount()-1);refreshUI();
 }
 function moveRecord(from,to){const list=records.filter(r=>r.file);if(from===to||from<0||to<0||from>=list.length||to>=list.length)return;
- const [item]=list.splice(from,1);list.splice(to,0,item);compactAndOrder(list);msg(`已将 ${item.file.name} 移至第 ${to+1} 位。`);
+ if(archiveBusy())return;
+ const before=currentLayout?occupiedPageIndices96().length:0;
+ const [item]=list.splice(from,1);list.splice(to,0,item);compactAndOrder(list);
+ const after=currentLayout?occupiedPageIndices96().length:0;
+ const paper=after?(before&&before!==after?` · 用纸 ${before} → ${after} 张`:` · 用纸 ${after} 张`):' · 请调整相纸设置';
+ msg(`第 ${from+1} 张移至第 ${to+1} 位`+paper);
 }
 let dragRecordIndex=-1;
 function refreshProjectGallery(){lastDupScan=null;renderDuplicates();const box=$('#projectOrderList');if(!box)return;box.replaceChildren();const items=records.filter(r=>r.file);

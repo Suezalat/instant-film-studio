@@ -1,6 +1,6 @@
 // Isolated V100-RC10-L cache; does not delete formal release caches.
 const PREFIX='ifs-offline-test:'+self.registration.scope+':';
-const CACHE=PREFIX+'v100-rc10-l.0.8';
+const CACHE=PREFIX+'v100-rc10-l.0.9';
 const ROOT=new URL('./',self.registration.scope).href;
 const ASSETS=['index.html','manifest.webmanifest','../icon-180.png','../icon-192.png','../icon-512.png','../icon-maskable.png'].map(p=>new URL(p,ROOT).href);
 const INDEX=ASSETS[0];

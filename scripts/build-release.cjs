@@ -6,7 +6,7 @@ const {execFileSync}=require('node:child_process');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
 execFileSync(process.execPath,[path.join(__dirname,'build-print.cjs'),'--check'],{cwd:root});
-const version='100.0.8';
+const version='100.0.9';
 const preview=read('offline-test/index.html');
 const channel=preview.match(/<meta name="ifs-release" content="(v100-rc10-l\.0\.(\d+))"/);
 if(!channel)throw Error('Unknown preview release');
