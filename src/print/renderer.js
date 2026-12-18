@@ -243,12 +243,30 @@ function buildCornerOnlyCutGuides(cards,bounds){
  }
  return lines;
 }
-function drawFullSheetCutGuides(all){
+// The corner extensions alone can be lost in the printer's unprintable margin.
+// Keep the stroke on the waste side, with a subpixel guard against antialiasing
+// into a finished card even with feed rotation and scaling applied.
+// Draw one edge at a time so a short dash never turns a corner into the frame.
+function drawTrimEdges(cards,ink){
+ const offset=ink/2+.8/PX(1);
+ ctx.save();
+ ctx.strokeStyle='#706c68';ctx.lineWidth=PX(ink);ctx.lineCap='butt';
+ ctx.setLineDash([PX(3),PX(1.5)]);
+ function edge(x,y,dx,dy){
+  ctx.beginPath();ctx.moveTo(PX(x),PX(y));ctx.lineTo(PX(x+dx),PX(y+dy));ctx.stroke();
+ }
+ for(const {x,y,w,h} of cards){
+  edge(x-offset,y,0,h);edge(x+w+offset,y,0,h);
+  edge(x,y-offset,w,0);edge(x,y+h+offset,w,0);
+ }
+ ctx.restore();
+}
+function drawFullSheetCutGuides(all,ink=.20){
  // Inverse-map the physical paper corners so compensated/rotated lines still reach its edges.
  const inv=ctx.getTransform().inverse(),unit=PX(1);
  const corners=[[0,0],[cv.width,0],[0,cv.height],[cv.width,cv.height]].map(([x,y])=>[(inv.a*x+inv.c*y+inv.e)/unit,(inv.b*x+inv.d*y+inv.f)/unit]);
  const bounds={left:Math.min(...corners.map(p=>p[0]))-1,right:Math.max(...corners.map(p=>p[0]))+1,top:Math.min(...corners.map(p=>p[1]))-1,bottom:Math.max(...corners.map(p=>p[1]))+1};
- ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(.20);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
+ ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(ink);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
  for(const {vertical,pos,lo,hi} of buildCornerOnlyCutGuides(all,bounds)){
   // A short segment between cards can fall completely inside the 1 mm dash gap.
   // Keep any run that already has ink in phase with the rest of the paper.
@@ -282,7 +300,13 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
   visible.push(c);
  }
  // Paint guides behind the finished cards so no ink is added inside the photo/frame.
- if($('#cropMarks').checked)drawFullSheetCutGuides(visible);
+ if($('#cropMarks').checked){
+  // Slightly heavier preview strokes survive downsampling on small screens.
+  const viewport=!printOnly&&cv.closest?.('#viewStage')?.clientWidth;
+  const small=viewport>0&&viewport<L.PW/.16;
+  drawFullSheetCutGuides(visible,small ? .38 : .20);
+  if($('#cropStyle').value==='full')drawTrimEdges(visible,small ? .38 : .16);
+ }
  for(let j=0;j<cards.length;j++){
   const c=cards[j],r=rs[j];if(c&&visible.includes(c))drawFrame(c,r,r?records.indexOf(r):j,c.mode);
  }

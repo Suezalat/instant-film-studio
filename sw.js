@@ -1,6 +1,6 @@
 // Production cache. Keep installed app data and all other scopes.
 const PREFIX='ifs-shell:'+self.registration.scope+':';
-const CACHE=PREFIX+'v100.0.9';
+const CACHE=PREFIX+'v100.0.10';
 const ROOT=new URL('./',self.registration.scope).href;
 const ASSETS=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'].map(p=>new URL(p,ROOT).href);
 const INDEX=ASSETS[0];

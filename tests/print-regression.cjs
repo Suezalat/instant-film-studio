@@ -22,6 +22,7 @@ function app(file) {
     skewReserve:'1',feedReserve:'1',printerBorder:'2',maxSlots:'3',cardOrientMode:'portrait',safeMargin:'3.2'};
   const controls=Object.fromEntries(Object.entries(settings).map(([key,value])=>['#'+key,{value}]));
   controls['#cropMarks']={checked:true};
+  controls['#cropStyle']={value:'full'};
   controls['#showSafeGuides']={checked:false};
   const context=vm.createContext({
     $, document:{createElement(tag){assert.equal(tag,'canvas');return createCanvas(1,1);}},

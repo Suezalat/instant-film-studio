@@ -3,7 +3,7 @@
 <html lang="zh-CN" data-pwa="yes">
 <head>
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100-rc10-l.0.9"/>
+<meta name="ifs-release" content="v100-rc10-l.0.10"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>拾光印社 · Instant Film Studio | V100-RC10-L 实体打印测试</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
@@ -197,6 +197,9 @@
 #sheetMarks{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 #sheetMarks .checkbox{display:flex;align-items:center;gap:7px;min-height:44px;margin:0;color:#f0dfcc;font-size:13px;cursor:pointer}
 #sheetMarks #cropMarks{margin:0;accent-color:#e7bd8d;width:18px;height:18px}
+#cutOptions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sheetMarks #cropStyle{width:auto;min-height:44px;padding:6px 8px;font-size:14px}
+#trimHint{flex:1 0 100%;font-size:12px;color:#d6c7b7;line-height:1.45;margin-bottom:6px}
 #sheetSize{font-size:12px;color:#c1c2c6;line-height:1.5}
 #physicalOutput #printPreflight97{
  --check:var(--studio-success);border-left:3px solid var(--check);padding:8px 10px;
@@ -2065,12 +2068,30 @@ function buildCornerOnlyCutGuides(cards,bounds){
  }
  return lines;
 }
-function drawFullSheetCutGuides(all){
+// The corner extensions alone can be lost in the printer's unprintable margin.
+// Keep the stroke on the waste side, with a subpixel guard against antialiasing
+// into a finished card even with feed rotation and scaling applied.
+// Draw one edge at a time so a short dash never turns a corner into the frame.
+function drawTrimEdges(cards,ink){
+ const offset=ink/2+.8/PX(1);
+ ctx.save();
+ ctx.strokeStyle='#706c68';ctx.lineWidth=PX(ink);ctx.lineCap='butt';
+ ctx.setLineDash([PX(3),PX(1.5)]);
+ function edge(x,y,dx,dy){
+  ctx.beginPath();ctx.moveTo(PX(x),PX(y));ctx.lineTo(PX(x+dx),PX(y+dy));ctx.stroke();
+ }
+ for(const {x,y,w,h} of cards){
+  edge(x-offset,y,0,h);edge(x+w+offset,y,0,h);
+  edge(x,y-offset,w,0);edge(x,y+h+offset,w,0);
+ }
+ ctx.restore();
+}
+function drawFullSheetCutGuides(all,ink=.20){
  // Inverse-map the physical paper corners so compensated/rotated lines still reach its edges.
  const inv=ctx.getTransform().inverse(),unit=PX(1);
  const corners=[[0,0],[cv.width,0],[0,cv.height],[cv.width,cv.height]].map(([x,y])=>[(inv.a*x+inv.c*y+inv.e)/unit,(inv.b*x+inv.d*y+inv.f)/unit]);
  const bounds={left:Math.min(...corners.map(p=>p[0]))-1,right:Math.max(...corners.map(p=>p[0]))+1,top:Math.min(...corners.map(p=>p[1]))-1,bottom:Math.max(...corners.map(p=>p[1]))+1};
- ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(.20);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
+ ctx.save();ctx.strokeStyle='#4d4947';ctx.lineWidth=PX(ink);ctx.lineCap='butt';ctx.setLineDash([PX(2),PX(1)]);
  for(const {vertical,pos,lo,hi} of buildCornerOnlyCutGuides(all,bounds)){
   // A short segment between cards can fall completely inside the 1 mm dash gap.
   // Keep any run that already has ink in phase with the rest of the paper.
@@ -2104,7 +2125,13 @@ function renderCanvas(printOnly=false,n=pageIndex,applyCal=true){
   visible.push(c);
  }
  // Paint guides behind the finished cards so no ink is added inside the photo/frame.
- if($('#cropMarks').checked)drawFullSheetCutGuides(visible);
+ if($('#cropMarks').checked){
+  // Slightly heavier preview strokes survive downsampling on small screens.
+  const viewport=!printOnly&&cv.closest?.('#viewStage')?.clientWidth;
+  const small=viewport>0&&viewport<L.PW/.16;
+  drawFullSheetCutGuides(visible,small ? .38 : .20);
+  if($('#cropStyle').value==='full')drawTrimEdges(visible,small ? .38 : .16);
+ }
  for(let j=0;j<cards.length;j++){
   const c=cards[j],r=rs[j];if(c&&visible.includes(c))drawFrame(c,r,r?records.indexOf(r):j,c.mode);
  }
@@ -2424,7 +2451,7 @@ const PROJECT_SERIAL_FIELDS=['printSize','digitalEdit54','digitalFormat','digita
 let legacyOutput={digitalResolution:1,digitalMime54:"image/png",digitalQuality54:92};
 // A mixed project must be rejected by older readers that would flatten its sizes.
 function projectVersion(){return sizeCounts(records).size>1?55:54;}
-function projectSettings(){const v=id=>$('#'+id).value;return {filmKey:projectVersion()===55?filmKey:sizeKeyOf(records.find(r=>r.file)),defaultSize:filmKey,...legacyOutput,archiveDefault,archiveBadgeDefault,archiveReplacementDefault,batchStamp66:cleanStamp66(batchStamp66),outputPpi:outputPpi(),pdfEncoding:pdfEncoding(),paperType:v('paperType'),customW:v('customW'),customH:v('customH'),cardOrientMode:v('cardOrientMode'),maxSlots:v('maxSlots'),gapMm:v('gapMm'),safeMargin:safetyMargin(),cutGapTarget:reserveSettings().gap,skewReserve:reserveSettings().angle,feedReserve:reserveSettings().shift,printerBorder:reserveSettings().border,cropMarks:$('#cropMarks').checked,pageIndex,calibration:{...calibration},loadedLuts:loadedLuts.map(({id,name,size,data,domainMin,domainMax,favorite})=>({id,name,size,domainMin,domainMax,favorite:!!favorite,data:Array.from(data)}))};}
+function projectSettings(){const v=id=>$('#'+id).value;return {filmKey:projectVersion()===55?filmKey:sizeKeyOf(records.find(r=>r.file)),defaultSize:filmKey,...legacyOutput,archiveDefault,archiveBadgeDefault,archiveReplacementDefault,batchStamp66:cleanStamp66(batchStamp66),outputPpi:outputPpi(),pdfEncoding:pdfEncoding(),paperType:v('paperType'),customW:v('customW'),customH:v('customH'),cardOrientMode:v('cardOrientMode'),maxSlots:v('maxSlots'),gapMm:v('gapMm'),safeMargin:safetyMargin(),cutGapTarget:reserveSettings().gap,skewReserve:reserveSettings().angle,feedReserve:reserveSettings().shift,printerBorder:reserveSettings().border,cropMarks:$('#cropMarks').checked,cropStyle:v('cropStyle'),pageIndex,calibration:{...calibration},loadedLuts:loadedLuts.map(({id,name,size,data,domainMin,domainMax,favorite})=>({id,name,size,domainMin,domainMax,favorite:!!favorite,data:Array.from(data)}))};}
 function projectFileName(){const name=($('#projectName').value.trim()||'Instant_Film_Project').replace(/[\\/<>:"|?*\x00-\x1f]/g,'_').slice(0,60);return `${name}_V${projectVersion()}.ifsproj`;}
 async function exportProject(full){if(isProjectWorking||exportInProgress||isBatchImporting)return msg('请先完成当前操作。');
  isProjectWorking=true;const saveBtn=$('#saveProject');saveBtn.disabled=true;
@@ -2508,6 +2535,7 @@ async function importProject(file){if(isProjectWorking||exportInProgress||isBatc
    const el=$('#'+id);if(!el||value===undefined)continue;el.value=String(value);
   }
   $('#customPaperBox').style.display=$('#paperType').value==='custom'?'grid':'none';$('#cropMarks').checked=Boolean(settings.cropMarks);
+  $('#cropStyle').value=settings.cropStyle==='corners'?'corners':'full';
   if(settings.calibration&&Number.isFinite(Number(settings.calibration.scale))){calibration={scale:Math.max(.95,Math.min(1.05,Number(settings.calibration.scale))),dx:Math.max(-10,Math.min(10,Number(settings.calibration.dx)||0)),dy:Math.max(-10,Math.min(10,Number(settings.calibration.dy)||0)),angle:Math.max(-3,Math.min(3,Number(settings.calibration.angle)||0))};showCalibration();}
   $('#projectName').value=String(manifest.name||'恢复的项目').slice(0,64);
   // Merge job log by identifier. The existing log is not overwritten.
@@ -3039,7 +3067,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 · Instant Film Studio';brand.classList.add('releaseBrand');
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 · Instant Film Studio · 版本 100.0-RC10-L · 修订 9 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 · Instant Film Studio · 版本 100.0-RC10-L · 修订 10 · 离线测试 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线测试与字体」导入合法本地字体文件。测试版不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -4620,7 +4648,15 @@ function initPrintDesk(){
  const paperInfo=add('span','sheetSize');
  const marks=add('div','sheetMarks');
  crop.querySelector('span').textContent='裁切线';
- marks.append(paperInfo,crop);
+ const style=add('select','cropStyle');
+ style.className='select';style.setAttribute('aria-label','裁切线样式');
+ style.add(new Option('全长虚线','full'));style.add(new Option('仅四角','corners'));
+ style.value='full';
+ style.addEventListener('change',draw);
+ const guide=add('small','trimHint','沿虚线靠近相框的一侧裁切，虚线留在废边上。');
+ style.setAttribute('aria-describedby','trimHint');
+ const cutOptions=add('div','cutOptions');
+ cutOptions.append(crop,style);marks.append(paperInfo,cutOptions,guide);
  const adjust=$('#compatiblePpi98');
  const encoding=add('button','compatiblePdf','改用高质量 JPEG 编码');
  encoding.className='minor';
@@ -4835,6 +4871,9 @@ function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
  const specs=mixed?(L?'本页 '+sizeSummary(pageRecords(pageIndex)):'整批 '+sizeSummary(records)):'成品 '+size(f.w,f.h);
  $('#sheetSize').textContent=L?'纸张 '+size(L.PW,L.PH)+' · '+(L.PW>=L.PH?'横向':'竖向'):'请调整纸型或方向';
  $('#sheetSize').title=specs;
+ const enabled=$('#cropMarks').checked;
+ $('#cropStyle').disabled=!enabled||exportInProgress;
+ $('#trimHint').hidden=!enabled||$('#cropStyle').value!=='full';
  $('#printScaleNote').textContent=specs+'。'+(mixed?'自动补位，打印顺序可能变化。':'')+'打印选 100% 实际大小，关闭适合页面和无边距放大。';
  $('#pdfBtn').textContent=pages>1?'导出 PDF · '+pages+' 页':'导出 PDF';
  $('#printBtn').textContent=pages>1?'整批打印':'系统打印';
