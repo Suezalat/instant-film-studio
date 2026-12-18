@@ -84,6 +84,9 @@
 #sheetMarks{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 #sheetMarks .checkbox{display:flex;align-items:center;gap:7px;min-height:44px;margin:0;color:#f0dfcc;font-size:13px;cursor:pointer}
 #sheetMarks #cropMarks{margin:0;accent-color:#e7bd8d;width:18px;height:18px}
+#cutOptions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sheetMarks #cropStyle{width:auto;min-height:44px;padding:6px 8px;font-size:14px}
+#trimHint{flex:1 0 100%;font-size:12px;color:#d6c7b7;line-height:1.45;margin-bottom:6px}
 #sheetSize{font-size:12px;color:#c1c2c6;line-height:1.5}
 #physicalOutput #printPreflight97{
  --check:var(--studio-success);border-left:3px solid var(--check);padding:8px 10px;

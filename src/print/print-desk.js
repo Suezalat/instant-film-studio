@@ -83,7 +83,15 @@ function initPrintDesk(){
  const paperInfo=add('span','sheetSize');
  const marks=add('div','sheetMarks');
  crop.querySelector('span').textContent='裁切线';
- marks.append(paperInfo,crop);
+ const style=add('select','cropStyle');
+ style.className='select';style.setAttribute('aria-label','裁切线样式');
+ style.add(new Option('全长虚线','full'));style.add(new Option('仅四角','corners'));
+ style.value='full';
+ style.addEventListener('change',draw);
+ const guide=add('small','trimHint','沿虚线靠近相框的一侧裁切，虚线留在废边上。');
+ style.setAttribute('aria-describedby','trimHint');
+ const cutOptions=add('div','cutOptions');
+ cutOptions.append(crop,style);marks.append(paperInfo,cutOptions,guide);
  const adjust=$('#compatiblePpi98');
  const encoding=add('button','compatiblePdf','改用高质量 JPEG 编码');
  encoding.className='minor';
@@ -298,6 +306,9 @@ function preflight97(L,total=0,pending=0,bad=[],outside=[],risk=[],inside=0){
  const specs=mixed?(L?'本页 '+sizeSummary(pageRecords(pageIndex)):'整批 '+sizeSummary(records)):'成品 '+size(f.w,f.h);
  $('#sheetSize').textContent=L?'纸张 '+size(L.PW,L.PH)+' · '+(L.PW>=L.PH?'横向':'竖向'):'请调整纸型或方向';
  $('#sheetSize').title=specs;
+ const enabled=$('#cropMarks').checked;
+ $('#cropStyle').disabled=!enabled||exportInProgress;
+ $('#trimHint').hidden=!enabled||$('#cropStyle').value!=='full';
  $('#printScaleNote').textContent=specs+'。'+(mixed?'自动补位，打印顺序可能变化。':'')+'打印选 100% 实际大小，关闭适合页面和无边距放大。';
  $('#pdfBtn').textContent=pages>1?'导出 PDF · '+pages+' 页':'导出 PDF';
  $('#printBtn').textContent=pages>1?'整批打印':'系统打印';

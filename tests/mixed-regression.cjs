@@ -305,3 +305,69 @@ test('a quick swipe scrolls, a held touch inserts, and batch selection prevents 
  assert.ok(strip.classList.contains('multi82'));
  step();await flush();assert.deepEqual(live(api),[c,b,a,d]);
 });
+
+test('4R 600 PPI full guides run along every waste edge after trimming margins, without changing the cards',async()=>{
+ const {api,$,change,flush,downloads,click,env}=await start(2,'4r');
+ api.records[0].printSize='square';
+ api.relayout();await flush();
+ await click('.canvasSave76');
+ assert.equal($('#cropStyle').value,'full');
+ assert.equal($('#trimHint').hidden,false);
+ const cards=Array.from(api.cards,c=>({...c}));
+ assert.equal(cards.length,2);
+ const ppi=600,px=mm=>mm*ppi/25.4;
+ $('#outputPpi').value=String(ppi);
+ const width=Math.round(px(api.layout.PW)),height=Math.round(px(api.layout.PH));
+ async function proof(){
+  await api.exportPDF(0);await flush();
+  const [rgb]=images(Buffer.from(await downloads.pop().blob.arrayBuffer()));
+  assert.equal(rgb.length,width*height*3);return rgb;
+ }
+ const full=await proof();
+ await change('#cropStyle','corners');
+ assert.equal($('#trimHint').hidden,true);
+ const corners=await proof();
+ $('#cropMarks').checked=false;$('#cropMarks').dispatchEvent(new env.Event('change'));await flush();
+ assert.equal($('#cropStyle').disabled,true);
+ const clean=await proof();
+ assert.ok(!corners.equals(clean));
+ assert.deepEqual(Array.from(api.cards,c=>({...c})),cards);
+ for(const c of cards){
+  const x=px(c.x),y=px(c.y),r=px(c.x+c.w),b=px(c.y+c.h);
+  for(let row=Math.ceil(y);row<Math.floor(b);row++){
+   const first=(row*width+Math.ceil(x))*3,end=(row*width+Math.floor(r))*3;
+   assert.ok(full.subarray(first,end).equals(clean.subarray(first,end)));
+  }
+  // Ignore the corners entirely. Check the pitch and coverage all along each side.
+  function check(start,end,offset){
+   let hits=0,blank=0;
+   for(let i=Math.ceil(start);i<Math.floor(end);i++){
+    const at=3*offset(i);
+    assert.equal(corners[at],clean[at]);
+    if(full[at]<180){hits++;blank=0;}else blank++;
+    assert.ok(blank<=Math.ceil(px(1.5))+1);
+   }
+   assert.ok(hits/(end-start)>.60&&hits/(end-start)<.74);
+  }
+  for(const col of [Math.floor(x-px(.08)),Math.floor(r+px(.08))])check(y,b,i=>i*width+col);
+  for(const row of [Math.floor(y-px(.08)),Math.floor(b+px(.08))])check(x,r,i=>row*width+i);
+ }
+});
+
+test('crop style survives project import and pre-style drafts retain the on/off setting',async()=>{
+ const {api,$,change,drafts,downloads,flush}=await start(1,'4r');
+ await change('#cropStyle','corners');
+ await api.exportProject(true);await flush();
+ await change('#cropStyle','full');
+ assert.equal(await api.importProject(downloads.pop().blob),true);await flush();
+ assert.equal($('#cropStyle').value,'corners');
+ await $('#draftSave').onclick();await flush();
+ const saved=drafts.get('latest'),manifest=JSON.parse(saved.json);
+ assert.equal(manifest.settings.cropStyle,'corners');
+ delete manifest.settings.cropStyle;
+ manifest.settings.cropMarks=false;saved.json=JSON.stringify(manifest);
+ await $('#draftRestore').onclick();await flush();
+ assert.equal($('#cropMarks').checked,false);
+ assert.equal($('#cropStyle').value,'full');
+ assert.ok($('#cropStyle').disabled&&$('#trimHint').hidden);
+});
