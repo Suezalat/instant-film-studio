@@ -3,9 +3,9 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.4"/>
+<meta name="ifs-release" content="v100.0.11-beta.5"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.4</title>
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.5</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -278,6 +278,23 @@
 @media(max-height:520px){#ifsOnboarding .obViewport{height:180px}}
 
 #pinnedPreview.empty75 #betaReplayOnboardingEditor{display:none!important}
+
+
+/* A quiet, three-action welcome; the editor keeps its original layout. */
+#betaWelcome{display:none}
+#workflowScroll.empty75>#betaWelcome{
+ display:block;box-sizing:border-box;width:min(100%,440px);
+ margin:clamp(24px,12vh,120px) auto 28px;padding:0 20px;text-align:center;color:#f3ede4
+}
+#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75,
+body:has(#workflowScroll.empty75>#betaWelcome) #pinnedPreview{display:none!important}
+#betaWelcome h1{font-size:clamp(24px,6.2vw,32px);line-height:1.2;margin:0 0 10px;color:#f5e8d6}
+#betaWelcome p{margin:0 0 28px;font-size:14px;line-height:1.6;color:#bcb9b4}
+#betaWelcome button{width:100%;min-width:0;margin:0;font:inherit;cursor:pointer;border-radius:12px}
+#betaWelcome #betaWelcomeImport{min-height:54px;background:#f0d0ac;color:#20170f;font-weight:750;border:1px solid transparent}
+#betaWelcome .betaWelcomeSecondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#betaWelcome .betaWelcomeSecondary button{min-height:44px;font-size:13px;color:#dfdbd5;background:#171a20;border:1px solid #464951}
+#betaWelcome button:focus-visible{outline:2px solid #f0d0ac;outline-offset:2px}
 
 </style>
 <meta name="theme-color" content="#14161b"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/><meta name="apple-mobile-web-app-title" content="拾光 Beta"/>
@@ -3399,7 +3416,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.4 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.5 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -5305,8 +5322,9 @@ relayout();
 $('#lutPreviewSource').onchange=refreshLutLibrary;$('#lutFavoritesOnly').onchange=refreshLutLibrary;$('#refreshLutThumbs').onclick=refreshLutLibrary;refreshLutLibrary();loadFavorites();
 // Compiled into Beta only: 7-step interactive first-launch onboarding using authentic app UI text and elements.
 function initBetaOnboarding(){
- const KEY='ifs-beta:ifs_onboarding_seen_v1';
- const readSeen=()=>{try{const k=KEY;return localStorage.getItem(k)==='1';}catch{return true;}};
+ // This release has a new first-view marker. The old pilot does not suppress it.
+ const KEY='ifs-beta:ifs_onboarding_seen_v2';
+ const readSeen=()=>{try{const k=KEY;return localStorage.getItem(k)==='1';}catch{return false;}};
  const writeSeen=()=>{try{const k=KEY,v='1';localStorage.setItem(k,v);}catch{}};
  const steps=[
   {
@@ -5427,18 +5445,31 @@ function initBetaOnboarding(){
   if(Math.abs(dx)>40){if(dx<0&&index<steps.length-1)render(index+1);else if(dx>0&&index>0)render(index-1);}
  });
  viewport.addEventListener('pointercancel',()=>{touchX=null;});
- for(const [host,id] of [[document.querySelector('.guideStart75 .startActions'),'betaReplayOnboarding'],
-                         [document.querySelector('.workflowBar'),'betaReplayOnboardingEditor']]){
-  if(!host)continue;
-  const replay=document.createElement('button');
-  replay.id=id;
-  replay.type='button';
-  replay.className='minor';
-  replay.textContent='重看引导';
-  replay.onclick=()=>{if(!archiveBusy())open(0);};
-  host.append(replay);
+ const makeButton=(id,label,action)=>{
+  const button=document.createElement('button');button.id=id;button.type='button';
+  button.textContent=label;button.onclick=action;return button;
+ };
+ const replay=()=>{if(!archiveBusy())open(0);};
+ const legacyStart=document.querySelector('.guideStart75');
+ const legacyImport=legacyStart?.querySelector('.startActions button.primary');
+ const feedback=document.querySelector('#betaFeedback');
+ if(legacyStart&&legacyImport&&feedback){
+  const welcome=document.createElement('section');welcome.id='betaWelcome';welcome.setAttribute('aria-label','拾光印社 Beta');
+  const title=document.createElement('h1');title.textContent='把照片做成拍立得';
+  const summary=document.createElement('p');summary.textContent='导入照片，排版后打印。原图只留在本机。';
+  const primary=makeButton('betaWelcomeImport','导入照片',()=>legacyImport.click());primary.className='primary';
+  const secondary=document.createElement('div');secondary.className='betaWelcomeSecondary';
+  secondary.append(makeButton('betaReplayOnboarding','重看引导',replay),
+                   makeButton('betaWelcomeFeedback','意见反馈',()=>feedback.click()));
+  welcome.append(title,summary,primary,secondary);
+  legacyStart.before(welcome);
  }
- // Never cover a restored draft or an editor that was already used while storage opened.
+ const editor=document.querySelector('.workflowBar');
+ if(editor){
+  const control=makeButton('betaReplayOnboardingEditor','重看引导',replay);
+  control.className='minor';editor.append(control);
+ }
+ // Do not interrupt an active editing session. A saved (not open) draft stays untouched.
  if(!readSeen()){
   let interacted=false;
   const noteInteraction=()=>{interacted=true;};
@@ -5446,7 +5477,7 @@ function initBetaOnboarding(){
   document.addEventListener('keydown',noteInteraction,{capture:true});
   betaDraftStartup.then(()=>{
    const empty=document.querySelector('#workflowScroll')?.classList.contains('empty75');
-   if(!interacted&&!readSeen()&&draftReady&&!draftExisting&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
+   if(!interacted&&!readSeen()&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
   }).catch(()=>{}).finally(()=>{
    document.removeEventListener('pointerdown',noteInteraction,true);
    document.removeEventListener('keydown',noteInteraction,true);

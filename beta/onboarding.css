@@ -168,3 +168,20 @@
 @media(max-height:520px){#ifsOnboarding .obViewport{height:180px}}
 
 #pinnedPreview.empty75 #betaReplayOnboardingEditor{display:none!important}
+
+
+/* A quiet, three-action welcome; the editor keeps its original layout. */
+#betaWelcome{display:none}
+#workflowScroll.empty75>#betaWelcome{
+ display:block;box-sizing:border-box;width:min(100%,440px);
+ margin:clamp(24px,12vh,120px) auto 28px;padding:0 20px;text-align:center;color:#f3ede4
+}
+#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75,
+body:has(#workflowScroll.empty75>#betaWelcome) #pinnedPreview{display:none!important}
+#betaWelcome h1{font-size:clamp(24px,6.2vw,32px);line-height:1.2;margin:0 0 10px;color:#f5e8d6}
+#betaWelcome p{margin:0 0 28px;font-size:14px;line-height:1.6;color:#bcb9b4}
+#betaWelcome button{width:100%;min-width:0;margin:0;font:inherit;cursor:pointer;border-radius:12px}
+#betaWelcome #betaWelcomeImport{min-height:54px;background:#f0d0ac;color:#20170f;font-weight:750;border:1px solid transparent}
+#betaWelcome .betaWelcomeSecondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#betaWelcome .betaWelcomeSecondary button{min-height:44px;font-size:13px;color:#dfdbd5;background:#171a20;border:1px solid #464951}
+#betaWelcome button:focus-visible{outline:2px solid #f0d0ac;outline-offset:2px}

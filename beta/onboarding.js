@@ -1,7 +1,8 @@
 // Compiled into Beta only: 7-step interactive first-launch onboarding using authentic app UI text and elements.
 function initBetaOnboarding(){
- const KEY='ifs-beta:ifs_onboarding_seen_v1';
- const readSeen=()=>{try{const k=KEY;return localStorage.getItem(k)==='1';}catch{return true;}};
+ // This release has a new first-view marker. The old pilot does not suppress it.
+ const KEY='ifs-beta:ifs_onboarding_seen_v2';
+ const readSeen=()=>{try{const k=KEY;return localStorage.getItem(k)==='1';}catch{return false;}};
  const writeSeen=()=>{try{const k=KEY,v='1';localStorage.setItem(k,v);}catch{}};
  const steps=[
   {
@@ -122,18 +123,31 @@ function initBetaOnboarding(){
   if(Math.abs(dx)>40){if(dx<0&&index<steps.length-1)render(index+1);else if(dx>0&&index>0)render(index-1);}
  });
  viewport.addEventListener('pointercancel',()=>{touchX=null;});
- for(const [host,id] of [[document.querySelector('.guideStart75 .startActions'),'betaReplayOnboarding'],
-                         [document.querySelector('.workflowBar'),'betaReplayOnboardingEditor']]){
-  if(!host)continue;
-  const replay=document.createElement('button');
-  replay.id=id;
-  replay.type='button';
-  replay.className='minor';
-  replay.textContent='重看引导';
-  replay.onclick=()=>{if(!archiveBusy())open(0);};
-  host.append(replay);
+ const makeButton=(id,label,action)=>{
+  const button=document.createElement('button');button.id=id;button.type='button';
+  button.textContent=label;button.onclick=action;return button;
+ };
+ const replay=()=>{if(!archiveBusy())open(0);};
+ const legacyStart=document.querySelector('.guideStart75');
+ const legacyImport=legacyStart?.querySelector('.startActions button.primary');
+ const feedback=document.querySelector('#betaFeedback');
+ if(legacyStart&&legacyImport&&feedback){
+  const welcome=document.createElement('section');welcome.id='betaWelcome';welcome.setAttribute('aria-label','拾光印社 Beta');
+  const title=document.createElement('h1');title.textContent='把照片做成拍立得';
+  const summary=document.createElement('p');summary.textContent='导入照片，排版后打印。原图只留在本机。';
+  const primary=makeButton('betaWelcomeImport','导入照片',()=>legacyImport.click());primary.className='primary';
+  const secondary=document.createElement('div');secondary.className='betaWelcomeSecondary';
+  secondary.append(makeButton('betaReplayOnboarding','重看引导',replay),
+                   makeButton('betaWelcomeFeedback','意见反馈',()=>feedback.click()));
+  welcome.append(title,summary,primary,secondary);
+  legacyStart.before(welcome);
  }
- // Never cover a restored draft or an editor that was already used while storage opened.
+ const editor=document.querySelector('.workflowBar');
+ if(editor){
+  const control=makeButton('betaReplayOnboardingEditor','重看引导',replay);
+  control.className='minor';editor.append(control);
+ }
+ // Do not interrupt an active editing session. A saved (not open) draft stays untouched.
  if(!readSeen()){
   let interacted=false;
   const noteInteraction=()=>{interacted=true;};
@@ -141,7 +155,7 @@ function initBetaOnboarding(){
   document.addEventListener('keydown',noteInteraction,{capture:true});
   betaDraftStartup.then(()=>{
    const empty=document.querySelector('#workflowScroll')?.classList.contains('empty75');
-   if(!interacted&&!readSeen()&&draftReady&&!draftExisting&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
+   if(!interacted&&!readSeen()&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
   }).catch(()=>{}).finally(()=>{
    document.removeEventListener('pointerdown',noteInteraction,true);
    document.removeEventListener('keydown',noteInteraction,true);

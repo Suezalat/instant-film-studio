@@ -84,7 +84,7 @@ test('new Beta projects default to enabled four-corner guides and explicit choic
 test('the seven-step tutorial is Beta-only, has no network or project writes and respects reduced motion',()=>{
  const js=get('onboarding.js'),css=get('onboarding.css');
  assert.equal([...js.matchAll(/badge:'STEP \d \/ 7/g)].length,7);
- assert.match(js,/ifs-beta:ifs_onboarding_seen_v1/);
+ assert.match(js,/ifs-beta:ifs_onboarding_seen_v2/);
  assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|indexedDB|sendBeacon)\b|https?:\/\//);
  assert.doesNotMatch(css,/@import|url\(/);
  assert.match(css,/prefers-reduced-motion:reduce/);
@@ -96,8 +96,8 @@ test('the seven-step tutorial is Beta-only, has no network or project writes and
 test('tutorial can replay all steps, skip, and never changes imported settings',async()=>{
  const {$,all,env,api,flush}=studio('beta/index.html',390,844);
  await flush();
- const k='ifs-beta:ifs_onboarding_seen_v1';
- assert.ok($('#betaReplayOnboarding').closest('.guideStart75 .startActions'));
+ const k='ifs-beta:ifs_onboarding_seen_v2';
+ assert.ok($('#betaReplayOnboarding').closest('#betaWelcome .betaWelcomeSecondary'));
  assert.ok($('#betaReplayOnboardingEditor').closest('.workflowBar'));
  await api.importPhotos([photo(0)]);await flush();
  $('#cropStyle').value='full';$('#cropMarks').checked=false;
@@ -110,7 +110,7 @@ test('tutorial can replay all steps, skip, and never changes imported settings',
  $('#obNext').onclick();
  assert.equal($('#ifsOnboarding').hidden,true);
  assert.equal(env.localStorage.getItem(k),'1');
- assert.equal(env.localStorage.getItem('ifs_onboarding_seen_v1'),null);
+ assert.equal(env.localStorage.getItem('ifs_onboarding_seen_v2'),null);
  assert.equal($('#cropStyle').value,'full');assert.equal($('#cropMarks').checked,false);
  assert.equal(api.records.filter(r=>r.file).length,1);
  $('#betaReplayOnboardingEditor').onclick();await flush();
@@ -118,21 +118,49 @@ test('tutorial can replay all steps, skip, and never changes imported settings',
  $('#obSkip').onclick();assert.equal($('#ifsOnboarding').hidden,true);
 });
 
-test('automatic onboarding waits for a verified empty draft and does not repeat',async()=>{
- const k='ifs-beta:ifs_onboarding_seen_v1';
+test('new and returning devices see the guide once; a saved draft is untouched',async()=>{
+ const k='ifs-beta:ifs_onboarding_seen_v2';
  const first=studio('beta/index.html',390,650);await first.flush();
  assert.equal(first.$('#ifsOnboarding').hidden,false);
  first.$('#obSkip').onclick();
  const second=studio('beta/index.html',390,650,{storageEntries:[[k,first.env.localStorage.getItem(k)]]});
  await second.flush();
  assert.equal(second.$('#ifsOnboarding').hidden,true);
+ const old=studio('beta/index.html',390,650,{storageEntries:[['ifs-beta:ifs_onboarding_seen_v1','1']]});
+ await old.flush();
+ assert.equal(old.$('#ifsOnboarding').hidden,false);
+ old.$('#obSkip').onclick();
+ assert.equal(old.env.localStorage.getItem(k),'1');
+ assert.equal(old.env.localStorage.getItem('ifs-beta:ifs_onboarding_seen_v1'),'1');
  const existing=studio('beta/index.html',390,650,{startupDraft:{count:2,time:1700000000000}});
  await existing.flush();
  assert.match(existing.$('#draftStatus').textContent,/旧草稿/);
- assert.equal(existing.$('#ifsOnboarding').hidden,true);
- assert.equal(existing.env.localStorage.getItem(k),null);
- existing.$('#betaReplayOnboarding').onclick();
  assert.equal(existing.$('#ifsOnboarding').hidden,false);
+ assert.equal(existing.env.localStorage.getItem(k),null);
  existing.$('#obSkip').onclick();
  assert.equal(existing.drafts.get('latest').count,2);
+});
+
+
+test('Beta welcome keeps only the three requested actions and routes them to existing features',async()=>{
+ const {$,all,env,flush}=studio('beta/index.html',390,844,{storageEntries:[['ifs-beta:ifs_onboarding_seen_v2','1']]});
+ await flush();
+ const home=$('#betaWelcome');
+ const labels=[...home.querySelectorAll('button')].map(b=>b.textContent);
+ assert.deepEqual(labels,['导入照片','重看引导','意见反馈']);
+ assert.equal($('#betaWelcomeImport').parentElement,home);
+ assert.equal($('#betaReplayOnboarding').parentElement,$('#betaWelcomeFeedback').parentElement);
+ assert.equal(home.querySelectorAll('img,select,input').length,0);
+ assert.ok($('#workflowScroll').classList.contains('empty75'));
+ let imports=0,opened=null;
+ $('#frontImport').onclick=()=>{imports++;};
+ env.open=(...args)=>{opened=args;};
+ $('#betaWelcomeImport').onclick();
+ $('#betaWelcomeFeedback').onclick();
+ assert.equal(imports,1);
+ assert.deepEqual(opened,['./feedback.html','_blank','noopener,noreferrer']);
+ $('#betaReplayOnboarding').onclick();
+ assert.equal($('#ifsOnboarding').hidden,false);
+ $('#obSkip').onclick();assert.equal($('#ifsOnboarding').hidden,true);
+ assert.match(get('onboarding.css'),/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
