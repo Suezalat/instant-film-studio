@@ -170,13 +170,22 @@
 #pinnedPreview.empty75 #betaReplayOnboardingEditor{display:none!important}
 
 
-/* A quiet, three-action welcome; the editor keeps its original layout. */
+/* A centered three-action welcome over the existing animated photo wall. */
 #betaWelcome{display:none}
+body:has(#workflowScroll.empty75>#betaWelcome) .container{padding:0}
+#workflowScroll.empty75:has(>#betaWelcome){position:relative;padding:0}
 #workflowScroll.empty75>#betaWelcome{
- display:block;box-sizing:border-box;width:min(100%,440px);
- margin:clamp(24px,12vh,120px) auto 28px;padding:0 20px;text-align:center;color:#f3ede4
+ position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+ box-sizing:border-box;width:min(100%,440px);min-height:100vh;min-height:100dvh;margin:0 auto;
+ padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right))
+         max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+ text-align:center;color:#f3ede4
 }
-#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75,
+#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75{
+ position:absolute;inset:0;z-index:0;pointer-events:none;
+ margin:0;padding:0;border:0;background:none;overflow:visible
+}
+#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75>:not(.ifsAmbientBg),
 body:has(#workflowScroll.empty75>#betaWelcome) #pinnedPreview{display:none!important}
 #betaWelcome h1{font-size:clamp(24px,6.2vw,32px);line-height:1.2;margin:0 0 10px;color:#f5e8d6}
 #betaWelcome p{margin:0 0 28px;font-size:14px;line-height:1.6;color:#bcb9b4}

@@ -164,3 +164,22 @@ test('Beta welcome keeps only the three requested actions and routes them to exi
  $('#obSkip').onclick();assert.equal($('#ifsOnboarding').hidden,true);
  assert.match(get('onboarding.css'),/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
+
+
+test('minimal Beta welcome keeps the original motion wall while the foreground centers',async()=>{
+ const {$,all,api,flush}=studio('beta/index.html',390,844,{storageEntries:[['ifs-beta:ifs_onboarding_seen_v2','1']]});
+ await flush();
+ assert.equal(all('.ifsAmbientBg').length,1);
+ assert.ok($('.guideStart75>.ifsAmbientBg'));
+ assert.equal($('.ifsAmbientBg').getAttribute('aria-hidden'),'true');
+ assert.ok($('.ifsAmbientLane.dirLeft'));assert.ok($('.ifsAmbientLane.dirRight'));
+ const css=get('onboarding.css');
+ assert.match(css,/display:flex;flex-direction:column;justify-content:center;align-items:stretch/);
+ assert.match(css,/min-height:100dvh;margin:0 auto/);
+ assert.match(css,/guideStart75>:not\(\.ifsAmbientBg\)/);
+ assert.match(html,/prefers-reduced-motion:reduce[^{}]*\{\.ifsAmbientLane\{animation:none!important/);
+ await api.importPhotos([photo(0)]);await flush();
+ assert.equal($('.guideStart75').hidden,true);
+ assert.equal($('#workflowScroll').classList.contains('empty75'),false);
+ assert.equal(all('#betaWelcome button').length,3);
+});
