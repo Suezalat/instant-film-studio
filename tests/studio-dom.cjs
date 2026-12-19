@@ -44,14 +44,14 @@ for(const [p,name] of [[HTMLInputElement.prototype,'checked'],[HTMLElement.proto
   Object.defineProperty(p,name,{get(){return this.hasAttribute(name);},set(value){this.toggleAttribute(name,!!value);}});
 }
 HTMLElement.prototype.scrollIntoView=HTMLElement.prototype.scrollTo=()=>{};
-function studio(file='offline-test/index.html',width=390,height=844){
+function studio(file='offline-test/index.html',width=390,height=844,{startupDraft,storageEntries=[]}={}){
   if(process.env.IFS_TEST_PRODUCTION==='1'&&file==='offline-test/index.html')file='index.html';
   const html=fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
   const {window,document}=parseHTML(html);
   const input=document.querySelector('#batchInput'),listen=input.addEventListener.bind(input);
   input.addEventListener=(type,fn,...args)=>{if(type==='change')input.importChange=fn;listen(type,fn,...args);};
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
-  const storage=new Map(),urls=new Map(),downloads=[],frames=new Map();
+  const storage=new Map(storageEntries),urls=new Map(),downloads=[],frames=new Map();
   let id=0;
   class LocalImage extends Image {
     set src(url){
@@ -66,7 +66,7 @@ function studio(file='offline-test/index.html',width=390,height=844){
   }
   function Option(label,value){const el=document.createElement('option');el.textContent=label;el.value=value??label;return el;}
   // Exercise the app's actual snapshot/ZIP paths with an ephemeral request store.
-  const drafts=new Map();
+  const drafts=new Map(startupDraft?[['latest',startupDraft]]:[]);
   const db={transaction(){
     const tx={objectStore:()=>({
       get:key=>({result:drafts.get(key)}),
@@ -77,7 +77,7 @@ function studio(file='offline-test/index.html',width=390,height=844){
     return tx;
   }};
   const indexedDB={open(name){
-    if(name!==(html.includes('ifs-offline-test:')?'IFS_OFFLINE_TEST_Local_Draft':'IFS_Local_Draft'))throw Error('No other IndexedDB stores in fixture');
+    if(name!==(file.startsWith('beta/')?'IFS_BETA_Local_Draft':html.includes('ifs-offline-test:')?'IFS_OFFLINE_TEST_Local_Draft':'IFS_Local_Draft'))throw Error('No other IndexedDB stores in fixture');
     const req={result:db};
     queueMicrotask(()=>req.onsuccess());
     return req;

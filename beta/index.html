@@ -3,9 +3,9 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.2"/>
+<meta name="ifs-release" content="v100.0.11-beta.3"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.2</title>
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.3</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -107,6 +107,175 @@
 #betaUpdateNotice button{font:inherit;padding:6px 10px;min-height:44px;color:#251b14;background:#e6c3a2;border:1px solid transparent;border-radius:8px}
 #betaUpdateNotice button:last-child{color:#f8e9d9;background:transparent;border-color:#8c7a67}
 #betaUpdateNotice button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+#ifsOnboarding{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));background:rgba(6,7,10,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .26s ease;touch-action:pan-y}
+#ifsOnboarding[hidden]{display:none!important}
+#ifsOnboarding.is-open{opacity:1}
+.obCard{position:relative;width:100%;max-width:416px;background:linear-gradient(175deg,#181b21 0%,#121419 100%);border:1px solid rgba(241,208,170,.24);border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06);padding:15px 16px 18px;color:#f2eee8;overflow:hidden;transform:translateY(14px) scale(.98);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+#ifsOnboarding.is-open .obCard{transform:translateY(0) scale(1)}
+.obTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.obBadge{font-size:11px;letter-spacing:.11em;color:#e0be98;font-weight:700}
+.obSkip{appearance:none;border:0;background:transparent;color:#bcbfc4;font:inherit;font-size:13px;min-height:44px;min-width:44px;padding:0 8px;margin:-8px -8px -8px 0;border-radius:10px;cursor:pointer}
+.obSkip:hover,.obSkip:focus-visible{color:#fff0de;background:rgba(255,255,255,.06)}
+.obSkip:focus-visible,.obBtn:focus-visible,.obDot:focus-visible,#betaReplayOnboarding:focus-visible{outline:2px solid #ffdaad;outline-offset:2px}
+.obViewport{position:relative;width:100%;overflow:hidden;border-radius:16px;background:#0e1014;border:1px solid #30333a;height:242px;margin-bottom:15px}
+.obScene{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:9px;opacity:0;pointer-events:none;transition:opacity .24s ease}
+.obScene.is-active{opacity:1;pointer-events:auto}
+.obTextBox{min-height:76px;text-align:center;margin-bottom:12px}
+.obTitle{margin:0 0 6px;font-size:19px;line-height:1.3;color:#f8efe5;font-weight:750;letter-spacing:.01em}
+.obDesc{margin:0;font-size:13.5px;line-height:1.6;color:#c7c1b9}
+.obDots{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
+.obDot{appearance:none;border:0;padding:0;width:28px;height:28px;display:grid;place-items:center;background:none;cursor:pointer;border-radius:6px}
+.obDot::before{content:"";width:7px;height:7px;border-radius:999px;background:#62656f;transition:width .24s ease,background .24s ease}
+.obDot[aria-current=step]::before{width:20px;background:#f1d0aa}
+.obActions{display:flex;gap:10px}
+.obBtn{appearance:none;flex:1;min-height:46px;border-radius:12px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+.obBtn:active{transform:scale(.98)}
+.obBtn.prev{flex:0 0 88px;background:#23262d;color:#e7e0d9;border:1px solid #40444d}
+.obBtn.next{background:#f1d0aa;color:#1e1712;border:1px solid #f1d0aa}
+.obBtn.prev[hidden]{display:none}
+/* Shared real-UI miniature chrome */
+.obPanel{background:#181b20;border:1px solid #343841;border-radius:13px;padding:10px 11px}
+.obRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#e9d4be}
+.obFakeSelect{background:#101216;border:1px solid #3a3d45;border-radius:8px;padding:5px 9px;color:#f2eee8;font-size:11px;white-space:nowrap}
+.obRealPrimary{margin-top:8px;width:100%;border-radius:10px;padding:9px 10px;text-align:center;font-size:13px;font-weight:760;background:#e0be98;color:#1a1411;box-shadow:0 4px 12px rgba(224,190,152,.18)}
+.obMiniPill{font-size:10.5px;padding:3px 7px;border-radius:7px;background:#25292e;border:1px solid #484b50;color:#d6d0c8;white-space:nowrap}
+.obMiniPill.accent{color:#f0cba3;border-color:#7c6248;background:#322820}
+.obHintLine{font-size:11px;color:#b8b2ab;text-align:center}
+/* Scene 1: Import photos */
+.obStrip{display:flex;gap:8px;padding:8px;border-radius:12px;background:#14161b;border:1px solid #2c2f36;justify-content:center;position:relative}
+.obThumb{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1.5px solid #464950;background:#23262d;opacity:0;transform:translateY(14px) scale(.9)}
+.obThumb i{display:block;width:100%;height:100%}
+.obThumb.t1 i{background:linear-gradient(145deg,#355c7d,#c06c84 62%,#f67280)}
+.obThumb.t2 i{background:linear-gradient(160deg,#d7a875,#8a5a44 55%,#2c353d)}
+.obThumb.t3 i{background:linear-gradient(150deg,#2f5241,#6b9080 58%,#dce1de)}
+.obIdx{position:absolute;top:3px;left:3px;min-width:17px;height:17px;border-radius:4px;background:#121212df;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.obSizeTag{position:absolute;left:3px;right:3px;bottom:3px;border-radius:3px;background:#121212df;color:#fff;font-size:10px;font-weight:600;text-align:center;line-height:1.35}
+.obScene.is-active .obRealPrimary{animation:obBtnTap .55s ease .08s forwards}
+.obScene.is-active .obThumb.t1{animation:obThumbIn .42s cubic-bezier(.22,1,.36,1) .28s forwards}
+.obScene.is-active .obThumb.t2{animation:obThumbIn .42s cubic-bezier(.22,1,.36,1) .44s forwards}
+.obScene.is-active .obThumb.t3{animation:obThumbIn .42s cubic-bezier(.22,1,.36,1) .60s forwards}
+/* Scene 2: Drag reorder swap */
+.obStripSort{display:flex;gap:10px;padding:14px 10px;border-radius:12px;background:#14161b;border:1px solid #2c2f36;justify-content:center}
+.obThumbSort{position:relative;width:78px;height:78px;border-radius:8px;overflow:hidden;border:1.5px solid #464950;background:#23262d}
+.obThumbSort i{display:block;width:100%;height:100%}
+.obThumbSort.s1 i{background:linear-gradient(145deg,#355c7d,#c06c84 62%,#f67280)}
+.obThumbSort.s2 i{background:linear-gradient(160deg,#d7a875,#8a5a44 55%,#2c353d)}
+.obThumbSort.s3 i{background:linear-gradient(150deg,#2f5241,#6b9080 58%,#dce1de)}
+.obScene.is-active .obThumbSort.s1{animation:obSwapRight 1.1s cubic-bezier(.22,1,.36,1) .28s forwards}
+.obScene.is-active .obThumbSort.s2{animation:obSwapLeft 1.1s cubic-bezier(.22,1,.36,1) .28s forwards}
+@keyframes obBtnTap{0%{transform:scale(1)}40%{transform:scale(.96);filter:brightness(.92)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes obThumbIn{from{opacity:0;transform:translateY(14px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes obSwapRight{0%{transform:translateX(0)}45%,100%{transform:translateX(88px)}}
+@keyframes obSwapLeft{0%{transform:translateX(0) translateY(0) scale(1);border-color:#464950;z-index:2}25%{transform:translateX(-18px) translateY(-10px) scale(1.07);border-color:#ffd4a5;box-shadow:0 10px 22px rgba(0,0,0,.55);z-index:2}70%{transform:translateX(-88px) translateY(-6px) scale(1.04);border-color:#ffd4a5;box-shadow:0 10px 22px rgba(0,0,0,.55);z-index:2}100%{transform:translateX(-88px) translateY(0) scale(1);border-color:#ffd4a5;box-shadow:0 0 0 1px #ffd4a5;z-index:2}}
+/* Scene 3: Size selector */
+.obFilmBtns{display:flex;gap:7px;margin-top:10px}
+.obFilmChipBtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:88px;padding:9px 4px;border-radius:9px;background:#25292e;border:1px solid #484b50;color:#eee4d7;font-size:11px}
+.obFilmChipBtn .obRatio{box-sizing:border-box;background:#f4ece0;border-radius:1px;padding:2px 2px 7px}
+.obFilmChipBtn .obRatio i{display:block;width:100%;height:100%;background:#797978}
+.obFilmChipBtn.sm .obRatio{width:22px;height:34px}
+.obFilmChipBtn.sq .obRatio{width:29px;height:34px}
+.obFilmChipBtn.wd .obRatio{width:40px;height:32px}
+.obFilmChipBtn b{font-size:12.5px;line-height:1.1}
+.obFilmChipBtn small{font-size:10px;color:#d0cbc6;white-space:nowrap}
+.obScene.is-active .obFilmChipBtn.sm{animation:obChipUnselect .2s ease .82s forwards;background:#403328;color:#ffe7c9;border-color:#ecc49b;box-shadow:inset 0 0 0 1px #ecc49b}
+.obScene.is-active .obFilmChipBtn.wd{animation:obChipActivate .45s cubic-bezier(.22,1,.36,1) .82s forwards}
+@keyframes obChipUnselect{to{background:#25292e;color:#eee4d7;border-color:#484b50;box-shadow:none}}
+@keyframes obChipActivate{to{background:#403328;color:#ffe7c9;border-color:#ecc49b;box-shadow:inset 0 0 0 1px #ecc49b}}
+/* Scene 4: Border color & frame style */
+.obFrameDemo{display:flex;gap:14px;align-items:center;justify-content:center}
+.obDemoCard{flex:0 0 98px;height:122px;border-radius:4px;padding:8px 8px 24px;background:#f6f1e6;box-shadow:0 12px 26px rgba(0,0,0,.48)}
+.obDemoCard i{display:block;width:100%;height:100%;border-radius:2px;background:linear-gradient(155deg,#3f617a,#c07b6f 58%,#e7c49a)}
+.obSwatchList{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.obSwatchBtn{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:#23262d;border:1px solid #40444d;font-size:11.5px;color:#e7e0d9}
+.obSwatchBtn em{width:15px;height:15px;border-radius:999px;border:1px solid #595550;font-style:normal}
+.obScene.is-active .obDemoCard{animation:obBorderShift 1.1s ease .35s forwards}
+.obScene.is-active .obSwatchBtn.warm{animation:obChipActivate .4s ease .8s forwards}
+@keyframes obBorderShift{0%{background:#f6f1e6}45%{background:#202227}100%{background:#e9d6be}}
+/* Scene 5: Copyright-free film tone + LUT + slider */
+.obColorRow{display:flex;gap:10px;align-items:center}
+.obColorPreview{position:relative;flex:0 0 92px;height:112px;border-radius:4px;padding:6px 6px 18px;background:#f4ece0;box-shadow:0 8px 20px rgba(0,0,0,.42)}
+.obColorPreview i{display:block;width:100%;height:100%;border-radius:2px;background:linear-gradient(155deg,#3f617a 0%,#9b786f 52%,#e4ba8a 100%);filter:saturate(.62) contrast(.94) brightness(.94)}
+.obColorControls{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.obPresetStrip{display:flex;flex-wrap:wrap;gap:5px}
+.obPresetBtn{font-size:10.5px;padding:5px 8px;border-radius:8px;background:#23262d;border:1px solid #40444d;color:#ddd6ce}
+.obSliderBox{display:flex;flex-direction:column;gap:4px}
+.obSliderHead{display:flex;justify-content:space-between;font-size:10.5px;color:#c7c1b9}
+.obSliderTrack{position:relative;height:6px;border-radius:999px;background:#2a2d34;overflow:hidden}
+.obSliderFill{position:absolute;left:0;top:0;bottom:0;width:30%;background:#c8a27d;border-radius:999px}
+.obScene.is-active .obPresetBtn.gold{animation:obChipActivate .4s ease .52s forwards}
+.obScene.is-active .obColorPreview i{animation:obFilmGrade .9s ease .52s forwards}
+.obScene.is-active .obSliderFill{animation:obSliderGrow .85s cubic-bezier(.22,1,.36,1) .7s forwards}
+@keyframes obFilmGrade{from{filter:saturate(.62) contrast(.94) brightness(.94)}to{filter:saturate(1.22) contrast(1.08) sepia(.18) brightness(1.03)}}
+@keyframes obSliderGrow{from{width:30%}to{width:75%}}
+/* Scene 6: Caption zoom + date stamp */
+.obBandFrame{background:#f4efe6;border-radius:10px;border:1px solid #3c3a37;padding:12px 13px;color:#3d352e;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:66px;box-shadow:0 10px 24px rgba(0,0,0,.38)}
+.obBandLeft{display:flex;flex-direction:column;gap:3px}
+.obBandTitle{font-size:14px;font-weight:750;letter-spacing:.02em;opacity:0;transform:translateY(6px)}
+.obBandSub{font-size:10px;color:#7a6f64;opacity:0;transform:translateY(4px)}
+.obBandStamp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#8c6342;border:1px solid rgba(140,99,66,.38);border-radius:4px;padding:2px 7px;opacity:0;transform:translateX(8px);white-space:nowrap}
+.obStatusGood{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;background:#1b2825;border-left:3px solid #a8dec4;font-size:11px;color:#cfe7dc;opacity:0}
+.obScopeRow{display:flex;gap:6px;justify-content:flex-end}
+.obScene.is-active .obBandTitle{animation:obFadeUp .42s ease .18s forwards}
+.obScene.is-active .obBandSub{animation:obFadeUp .42s ease .34s forwards}
+.obScene.is-active .obBandStamp{animation:obStampSlide .48s cubic-bezier(.22,1,.36,1) .68s forwards}
+.obScene.is-active .obStatusGood{animation:obFadeIn .38s ease 1.02s forwards}
+@keyframes obFadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes obStampSlide{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+/* Scene 7: Preflight + mixed sheet + PDF */
+.obPreflight{border-left:3px solid #a8dec4;background:#1b2825;border-radius:3px 8px 8px 3px;padding:7px 10px;color:#e2ebe7;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.obPreflight strong{font-size:12px;color:#a8dec4}
+.obPreflight span{font-size:11px;color:#d6e3dd}
+.obMarksRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#f0dfcc;padding:0 2px}
+.obCheckLabel{display:flex;align-items:center;gap:5px}
+.obCheckBox{width:14px;height:14px;border-radius:3px;background:#e7bd8d;color:#1e1712;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.obSheetWrap{display:flex;align-items:center;gap:10px}
+.obSheet{position:relative;flex:0 0 166px;height:112px;background:#f4efe6;border-radius:3px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.obSlot{position:absolute;border:1px solid rgba(50,45,40,.14);background:#fff;padding:2px 2px 7px;opacity:0;transform:scale(.84)}
+.obSlot i{display:block;width:100%;height:100%}
+.obSlot.s1{left:10px;top:10px;width:36px;height:52px}
+.obSlot.s1 i{background:linear-gradient(155deg,#355c7d,#c06c84)}
+.obSlot.s2{left:54px;top:10px;width:100px;height:52px}
+.obSlot.s2 i{background:linear-gradient(150deg,#d7a875,#6b5245)}
+.obSlot.s3{left:10px;top:69px;width:44px;height:34px}
+.obSlot.s3 i{background:linear-gradient(145deg,#2f5241,#6b9080)}
+.obSlot.s4{left:62px;top:69px;width:44px;height:34px}
+.obSlot.s4 i{background:linear-gradient(160deg,#5f6c7b,#a8c0d4)}
+.obCrop{position:absolute;width:8px;height:8px;border-color:#c96c45;border-style:solid;border-width:0;opacity:0}
+.obCrop.tl{left:4px;top:4px;border-top-width:1.5px;border-left-width:1.5px}
+.obCrop.tr{right:4px;top:4px;border-top-width:1.5px;border-right-width:1.5px}
+.obCrop.bl{left:4px;bottom:4px;border-bottom-width:1.5px;border-left-width:1.5px}
+.obCrop.br{right:4px;bottom:4px;border-bottom-width:1.5px;border-right-width:1.5px}
+.obExportCol{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.obRealPdf{border-radius:10px;padding:9px 8px;text-align:center;font-size:12.5px;font-weight:760;background:#f1d0aa;color:#211913;opacity:.88}
+.obRealProof{border-radius:10px;padding:8px 6px;text-align:center;font-size:11.5px;color:#f1d0aa;border:1px solid #866c4f;background:#342d25}
+.obScene.is-active .obSlot.s1{animation:obSlotIn .38s cubic-bezier(.22,1,.36,1) .08s forwards}
+.obScene.is-active .obSlot.s2{animation:obSlotIn .38s cubic-bezier(.22,1,.36,1) .20s forwards}
+.obScene.is-active .obSlot.s3{animation:obSlotIn .38s cubic-bezier(.22,1,.36,1) .32s forwards}
+.obScene.is-active .obSlot.s4{animation:obSlotIn .38s cubic-bezier(.22,1,.36,1) .44s forwards}
+.obScene.is-active .obCrop{animation:obFadeIn .32s ease .68s forwards}
+.obScene.is-active .obRealPdf{animation:obReadyPulse .7s ease .95s forwards}
+@keyframes obSlotIn{from{opacity:0;transform:scale(.82) translateY(5px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes obFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes obReadyPulse{0%{opacity:.88;transform:scale(1)}50%{opacity:1;transform:scale(1.03);box-shadow:0 0 0 3px rgba(241,208,170,.24)}100%{opacity:1;transform:scale(1)}}
+/* Replay button placed cleanly on the initial empty start screen */
+#betaReplayOnboarding{min-height:44px;flex-shrink:0;background:transparent;border:1px solid rgba(241,208,170,.32);color:#e9d4be;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+#betaReplayOnboarding:hover{background:rgba(241,208,170,.1);border-color:#e9d4be}
+@media (prefers-reduced-motion:reduce){
+ #ifsOnboarding,#ifsOnboarding .obCard,#ifsOnboarding .obScene,#ifsOnboarding .obDot::before,#ifsOnboarding .obBtn{transition:none!important}
+ #ifsOnboarding .obRealPrimary,#ifsOnboarding .obThumb,#ifsOnboarding .obThumbSort,#ifsOnboarding .obFilmChipBtn,#ifsOnboarding .obDemoCard,#ifsOnboarding .obSwatchBtn,#ifsOnboarding .obPresetBtn,#ifsOnboarding .obColorPreview i,#ifsOnboarding .obSliderFill,#ifsOnboarding .obBandTitle,#ifsOnboarding .obBandSub,#ifsOnboarding .obBandStamp,#ifsOnboarding .obStatusGood,#ifsOnboarding .obSlot,#ifsOnboarding .obCrop,#ifsOnboarding .obRealPdf{animation:none!important;opacity:1!important;transform:none!important}
+ #ifsOnboarding .obFilmChipBtn.wd,#ifsOnboarding .obSwatchBtn.warm,#ifsOnboarding .obPresetBtn.gold{background:#403328!important;color:#ffe7c9!important;border-color:#ecc49b!important;box-shadow:inset 0 0 0 1px #ecc49b!important}
+ #ifsOnboarding .obFilmChipBtn.sm{background:#25292e!important;color:#eee4d7!important;border-color:#484b50!important;box-shadow:none!important}
+ #ifsOnboarding .obDemoCard{background:#e9d6be!important}
+ #ifsOnboarding .obSliderFill{width:75%!important}
+ #ifsOnboarding .obColorPreview i{filter:saturate(1.22) contrast(1.08) sepia(.18) brightness(1.03)!important}
+}
+
+/* Keep navigation reachable on shorter phone screens. */
+#ifsOnboarding .obCard{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+#betaReplayOnboarding{min-height:44px}
+@media(max-width:380px){#ifsOnboarding{padding-inline:8px}#ifsOnboarding .obCard{padding-inline:12px}.obViewport{height:216px}}
+@media(max-height:520px){#ifsOnboarding .obViewport{height:180px}}
 
 </style>
 <meta name="theme-color" content="#14161b"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/><meta name="apple-mobile-web-app-title" content="拾光 Beta"/>
@@ -3125,7 +3294,7 @@ initFolds();
 initUnified();
 initEditorFirst();
 
-initDraft();
+const betaDraftStartup=initDraft();
 initAppShell();
 // V48: persistent single-photo viewer and a single scrollable workflow. Move nodes, never clone controls.
 function initWorkflow44(){
@@ -3228,7 +3397,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.2 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.3 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -5132,6 +5301,156 @@ if(typeof ResizeObserver!=='undefined'){let lastWidth=0;new ResizeObserver(()=>{
 
 relayout();
 $('#lutPreviewSource').onchange=refreshLutLibrary;$('#lutFavoritesOnly').onchange=refreshLutLibrary;$('#refreshLutThumbs').onclick=refreshLutLibrary;refreshLutLibrary();loadFavorites();
+// Compiled into Beta only: 7-step interactive first-launch onboarding using authentic app UI text and elements.
+function initBetaOnboarding(){
+ const KEY='ifs-beta:ifs_onboarding_seen_v1';
+ const readSeen=()=>{try{const k=KEY;return localStorage.getItem(k)==='1';}catch{return true;}};
+ const writeSeen=()=>{try{const k=KEY,v='1';localStorage.setItem(k,v);}catch{}};
+ const steps=[
+  {
+   badge:'STEP 1 / 7 · 导入照片',
+   title:'选入照片，原图仅留本机',
+   desc:'点「添加照片」可批量导入，所有处理均在本机离线完成，不会上传原图。',
+   scene:`<div class="obPanel" aria-hidden="true"><div class="obRow"><span>纸张规格</span><span class="obFakeSelect">A4 · 210 × 297 mm</span></div><div class="obRealPrimary">添加照片</div></div><div class="obStrip" aria-hidden="true"><div class="obThumb t1"><i></i><span class="obIdx">1</span><span class="obSizeTag">Mini</span></div><div class="obThumb t2"><i></i><span class="obIdx">2</span><span class="obSizeTag">Wide</span></div><div class="obThumb t3"><i></i><span class="obIdx">3</span><span class="obSizeTag">Square</span></div></div><div class="obHintLine" aria-hidden="true">本地离线处理 · 无需注册</div>`
+  },
+  {
+   badge:'STEP 2 / 7 · 调整顺序',
+   title:'照片栏拖动或长按排序',
+   desc:'拖动排序 · 触屏长按后拖动 · Alt + 方向键移动。排序不会修改每张照片的裁切位置或滤镜。',
+   scene:`<div class="obPanel" aria-hidden="true" style="display:flex;flex-direction:column;gap:9px"><div class="obRow"><strong>照片栏</strong><span class="obMiniPill">拖动排序</span></div><div class="obStripSort"><div class="obThumbSort s1"><i></i><span class="obIdx">1</span><span class="obSizeTag">Mini</span></div><div class="obThumbSort s2"><i></i><span class="obIdx">2</span><span class="obSizeTag">Wide</span></div><div class="obThumbSort s3"><i></i><span class="obIdx">3</span><span class="obSizeTag">Square</span></div></div><div class="obHintLine">拖动互换后自动重算用纸</div></div>`
+  },
+  {
+   badge:'STEP 3 / 7 · 成品尺寸',
+   title:'逐张设置或批量套用',
+   desc:'每张照片可独立设定实物毫米尺寸；需要统一规格时点右上角「批量套用尺寸…」。',
+   scene:`<div class="obPanel" aria-hidden="true"><div class="obRow"><strong>成品尺寸 · mm</strong><span class="obMiniPill accent">批量套用尺寸…</span></div><div class="obFilmBtns"><div class="obFilmChipBtn sm"><span class="obRatio"><i></i></span><b>Mini</b><small>54×86</small></div><div class="obFilmChipBtn sq"><span class="obRatio"><i></i></span><b>Square</b><small>72×86</small></div><div class="obFilmChipBtn wd"><span class="obRatio"><i></i></span><b>Wide</b><small>108×85</small></div></div></div>`
+  },
+  {
+   badge:'STEP 4 / 7 · 相框与边框',
+   title:'边框颜色（当前照片）',
+   desc:'可在纯白、奶油白、米黄色、复古暖白、哑光黑间切换，也可点「复制相框和边框颜色…」批量应用。',
+   scene:`<div class="obPanel" aria-hidden="true"><div class="obRow" style="margin-bottom:9px"><strong>边框颜色（当前照片）</strong><span class="obMiniPill">复制相框和边框颜色…</span></div><div class="obFrameDemo"><div class="obDemoCard"><i></i></div><div class="obSwatchList"><div class="obSwatchBtn"><em style="background:#fefdfa"></em><span>纯白</span></div><div class="obSwatchBtn"><em style="background:#202126"></em><span>哑光黑</span></div><div class="obSwatchBtn warm"><em style="background:#e4d3b9"></em><span>复古暖白</span></div></div></div></div>`
+  },
+  {
+   badge:'STEP 5 / 7 · 胶片滤镜',
+   title:'选择胶片风格，微调滤镜强度',
+   desc:'先选择喜欢的胶片效果，再用滑块微调「滤镜强度」和「胶片颗粒」，也支持「导入 LUT」。',
+   scene:`<div class="obPanel" aria-hidden="true"><div class="obColorRow"><div class="obColorPreview"><i></i></div><div class="obColorControls"><div class="obRow"><strong>选择胶片风格</strong><span class="obMiniPill">导入 LUT</span></div><div class="obPresetStrip"><span class="obPresetBtn">原图</span><span class="obPresetBtn gold">暖金负片</span><span class="obPresetBtn">日系清透</span><span class="obPresetBtn">复古褪色</span></div><div class="obSliderBox"><div class="obSliderHead"><span>滤镜强度</span><span>75%</span></div><div class="obSliderTrack"><div class="obSliderFill"></div></div></div></div></div></div>`
+  },
+  {
+   badge:'STEP 6 / 7 · 文字与印戳',
+   title:'相框日期与文字放大预览',
+   desc:'分别编辑相框标题、日期和纪念文字。部分文字印出来较小时，软件会自动提醒你缩短或换更宽相纸。',
+   scene:`<div class="obPanel" aria-hidden="true" style="display:flex;flex-direction:column;gap:8px"><div class="obRow"><strong>当前成品文字与印戳放大预览</strong><span class="obMiniPill">仅改当前</span></div><div class="obBandFrame"><div class="obBandLeft"><span class="obBandTitle">秋日散步</span><span class="obBandSub">城南公园 · 傍晚</span></div><span class="obBandStamp">2026.12.19</span></div><div class="obStatusGood"><span>✓</span><span>字号清晰，适合按实际尺寸印制</span></div><div class="obScopeRow"><span class="obMiniPill accent">批量修改</span></div></div>`
+  },
+  {
+   badge:'STEP 7 / 7 · 排版与输出',
+   title:'确认预览，导出 PDF 或试印',
+   desc:'默认开启「裁切线 · 仅四角」。确认无截断风险后点「导出 PDF」，或先用「试印第 1 页 PDF」核对实物比例。',
+   scene:`<div class="obPreflight" aria-hidden="true"><strong>可导出打印</strong><span>1 页 A4 · 混排 4 张</span></div><div class="obMarksRow" aria-hidden="true"><span class="obCheckLabel"><span class="obCheckBox">✓</span>裁切线</span><span class="obFakeSelect">仅四角</span></div><div class="obSheetWrap" aria-hidden="true"><div class="obSheet"><span class="obCrop tl"></span><span class="obCrop tr"></span><span class="obCrop bl"></span><span class="obCrop br"></span><div class="obSlot s1"><i></i></div><div class="obSlot s2"><i></i></div><div class="obSlot s3"><i></i></div><div class="obSlot s4"><i></i></div></div><div class="obExportCol"><div class="obRealPdf">导出 PDF</div><div class="obRealProof">试印第 1 页 PDF</div></div></div>`
+  }
+ ];
+ const root=document.createElement('div');
+ root.id='ifsOnboarding';
+ root.hidden=true;
+ root.setAttribute('role','dialog');
+ root.setAttribute('aria-modal','true');
+ root.setAttribute('aria-labelledby','obTitle');
+ root.setAttribute('aria-describedby','obDesc');
+ root.innerHTML=`<div class="obCard"><div class="obTop"><span class="obBadge" id="obBadge" aria-live="polite"></span><button type="button" class="obSkip" id="obSkip">跳过</button></div><div class="obViewport" id="obViewport">${steps.map((s,i)=>`<div class="obScene" data-step="${i}">${s.scene}</div>`).join('')}</div><div class="obTextBox"><h2 class="obTitle" id="obTitle"></h2><p class="obDesc" id="obDesc"></p></div><div class="obDots" role="group" aria-label="引导步骤">${steps.map((_,i)=>`<button type="button" class="obDot" data-step="${i}" aria-label="第 ${i+1} 步"></button>`).join('')}</div><div class="obActions"><button type="button" class="obBtn prev" id="obPrev">上一步</button><button type="button" class="obBtn next" id="obNext">下一步</button></div></div>`;
+ document.body.append(root);
+ const badge=root.querySelector('#obBadge'),title=root.querySelector('#obTitle'),desc=root.querySelector('#obDesc');
+ const prev=root.querySelector('#obPrev'),next=root.querySelector('#obNext'),skip=root.querySelector('#obSkip');
+ const viewport=root.querySelector('#obViewport');
+ const scenes=[...root.querySelectorAll('.obScene')];
+ const dots=[...root.querySelectorAll('.obDot')];
+ let index=0,isOpen=false,touchX=null,lastFocus=null,unblock=[];
+ function render(i){
+  index=Math.max(0,Math.min(steps.length-1,i));
+  const s=steps[index];
+  badge.textContent=s.badge;
+  title.textContent=s.title;
+  desc.textContent=s.desc;
+  scenes.forEach((el,n)=>{
+   if(n===index){el.classList.remove('is-active');void el.offsetWidth;el.classList.add('is-active');}
+   else el.classList.remove('is-active');
+  });
+  dots.forEach((el,n)=>el.setAttribute('aria-current',n===index?'step':'false'));
+  prev.hidden=index===0;
+  next.textContent=index===steps.length-1?'开始使用':'下一步';
+ }
+ function open(startIndex=0){
+  if(isOpen)return;
+  lastFocus=document.activeElement;
+  unblock=[...document.body.children].filter(el=>el!==root&&!el.hasAttribute('inert')&&!['SCRIPT','STYLE'].includes(el.tagName));
+  unblock.forEach(el=>el.setAttribute('inert',''));
+  root.hidden=false;
+  render(startIndex);
+  isOpen=true;
+  requestAnimationFrame(()=>{if(isOpen)root.classList.add('is-open');});
+  next.focus({preventScroll:true});
+ }
+ function close(){
+  if(!isOpen)return;
+  isOpen=false;
+  writeSeen();
+  root.classList.remove('is-open');
+  root.hidden=true;
+  touchX=null;
+  unblock.forEach(el=>el.removeAttribute('inert'));
+  unblock=[];
+  if(lastFocus&&typeof lastFocus.focus==='function'){try{lastFocus.focus({preventScroll:true});}catch{}}
+ }
+ prev.onclick=()=>{render(index-1);if(prev.hidden)next.focus({preventScroll:true});};
+ next.onclick=()=>{if(index<steps.length-1)render(index+1);else close();};
+ skip.onclick=close;
+ dots.forEach(d=>{d.onclick=()=>render(Number(d.dataset.step));});
+ root.addEventListener('click',e=>{if(e.target===root)close();});
+ document.addEventListener('keydown',e=>{
+  if(!isOpen)return;
+  if(e.key==='Tab'){
+   const buttons=[...root.querySelectorAll('button')].filter(el=>!el.hidden&&!el.disabled);
+   const first=buttons[0],last=buttons.at(-1);
+   if(!buttons.includes(document.activeElement)||(e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){
+    e.preventDefault();(e.shiftKey?last:first).focus({preventScroll:true});
+   }
+  }else if(e.key==='Escape'){e.preventDefault();close();}
+  else if(e.key==='ArrowRight'){e.preventDefault();if(index<steps.length-1)render(index+1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();if(index>0)render(index-1);}
+ });
+ viewport.addEventListener('pointerdown',e=>{if(e.isPrimary)touchX=e.clientX;});
+ viewport.addEventListener('pointerup',e=>{
+  if(touchX===null)return;
+  const dx=e.clientX-touchX;touchX=null;
+  if(Math.abs(dx)>40){if(dx<0&&index<steps.length-1)render(index+1);else if(dx>0&&index>0)render(index-1);}
+ });
+ viewport.addEventListener('pointercancel',()=>{touchX=null;});
+ const host=document.querySelector('.appBar')||document.querySelector('.guideStart75 .startActions');
+ if(!host)return;
+ const replay=document.createElement('button');
+ replay.id='betaReplayOnboarding';
+ replay.type='button';
+ replay.className='minor';
+ replay.textContent='重看引导';
+ replay.onclick=()=>{if(!archiveBusy())open(0);};
+ host.append(replay);
+ // Never cover a restored draft or an editor that was already used while storage opened.
+ if(!readSeen()){
+  let interacted=false;
+  const noteInteraction=()=>{interacted=true;};
+  document.addEventListener('pointerdown',noteInteraction,{capture:true});
+  document.addEventListener('keydown',noteInteraction,{capture:true});
+  betaDraftStartup.then(()=>{
+   const empty=document.querySelector('#workflowScroll')?.classList.contains('empty75');
+   if(!interacted&&!readSeen()&&draftReady&&!draftExisting&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
+  }).catch(()=>{}).finally(()=>{
+   document.removeEventListener('pointerdown',noteInteraction,true);
+   document.removeEventListener('keydown',noteInteraction,true);
+  });
+ }
+}
+initBetaOnboarding();
+
 })();
 </script>
 
