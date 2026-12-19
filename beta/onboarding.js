@@ -1,7 +1,8 @@
 // Compiled into Beta only: 7-step interactive first-launch onboarding using authentic app UI text and elements.
 function initBetaOnboarding(){
- const KEY='ifs-beta:ifs_onboarding_seen_v1';
- const readSeen=()=>{try{const k=KEY;return localStorage.getItem(k)==='1';}catch{return true;}};
+ // This release has a new first-view marker. The old pilot does not suppress it.
+ const KEY='ifs-beta:ifs_onboarding_seen_v2';
+ const readSeen=()=>{try{const k=KEY;return localStorage.getItem(k)==='1';}catch{return false;}};
  const writeSeen=()=>{try{const k=KEY,v='1';localStorage.setItem(k,v);}catch{}};
  const steps=[
   {
@@ -146,7 +147,7 @@ function initBetaOnboarding(){
   const control=makeButton('betaReplayOnboardingEditor','重看引导',replay);
   control.className='minor';editor.append(control);
  }
- // Never cover a restored draft or an editor that was already used while storage opened.
+ // Do not interrupt an active editing session. A saved (not open) draft stays untouched.
  if(!readSeen()){
   let interacted=false;
   const noteInteraction=()=>{interacted=true;};
@@ -154,7 +155,7 @@ function initBetaOnboarding(){
   document.addEventListener('keydown',noteInteraction,{capture:true});
   betaDraftStartup.then(()=>{
    const empty=document.querySelector('#workflowScroll')?.classList.contains('empty75');
-   if(!interacted&&!readSeen()&&draftReady&&!draftExisting&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
+   if(!interacted&&!readSeen()&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
   }).catch(()=>{}).finally(()=>{
    document.removeEventListener('pointerdown',noteInteraction,true);
    document.removeEventListener('keydown',noteInteraction,true);
