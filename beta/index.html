@@ -3,9 +3,9 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.5"/>
+<meta name="ifs-release" content="v100.0.11-beta.6"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.5</title>
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.6</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -280,13 +280,22 @@
 #pinnedPreview.empty75 #betaReplayOnboardingEditor{display:none!important}
 
 
-/* A quiet, three-action welcome; the editor keeps its original layout. */
+/* A centered three-action welcome over the existing animated photo wall. */
 #betaWelcome{display:none}
+body:has(#workflowScroll.empty75>#betaWelcome) .container{padding:0}
+#workflowScroll.empty75:has(>#betaWelcome){position:relative;padding:0}
 #workflowScroll.empty75>#betaWelcome{
- display:block;box-sizing:border-box;width:min(100%,440px);
- margin:clamp(24px,12vh,120px) auto 28px;padding:0 20px;text-align:center;color:#f3ede4
+ position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+ box-sizing:border-box;width:min(100%,440px);min-height:100vh;min-height:100dvh;margin:0 auto;
+ padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right))
+         max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+ text-align:center;color:#f3ede4
 }
-#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75,
+#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75{
+ position:absolute;inset:0;z-index:0;pointer-events:none;
+ margin:0;padding:0;border:0;background:none;overflow:visible
+}
+#workflowScroll.empty75:has(>#betaWelcome)>.guideStart75>:not(.ifsAmbientBg),
 body:has(#workflowScroll.empty75>#betaWelcome) #pinnedPreview{display:none!important}
 #betaWelcome h1{font-size:clamp(24px,6.2vw,32px);line-height:1.2;margin:0 0 10px;color:#f5e8d6}
 #betaWelcome p{margin:0 0 28px;font-size:14px;line-height:1.6;color:#bcb9b4}
@@ -3416,7 +3425,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.5 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.6 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
