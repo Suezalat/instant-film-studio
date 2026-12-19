@@ -57,17 +57,13 @@ for(const width of [390,1280]){
  });
 }
 
-test('feedback embeds only the verified anonymous form and offers the same public fallback',()=>{
+test('feedback old URL directly opens the verified anonymous form without an iframe',()=>{
  const page=get('feedback.html');
  const form='https://hcn6zap36s40.feishu.cn/share/base/form/shrcnW3LABlntGQsyX7FqIwWcUe';
- const frame=page.match(/<iframe\b[^>]*>/g);
- assert.equal(frame?.length,1);assert.ok(frame[0].includes('src="'+form+'"'));
- assert.match(frame[0],/title="[^"]+"/);
- assert.match(frame[0],/referrerpolicy="no-referrer"/);
- assert.match(frame[0],/camera 'none'; microphone 'none'; geolocation 'none'/);
- assert.ok(page.includes('href="'+form+'" target="_blank" rel="noopener noreferrer"'));
- assert.doesNotMatch(page,/<textarea|复制反馈|<script\b|\/wiki\/|\/open-apis\//);
- assert.match(page,/frame-src https:\/\/hcn6zap36s40\.feishu\.cn https:\/\/accounts\.feishu\.cn https:\/\/login\.feishu\.cn;/);
+ assert.ok(page.includes('content="0; url='+form+'"'));
+ assert.ok(page.includes('href="'+form+'" rel="noreferrer"'));
+ assert.match(page,/frame-src 'none';/);
+ assert.doesNotMatch(page,/<iframe|<textarea|<script\b|\/wiki\/|\/open-apis\//);
 });
 
 test('new Beta projects default to enabled four-corner guides and explicit choices round-trip',async()=>{
