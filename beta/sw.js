@@ -1,22 +1,7 @@
-// Production cache. Keep installed app data and all other scopes.
+// Pause the Beta only. Do not modify production caches or user data.
+const ROOT=new URL('./',self.registration.scope);
 const PREFIX='ifs-beta-shell:'+self.registration.scope+':';
-const CACHE=PREFIX+'v100.0.10-beta.2';
-const ROOT=new URL('./',self.registration.scope).href;
-const ASSETS=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png','feedback.html'].map(p=>new URL(p,ROOT).href);
-const INDEX=ASSETS[0];
-self.addEventListener('install',event=>event.waitUntil((async()=>{
- const cache=await caches.open(CACHE);
- try{
-  await cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));
-  const html=await (await cache.match(INDEX)).text(),release=CACHE.slice(PREFIX.length);
-  if(!html.includes(`<meta name="ifs-release" content="${release}"`)||!html.includes('function buildCornerOnlyCutGuides(')){
-   throw Error('Application shell version mismatch');
-  }
- }catch(e){
-  await caches.delete(CACHE);
-  throw e;
- }
-})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
-self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
-self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const u=new URL(req.url);if(u.origin!==new URL(ROOT).origin)return;if(u.searchParams.has('ifs-net-test'))return;const canonical=u.origin+u.pathname;if(req.mode==='navigate'&&(canonical===ROOT||canonical===INDEX)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(INDEX)||fetch(req);})());return;}if(ASSETS.includes(canonical)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(canonical)||fetch(req);})());}});
+const PAUSED="<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>拾光印社 · Beta 暂停开放</title><style>body{margin:0;padding:24px;min-height:100dvh;box-sizing:border-box;display:grid;place-items:center;background:#202a30;color:#f0e9da;font:16px/1.7 system-ui,sans-serif}main{max-width:400px}h1{font-size:1.6rem}p{color:#c6c6c3}a{display:inline-block;padding:10px 18px;border-radius:10px;background:#e6c3a2;color:#24282b;text-decoration:none;font-weight:600}</style></head><body><main><h1>拾光印社 Beta 暂停开放</h1><p>测试版暂不对外提供。正式版仍可正常使用。</p><a href=\"../\">打开正式版</a></main><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>r.update()).catch(()=>{});}</script></body></html>";
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX))await caches.delete(key);await self.clients.claim();})()));
+self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(r.method==='GET'&&r.mode==='navigate'&&u.origin===ROOT.origin&&u.pathname.startsWith(ROOT.pathname)){event.respondWith(Promise.resolve(new Response(PAUSED,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})));}});
