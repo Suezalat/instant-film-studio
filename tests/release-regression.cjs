@@ -9,6 +9,17 @@ const vm=require('node:vm');
 const crypto=require('node:crypto');
 const {spawnSync}=require('node:child_process');
 const root=path.join(__dirname,'..');
+const channel=require('../scripts/production-channel.cjs');
+const held=channel.mode(root)==='beta';
+function formalAsset(file){
+  if(!held)return fs.readFileSync(path.join(root,file));
+  if(file==='index.html')return Buffer.from(channel.removeHold(fs.readFileSync(path.join(root,file),'utf8')));
+  if(file==='sw.js'){
+    const r=spawnSync(process.execPath,['scripts/build-release.cjs','--print-formal-worker'],{cwd:root});
+    assert.equal(r.status,0,r.stderr?.toString());return r.stdout;
+  }
+  return fs.readFileSync(path.join(root,file));
+}
 
 test('EdgeOne builds the exact patch release and rejects mixed files',t=>{
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ifs-release-'));
@@ -18,6 +29,11 @@ test('EdgeOne builds the exact patch release and rejects mixed files',t=>{
   const assets=['index.html','sw.js','manifest.webmanifest','release-sources.json','FONT-LICENSES.md',
     'icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'];
   for(const file of [script,...assets])fs.copyFileSync(path.join(root,file),path.join(tmp,file));
+  if(held){
+    const deny=spawnSync(process.execPath,[script],{cwd:tmp,encoding:'utf8'});
+    assert.notEqual(deny.status,0);assert.match(deny.stderr,/Version mismatch/);
+    for(const file of ['index.html','sw.js'])fs.writeFileSync(path.join(tmp,file),formalAsset(file));
+  }
   const build=()=>spawnSync(process.execPath,[script],{cwd:tmp,encoding:'utf8'});
   const good=build();assert.equal(good.status,0,good.stderr);
   const release=JSON.parse(fs.readFileSync(path.join(tmp,'dist','release.json')));
@@ -26,7 +42,7 @@ test('EdgeOne builds the exact patch release and rejects mixed files',t=>{
     const buf=fs.readFileSync(path.join(tmp,'dist',file));
     assert.equal(buf.length,release.files[file].bytes);
     assert.equal(crypto.createHash('sha256').update(buf).digest('hex'),release.files[file].sha256);
-    assert.ok(buf.equals(fs.readFileSync(path.join(root,file))));
+    assert.ok(buf.equals(formalAsset(file)));
   }
   const worker=path.join(tmp,'sw.js'),src=fs.readFileSync(worker,'utf8');
   assert.ok(src.includes("'v"+release.version+"'"));
@@ -38,8 +54,8 @@ test('EdgeOne builds the exact patch release and rejects mixed files',t=>{
 
 for(const prefix of ['','offline-test/']){
   test(prefix+'sw.js validates the cached HTML and preserves other scopes',async()=>{
-    const sw=fs.readFileSync(path.join(root,prefix,'sw.js'),'utf8');
-    const html=fs.readFileSync(path.join(root,prefix,'index.html'),'utf8');
+    const sw=formalAsset(prefix+'sw.js').toString('utf8');
+    const html=formalAsset(prefix+'index.html').toString('utf8');
     const scope='https://example.test/instant-film-studio/'+prefix;
     let response=html,current='',job;
     const handlers={},deleted=[],requests=[];

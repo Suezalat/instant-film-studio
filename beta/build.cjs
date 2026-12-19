@@ -4,7 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cryp
 const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const pinned=read('index.html');
+const productionChannel=require('../scripts/production-channel.cjs');
+const pinned=productionChannel.removeHold(read('index.html'));
 const sha=crypto.createHash('sha1').update('blob '+Buffer.byteLength(pinned)+'\0').update(pinned).digest('hex');
 if(sha!=='f3d5f5ccce62181c5903e64ba8e077016d21330b')throw Error('Beta requires pinned V100.0.11 shell');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'ifs-beta-build-'));
@@ -12,7 +13,7 @@ let source;
 try{
  for(const dir of ['src','scripts','offline-test'])fs.mkdirSync(path.join(temp,dir));
  fs.cpSync(path.join(root,'src/print'),path.join(temp,'src/print'),{recursive:true});
- for(const key of ['scripts/build-print.cjs','manifest.webmanifest'])fs.copyFileSync(path.join(root,key),path.join(temp,key));
+ for(const key of ['scripts/build-print.cjs','scripts/production-channel.cjs','manifest.webmanifest'])fs.copyFileSync(path.join(root,key),path.join(temp,key));
  const release=read('scripts/build-release.cjs'),ver="const version='100.0.11';";
  if(!release.includes(ver))throw Error('Unexpected base release version');
  fs.writeFileSync(path.join(temp,'scripts/build-release.cjs'),release.replace(ver,"const version='100.0.13';"));

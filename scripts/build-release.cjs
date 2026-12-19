@@ -4,6 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
 const root=path.join(__dirname,'..');
+const channelMode=require('./production-channel.cjs');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
 execFileSync(process.execPath,[path.join(__dirname,'build-print.cjs'),'--check'],{cwd:root});
 const version='100.0.11';
@@ -48,7 +49,9 @@ const worker=apply(read('offline-test/sw.js'),[
 if(/ifs-offline-test:|IFS_OFFLINE_TEST_|RC10-L|\.\.\/icon-|离线测试|测试版/.test(html+worker))throw Error('Preview configuration in production');
 new vm.Script(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')));
 new vm.Script(worker);
-for(const [name,data] of Object.entries({'index.html':html,'sw.js':worker,'manifest.webmanifest':JSON.stringify(manifest,null,2)+'\n'})){
+if(process.argv.includes('--print-formal-worker')){process.stdout.write(worker);process.exit(0);}
+const hold=channelMode.mode(root)==='beta';
+for(const [name,data] of Object.entries({'index.html':hold?channelMode.holdHTML(html):html,'sw.js':hold?channelMode.holdWorker():worker,'manifest.webmanifest':JSON.stringify(manifest,null,2)+'\n'})){
  if(process.argv.includes('--check')){
   if(read(name)!==data)throw Error('Rebuild '+name+' with node scripts/build-release.cjs');
  }else fs.writeFileSync(path.join(root,name),data);
