@@ -97,10 +97,11 @@ test('tutorial can replay all steps, skip, and never changes imported settings',
  const {$,all,env,api,flush}=studio('beta/index.html',390,844);
  await flush();
  const k='ifs-beta:ifs_onboarding_seen_v1';
- assert.ok($('#betaReplayOnboarding'));
+ assert.ok($('#betaReplayOnboarding').closest('.guideStart75 .startActions'));
+ assert.ok($('#betaReplayOnboardingEditor').closest('.workflowBar'));
  await api.importPhotos([photo(0)]);await flush();
  $('#cropStyle').value='full';$('#cropMarks').checked=false;
- $('#betaReplayOnboarding').onclick();await flush();
+ $('#betaReplayOnboardingEditor').onclick();await flush();
  assert.equal($('#ifsOnboarding').hidden,false);
  assert.equal(all('.obScene').length,7);
  assert.match($('#obBadge').textContent,/STEP 1/);
@@ -112,7 +113,7 @@ test('tutorial can replay all steps, skip, and never changes imported settings',
  assert.equal(env.localStorage.getItem('ifs_onboarding_seen_v1'),null);
  assert.equal($('#cropStyle').value,'full');assert.equal($('#cropMarks').checked,false);
  assert.equal(api.records.filter(r=>r.file).length,1);
- $('#betaReplayOnboarding').onclick();await flush();
+ $('#betaReplayOnboardingEditor').onclick();await flush();
  $('#obNext').onclick();$('#obPrev').onclick();assert.match($('#obBadge').textContent,/STEP 1/);
  $('#obSkip').onclick();assert.equal($('#ifsOnboarding').hidden,true);
 });
