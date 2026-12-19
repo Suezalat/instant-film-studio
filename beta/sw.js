@@ -1,5 +1,5 @@
 // Beta-only PWA: validate a complete new shell and wait for explicit application.
-const RELEASE='v100.0.11-beta.7';
+const RELEASE='v100.0.11-beta.8';
 const PREFIX='ifs-beta-shell:'+self.registration.scope+':';
 const CACHE=PREFIX+RELEASE;
 const ROOT=new URL('./',self.registration.scope).href;
@@ -16,7 +16,14 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
    manifest.version!==RELEASE.slice(1)||manifest.id!=='./'||manifest.scope!=='./'||manifest.start_url!=='./')throw Error('Beta shell version mismatch');
  }catch(e){await caches.delete(CACHE);throw e;}
  // Decorative assets never prevent offline access to the editor.
- try{await cache.addAll(CAMERA.map(asset=>new Request(asset,{cache:'reload'})));}catch{}
+ // Camera paths are versioned. Reuse loaded sheets without a second download.
+ // A future change of artwork must use a new camera directory.
+ await Promise.all(CAMERA.map(async asset=>{
+  try{
+   const res=await fetch(asset,{cache:'force-cache',credentials:'include'});
+   if(res.ok&&res.headers.get('content-type')?.startsWith('image/webp'))await cache.put(asset,res);
+  }catch{}
+ }));
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
