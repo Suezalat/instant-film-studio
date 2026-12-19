@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
+const props={INVITE_HASH:hash('test-only-invite'),MAIL_TO:'test-only.invalid'};
+function hash(s){return crypto.createHash('sha256').update(s).digest('base64').replace(/\+/g,'-').replace(/\//g,'_')}
+const utilities={DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(_a,s)=>crypto.createHash('sha256').update(s).digest(),base64EncodeWebSafe:b=>b.toString('base64').replace(/\+/g,'-').replace(/\//g,'_'),formatDate:()=> '20261219',getUuid:()=>crypto.randomUUID()};
+const context=vm.createContext({Utilities:utilities,PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],getProperties:()=>({...props}),setProperties:obj=>Object.assign(props,obj)})},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})}});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'Code.gs'),'utf8'),context);
+const submit=p=>context.submitFeedback(p);
+const base={category:'打印排版',message:'只提交文字，不上传照片。',device:'test-device-123456789',request:'test-request-123456789',invite:'test-only-invite',consent:true,trap:''};
+assert.equal(submit({...base,invite:'bad'}).ok,false);
+assert.equal(submit({...base,consent:false}).ok,false);
+assert.equal(submit({...base,message:'x'.repeat(1201)}).ok,false);
+assert.equal(submit({...base,trap:'bot'}).ok,false);
+assert.equal(submit({...base,category:'arbitrary'}).ok,false);
+const a=submit(base);assert.equal(a.ok,true);assert.match(a.id,/^IFS-B-20261219-[A-F0-9]{12}$/);
+assert.equal(submit(base).id,a.id);
+assert.equal(submit({...base,device:'different-device-12345'}).ok,false);
+assert.equal(submit({...base,request:'test-request-123456780'}).ok,true);
+assert.equal(submit({...base,request:'test-request-123456781'}).ok,true);
+assert.equal(submit({...base,request:'test-request-123456782'}).ok,false);
+for(let i=0;i<27;i++)assert.equal(submit({...base,request:'test-request-abc-'+i+'-12345',device:'device-abc-'+i+'-12345'}).ok,true);
+assert.equal(submit({...base,request:'test-request-last-12345',device:'device-last-12345678'}).ok,false);
+assert.equal(Object.keys(props).filter(k=>k.startsWith('item:')).length,30);
+assert.equal(Object.values(props).some(v=>v.includes('test-only-invite')),false);
+console.log('Feedback validation, invitation, deduplication, device/global rate limits and persistent queue: PASS');
