@@ -7,3 +7,6 @@ function drainQueue(e) {
   if(!ss || ss.getName() !== '拾光印社 Beta · 私有反馈收件箱') return;
   drainQueue_();
 }
+
+// Manual verification from the private editor only, not published Web App v1.
+function verifyQueueOnce() { drainQueue_(); }
