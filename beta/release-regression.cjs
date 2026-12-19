@@ -14,28 +14,36 @@ test('Beta keeps an unlisted dedicated app and isolates every known data namespa
  assert.ok(html.includes('buildAmbientWall'));assert.ok(html.includes("register('./sw.js',{scope:'./'"));
  assert.match(html,/window.open\('\.\/feedback.html','_blank','noopener,noreferrer'\)/);
 });
-test('paused Beta migration activates only after cache check; never touches production',async()=>{
+test('Beta stages a complete update, waits for user action, and never deletes production cache',async()=>{
  const scope='https://example.test/instant-film-studio/beta/',prefix='ifs-beta-shell:'+scope+':';
  const production='ifs-shell:https://example.test/instant-film-studio/:v100.0.11';
- const handlers={},deleted=[],requests=[];let activated=0,claimed=0,job,content=html;
- const cache={addAll:async list=>requests.push(...list),match:async key=>({text:async()=>key.endsWith('feedback.html')?'OFFLINE FEEDBACK':content})};
- const self={registration:{scope},skipWaiting:async()=>{activated++;},clients:{claim:async()=>{claimed++;}},addEventListener:(k,f)=>handlers[k]=f};
+ const handlers={},deleted=[],requests=[];let activated=0,claimed=0,job,content=html,version=manifest.version;
+ const cache={addAll:async list=>requests.push(...list),match:async key=>({
+  text:async()=>key.endsWith('feedback.html')?'OFFLINE FEEDBACK':content,
+  json:async()=>({...manifest,version})
+ })};
+ const self={registration:{scope},skipWaiting:async()=>{activated++;},clients:{claim:async()=>{claimed++;},},addEventListener:(k,f)=>handlers[k]=f};
  const caches={open:async key=>{assert.equal(key,prefix+'v'+manifest.version);return cache;},
-               delete:async key=>{deleted.push(key);return true;},
-               keys:async()=>[production,prefix+'paused',prefix+'v'+manifest.version]};
- let online=true;
- vm.runInNewContext(sw,{self,caches,URL,Request,fetch:async()=>{
+   delete:async key=>{deleted.push(key);return true;},
+   keys:async()=>[production,prefix+'older',prefix+'v'+manifest.version]};
+ let online=true;let info;
+ vm.runInNewContext(sw,{self,caches,URL,Request,Response,fetch:async()=>{
   if(!online)throw Error('offline');return new Response('LIVE FEEDBACK');
  }});
- const event=type=>{handlers[type]({waitUntil(p){job=p;}});return job;};
+ const event=(type,options={})=>{handlers[type]({...options,waitUntil(p){job=p;}});return job;};
  await event('install');
- assert.equal(activated,1);
+ assert.equal(activated,0,'no forced reload on ordinary update');
  assert.equal(requests.length,7);assert.ok(requests.every(r=>r.url.startsWith(scope)));
- await event('activate');assert.equal(claimed,1);assert.deepEqual(deleted,[prefix+'paused']);
+ await event('message',{data:{type:'BETA_RELEASE'},ports:[{postMessage:x=>info=x}]});
+ assert.equal(info.version,'v'+manifest.version);
+ await event('message',{data:{type:'ACTIVATE_UPDATE'}});assert.equal(activated,1);
+ await event('activate');assert.equal(claimed,1);assert.deepEqual(deleted,[prefix+'older']);
  const nav=()=>new Promise(resolve=>handlers.fetch({request:{method:'GET',mode:'navigate',url:scope+'feedback.html'},respondWith:resolve}));
  assert.equal(await (await nav()).text(),'LIVE FEEDBACK');online=false;
  assert.equal(await (await nav()).text(),'OFFLINE FEEDBACK');
  content=html.replace('v'+manifest.version,'old');
+ await assert.rejects(event('install'),/version mismatch/);
+ content=html;version='old';
  await assert.rejects(event('install'),/version mismatch/);assert.equal(activated,1);
  assert.ok(!deleted.includes(production));
 });
@@ -139,4 +147,19 @@ test('invalid calibration JSON does not reset an existing calibration',async()=>
  await put({invalid:true});
  assert.match($('#message').textContent,/格式无效/);
  assert.equal(env.localStorage.getItem('ifs-beta:instant_film_v19_print_calibration'),saved);
+});
+
+test('new Beta projects default to enabled four-corner guides and explicit choices round-trip',async()=>{
+ const {$,api,env,flush,downloads}=studio('beta/index.html',390,844);
+ await api.importPhotos([photo(0)]);await flush();
+ assert.equal($('#cropMarks').checked,true);assert.equal($('#cropStyle').value,'corners');
+ $('#cropMarks').checked=false;$('#cropStyle').value='full';
+ const input=$('#cropStyle');input.dispatchEvent(new env.Event('change',{bubbles:true}));
+ await api.exportProject(true);await flush();
+ const project=downloads.pop();assert.ok(project?.blob);
+ input.value='corners';$('#cropMarks').checked=true;
+ assert.equal(await api.importProject(project.blob),true,$('#projectStatus').textContent);await flush();
+ assert.equal(input.value,'full');assert.equal($('#cropMarks').checked,false);
+ assert.match(html,/checked=typeof settings.cropMarks==='boolean'\?settings.cropMarks:true/);
+ assert.match(html,/value=settings.cropStyle==='full'\?'full':'corners'/);
 });
