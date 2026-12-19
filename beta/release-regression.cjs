@@ -61,3 +61,82 @@ test('feedback embeds only the verified anonymous form and offers the same publi
  assert.doesNotMatch(page,/<textarea|复制反馈|<script\b|\/wiki\/|\/open-apis\//);
  assert.match(page,/frame-src https:\/\/hcn6zap36s40\.feishu\.cn https:\/\/accounts\.feishu\.cn https:\/\/login\.feishu\.cn;/);
 });
+
+test('Gemini tools initialize and keep background thumbnails off until explicitly enabled', async()=>{
+ const {$,api,env,flush}=studio('beta/index.html',390,844);
+ await flush();
+ const setting=$('.ifsAmbientSourceNote');
+ assert.ok(setting);assert.equal(setting.getAttribute('aria-pressed'),'false');
+ assert.equal(env.localStorage.getItem('ifs-beta:ambient-gallery-v1'),null);
+ assert.ok($('#editPaperCost')&&$('#cutOrderMarks')&&$('#genCalSheetBtn')&&$('#addCoverCardBtn'));
+ setting.click();assert.equal(setting.getAttribute('aria-pressed'),'true');
+ env.localStorage.setItem('ifs-beta:ambient-gallery-v1','[]');
+ setting.click();assert.equal(setting.getAttribute('aria-pressed'),'false');
+ assert.equal(env.localStorage.getItem('ifs-beta:ambient-gallery-v1'),null);
+ assert.equal(env.localStorage.getItem('ifs-beta:ambient-consent-v1'),null);
+ await api.importPhotos([photo(1)]);await flush();
+ assert.equal(env.localStorage.getItem('ifs-beta:ambient-gallery-v1'),null);
+});
+
+test('EXIF recommendation and parameter stamp work in built Beta',async()=>{
+ const {$,api,flush}=studio('beta/index.html',390,844);
+ await api.importPhotos([photo(2)]);await flush();
+ api.selected.exifFull={focal:85,aperture:1.8,exposure:1/125,iso:200,date:'2026:12:19 12:10:30'};
+ $('.canvasDock76 [data-tool76=filter]').click();await flush();
+ $('#pRecommend54').click();await flush();
+ assert.equal(api.selected.filmPreset,'warm');
+ $('#pExifStamp54').click();await flush();
+ assert.equal(api.selected.metaText,'85mm · f/1.8 · 1/125s · ISO 200');
+});
+
+test('paper-cost estimate and cut-order setting stay inside the Beta project',async()=>{
+ const {$,api,env,flush}=studio('beta/index.html',1280,900);
+ await api.importPhotos([photo(1),photo(2)]);await flush();
+ $('#paperType').value='4r';$('#paperType').dispatchEvent(new env.Event('change',{bubbles:true}));
+ env.prompt=()=> '2.35';
+ $('#editPaperCost').click();await flush();
+ assert.equal(JSON.parse(env.localStorage.getItem('ifs-beta:paper-cost-v1'))['4r'],2.35);
+ assert.equal(env.localStorage.getItem('ifs-paper-cost-v1'),null);
+ assert.match($('#paperUse').textContent,/废纸 .*约 ¥/);
+ $('#cutOrderMarks').checked=true;
+ $('#cutOrderMarks').dispatchEvent(new env.Event('change',{bubbles:true}));await flush();
+ assert.equal($('#cutOrderMarks').checked,true);
+});
+
+test('calibration PNG carries 300 PPI physical dimensions',async()=>{
+ const {$,api,downloads,flush}=studio('beta/index.html',390,844);
+ await api.importPhotos([photo(0)]);await flush();
+ await $('#genCalSheetBtn').onclick();await flush();
+ const d=downloads.pop();assert.match(d?.name??'',/^instant-press-calibration-.*\.png$/);
+ const bytes=Buffer.from(await d.blob.arrayBuffer()),i=bytes.indexOf('pHYs');
+ assert.ok(i>0);assert.equal(bytes.readUInt32BE(i+4),11811);
+ assert.equal(bytes.readUInt32BE(i+8),11811);assert.equal(bytes[i+12],1);
+});
+
+test('cover card is inserted as a real photo without replacing the batch',async()=>{
+ const {$,api,env,flush}=studio('beta/index.html',390,844);
+ await api.importPhotos([photo(0)]);await flush();
+ const original=api.records.find(r=>r.file).file;
+ const names=['周末合辑','三明'];
+ env.prompt=()=> names.shift();
+ await $('#addCoverCardBtn').onclick();await flush();
+ const batch=api.records.filter(r=>r.file);
+ assert.equal(batch.length,2);
+ assert.equal(batch[0].file,original);
+ assert.equal(batch[1].captionText,'周末合辑');
+ assert.match(batch[1].file.name,/^cover-/);
+});
+
+test('invalid calibration JSON does not reset an existing calibration',async()=>{
+ const {$,env,flush}=studio('beta/index.html',390,844);
+ await flush();
+ const control=$('#calFileInput');
+ const put=async value=>control.onchange({target:{files:[new File([JSON.stringify(value)],'cal.json')],value:'cal.json'}});
+ await put({schema:1,type:'instant-press-calibration',calibration:{scale:1.02,dx:2,dy:0,angle:0}});
+ assert.match($('#message').textContent,/已导入校准配置/);
+ const saved=env.localStorage.getItem('ifs-beta:instant_film_v19_print_calibration');
+ assert.equal(JSON.parse(saved).scale,1.02);
+ await put({invalid:true});
+ assert.match($('#message').textContent,/格式无效/);
+ assert.equal(env.localStorage.getItem('ifs-beta:instant_film_v19_print_calibration'),saved);
+});
