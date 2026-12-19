@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "拾光印社 Beta",
+  "short_name": "拾光 Beta",
+  "lang": "zh-CN",
+  "description": "逐张设置相框尺寸、胶片风格和印戳，自动混排并按实物尺寸打印。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b0e",
+  "theme_color": "#14161b",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "version": "100.0.10-beta.1"
+}
