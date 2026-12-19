@@ -122,15 +122,17 @@ function initBetaOnboarding(){
   if(Math.abs(dx)>40){if(dx<0&&index<steps.length-1)render(index+1);else if(dx>0&&index>0)render(index-1);}
  });
  viewport.addEventListener('pointercancel',()=>{touchX=null;});
- const host=document.querySelector('.appBar')||document.querySelector('.guideStart75 .startActions');
- if(!host)return;
- const replay=document.createElement('button');
- replay.id='betaReplayOnboarding';
- replay.type='button';
- replay.className='minor';
- replay.textContent='重看引导';
- replay.onclick=()=>{if(!archiveBusy())open(0);};
- host.append(replay);
+ for(const [host,id] of [[document.querySelector('.guideStart75 .startActions'),'betaReplayOnboarding'],
+                         [document.querySelector('.workflowBar'),'betaReplayOnboardingEditor']]){
+  if(!host)continue;
+  const replay=document.createElement('button');
+  replay.id=id;
+  replay.type='button';
+  replay.className='minor';
+  replay.textContent='重看引导';
+  replay.onclick=()=>{if(!archiveBusy())open(0);};
+  host.append(replay);
+ }
  // Never cover a restored draft or an editor that was already used while storage opened.
  if(!readSeen()){
   let interacted=false;

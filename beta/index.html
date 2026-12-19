@@ -3,9 +3,9 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.3"/>
+<meta name="ifs-release" content="v100.0.11-beta.4"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.3</title>
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.4</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -117,7 +117,7 @@
 .obBadge{font-size:11px;letter-spacing:.11em;color:#e0be98;font-weight:700}
 .obSkip{appearance:none;border:0;background:transparent;color:#bcbfc4;font:inherit;font-size:13px;min-height:44px;min-width:44px;padding:0 8px;margin:-8px -8px -8px 0;border-radius:10px;cursor:pointer}
 .obSkip:hover,.obSkip:focus-visible{color:#fff0de;background:rgba(255,255,255,.06)}
-.obSkip:focus-visible,.obBtn:focus-visible,.obDot:focus-visible,#betaReplayOnboarding:focus-visible{outline:2px solid #ffdaad;outline-offset:2px}
+.obSkip:focus-visible,.obBtn:focus-visible,.obDot:focus-visible,#betaReplayOnboarding:focus-visible,#betaReplayOnboardingEditor:focus-visible{outline:2px solid #ffdaad;outline-offset:2px}
 .obViewport{position:relative;width:100%;overflow:hidden;border-radius:16px;background:#0e1014;border:1px solid #30333a;height:242px;margin-bottom:15px}
 .obScene{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:9px;opacity:0;pointer-events:none;transition:opacity .24s ease}
 .obScene.is-active{opacity:1;pointer-events:auto}
@@ -259,7 +259,7 @@
 @keyframes obFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes obReadyPulse{0%{opacity:.88;transform:scale(1)}50%{opacity:1;transform:scale(1.03);box-shadow:0 0 0 3px rgba(241,208,170,.24)}100%{opacity:1;transform:scale(1)}}
 /* Replay button placed cleanly on the initial empty start screen */
-#betaReplayOnboarding{min-height:44px;flex-shrink:0;background:transparent;border:1px solid rgba(241,208,170,.32);color:#e9d4be;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+#betaReplayOnboarding,#betaReplayOnboardingEditor{min-height:44px;flex-shrink:0;background:transparent;border:1px solid rgba(241,208,170,.32);color:#e9d4be;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
 #betaReplayOnboarding:hover{background:rgba(241,208,170,.1);border-color:#e9d4be}
 @media (prefers-reduced-motion:reduce){
  #ifsOnboarding,#ifsOnboarding .obCard,#ifsOnboarding .obScene,#ifsOnboarding .obDot::before,#ifsOnboarding .obBtn{transition:none!important}
@@ -276,6 +276,8 @@
 #betaReplayOnboarding{min-height:44px}
 @media(max-width:380px){#ifsOnboarding{padding-inline:8px}#ifsOnboarding .obCard{padding-inline:12px}.obViewport{height:216px}}
 @media(max-height:520px){#ifsOnboarding .obViewport{height:180px}}
+
+#pinnedPreview.empty75 #betaReplayOnboardingEditor{display:none!important}
 
 </style>
 <meta name="theme-color" content="#14161b"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/><meta name="apple-mobile-web-app-title" content="拾光 Beta"/>
@@ -3397,7 +3399,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.3 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.4 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -5425,15 +5427,17 @@ function initBetaOnboarding(){
   if(Math.abs(dx)>40){if(dx<0&&index<steps.length-1)render(index+1);else if(dx>0&&index>0)render(index-1);}
  });
  viewport.addEventListener('pointercancel',()=>{touchX=null;});
- const host=document.querySelector('.appBar')||document.querySelector('.guideStart75 .startActions');
- if(!host)return;
- const replay=document.createElement('button');
- replay.id='betaReplayOnboarding';
- replay.type='button';
- replay.className='minor';
- replay.textContent='重看引导';
- replay.onclick=()=>{if(!archiveBusy())open(0);};
- host.append(replay);
+ for(const [host,id] of [[document.querySelector('.guideStart75 .startActions'),'betaReplayOnboarding'],
+                         [document.querySelector('.workflowBar'),'betaReplayOnboardingEditor']]){
+  if(!host)continue;
+  const replay=document.createElement('button');
+  replay.id=id;
+  replay.type='button';
+  replay.className='minor';
+  replay.textContent='重看引导';
+  replay.onclick=()=>{if(!archiveBusy())open(0);};
+  host.append(replay);
+ }
  // Never cover a restored draft or an editor that was already used while storage opened.
  if(!readSeen()){
   let interacted=false;
