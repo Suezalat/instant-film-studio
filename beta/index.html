@@ -3,12 +3,12 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.8"/>
+<meta name="ifs-release" content="v100.0.11-beta.9"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <!-- Start fetching the opening poses during HTML parsing, except in reduced motion. -->
-<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v2/turn0.webp">
-<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v2/turn7.webp">
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.8</title>
+<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn0.webp">
+<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn4.webp">
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.9</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -422,6 +422,10 @@ License: SIL-1.1
 }
 #betaWelcome #paperStage{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:manipulation}
 #betaWelcome.paperActive .betaWelcomeSecondary{display:contents}
+#betaWelcome.paperRolling::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:#fffcf2;opacity:var(--camera-flash,0)
+}
 #betaWelcome.paperActive #betaWelcomeImport,
 #betaWelcome.paperActive .betaWelcomeSecondary button{
  position:absolute;left:50%;top:50%;padding:0;margin:0;min-height:44px;
@@ -3568,7 +3572,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.8 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.9 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -5525,7 +5529,9 @@ async function buildImages(){
  await pause();
  shadow=layer(460,560,2,(c,r)=>{c.shadowColor='#000d';c.shadowBlur=29*r;c.shadowOffsetY=20*r;rect(c,80,85,300,390,'#111')});
  camShadow=layer(1040,940,1,(c)=>{c.shadowColor='#000d';c.shadowBlur=58;c.shadowOffsetY=36;rect(c,170,196,700,550,'#101010',64)});
- print=layer(300,390,3,(c)=>{
+ // Transparent gutters let rotated edges interpolate to zero alpha.
+ print=layer(304,394,3,(c)=>{
+   c.translate(2,2);
    rect(c,0,0,300,390,grad(c.createLinearGradient(48,0,210,390),'#fffdf7','#f7f2e7','#ece6d7'),2);
    rect(c,1,1,298,386,grad(c.createLinearGradient(0,0,300,380),'#fffdf5','#f1ede2'),1);
    rect(c,12.3,12.3,275.4,275.4,'#c5bba8',1.25);
@@ -5548,7 +5554,8 @@ async function buildImages(){
  makeThumb(coverPhoto,filmTex)
 }
 function makeThumb(source,filmTex){
- thumb=layer(274,274,3,(c)=>{
+ thumb=layer(278,278,3,(c)=>{
+  c.translate(2,2);
   cover(c,source,0,0,274,274);
   rect(c,0,0,274,274,grad(c.createLinearGradient(0,0,0,274),'#fff4deb0',[.33,'#ffeccf46'],[.58,'#120a0000'],'#170f0ab0'));
   grain(c,0,0,274,274,filmTex);
@@ -5561,12 +5568,12 @@ function paper(t,x,y,scale,tilt,clipH=405){
  // The opaque paper covers the middle of its own shadow.
  if(clipH>=400){g.beginPath();g.rect(-82,-87,464,564);g.rect(5,5,290,380);g.clip('evenodd')}
  g.drawImage(shadow,-80,-85,460,560);g.restore();g.globalAlpha=1;
- g.drawImage(print,0,0,300,390);
+ g.drawImage(print,-2,-2,304,394);
  // The emulsion wakes up from slate through pale gold.
  let d=ease(t,2.55,4.99),b=ease(t,3.28,5.02);
  g.save();g.translate(13,13);
  rect(g,0,0,274,274,grad(g.createLinearGradient(20,0,150,274),'#454b48','#242728','#151a1e'));
- if(d>0){g.globalAlpha=d;g.drawImage(thumb,0,0,274,274)}
+ if(d>0){g.globalAlpha=d;g.drawImage(thumb,-2,-2,278,278)}
  if(d>0&&d<1){g.globalAlpha=Math.sin(d*PI)*.48;rect(g,0,0,274,274,'#eedcbb')}
  if(b<1){g.globalAlpha=1-b;rect(g,0,0,274,274,grad(g.createLinearGradient(0,0,0,274),'#fff5e229','#16242bab'))}
  if(t<=4.41){g.restore();g.restore();return}
@@ -5598,7 +5605,7 @@ function paper(t,x,y,scale,tilt,clipH=405){
 // a physical iris, travelling shutter release, an optical cap and lens baffles.
 function poseAt(t){
  const f=Math.max(0,Math.round(t*30));
- const turn=f<28?'turn'+(7*Math.floor(f/7)):'front';
+ const turn=f<28?'turn'+(4*Math.floor(f/4)):'front';
  const press=f>=33 && f<=60?(f<=50?'press33':'press51'):null;
  return {turn,press,f}
 }
@@ -5612,17 +5619,21 @@ function drawCam(t,y,w,rot){
  if(f<28)g.rect(66,165,668,410);else g.rect(60,110,680,510);
  g.clip('evenodd');g.drawImage(camShadow,-120,-110,1040,940);g.restore();
  if(f<28){
-  const i=f%7;
-  g.drawImage(cam[turn],i%3*600,Math.floor(i/3)*540,600,540,0,0,800,720);
+  const i=f%4;
+  g.drawImage(cam[turn],i%2*800,Math.floor(i/2)*720,800,720,0,0,800,720);
  }else g.drawImage(cam.front,0,0,800,720);
  if(press){
   const img=cam[press];
   g.save();
   g.scale(800/1550,720/1395);
   // Limit the animated detail pass to moving parts of the mechanism.
-  g.beginPath();g.arc(278,850,102,0,TAU);g.moveTo(968,831);g.arc(775,831,193,0,TAU);g.clip();
   const cols=f<=50?3:2,i=f<=50?Math.min(f,47)-33:f-51;
-  g.drawImage(img,i%cols*412,Math.floor(i/cols)*240,412,240,145,570,879,512);g.restore()
+  const sx=i%cols*462,sy=Math.floor(i/cols)*300;
+  // Preserve original camera coordinates while sampling only the moving parts.
+  g.save();g.beginPath();g.arc(278,850,102,0,TAU);g.clip();
+  g.drawImage(img,sx,sy+69,162,162,170,742,216,216);g.restore();
+  g.beginPath();g.arc(775,831,193,0,TAU);g.clip();
+  g.drawImage(img,sx+162,sy,300,300,575,631,400,400);g.restore()
  }
  function flare(x,y,r,c1,c2){
    arc(g,x,y,r,grad(g.createRadialGradient(x,y,0,x,y,r),c1,[.32,c2],'#ffffff00'))
@@ -5655,20 +5666,23 @@ function drawCam(t,y,w,rot){
  }
  g.restore()
 }
-let W,H,lastW,lastH,lastD,previousBounds;
+let W,H,lastW,lastH,lastD,previousBounds,lit=false;
 function resize(){
  const w=home.clientWidth,h=home.clientHeight;
  if(!w||!h)return;
- const unit=Math.min(w/360,h/498,1.52),d=Math.min(window.devicePixelRatio||1,2.5,2350/Math.max(w,h));
+ // Budget pixels around the physical subject, not empty widescreen margins.
+ const unit=Math.min(w/360,h/498,1.52),stageW=Math.min(w,Math.ceil(740*unit));
+ const d=Math.min(Math.max(window.devicePixelRatio||1,1.5),3,Math.sqrt(3200000/(stageW*h)),4096/Math.max(stageW,h));
  if(lastW===w&&lastH===h&&lastD===d)return false;
  lastW=w;lastH=h;lastD=d;previousBounds=null;
- W=w/unit;H=h/unit;
- cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+ W=stageW/unit;H=h/unit;
+ cv.style.width=stageW+'px';cv.style.left=(w-stageW)/2+'px';
+ cv.width=Math.round(stageW*d);cv.height=Math.round(h*d);
  home.style.setProperty('--paper-unit',unit+'px');
  return true;
 }
 function paint(t){
- let scale=cv.width/W;g.setTransform(scale,0,0,scale,cv.width/2,cv.height/2);g.imageSmoothingQuality='high';
+ g.setTransform(cv.width/W,0,0,cv.height/H,cv.width/2,cv.height/2);g.imageSmoothingQuality='high';
  // Clear only pixels occupied by the previous pose. Include the entire
  // shadow layers, the moving paper, and the full viewport during flash.
  if(previousBounds){
@@ -5678,7 +5692,9 @@ function paint(t){
  let enter=out(t,0,.91),focus=smooth(t,.65,1.36)-smooth(t,1.6,2.27),kick=ease(t,1.52,1.59)-out(t,1.59,1.91);
  let lift=ease(t,1.77,2.22),feed=clamp((t-2.22)/1.82),u=feed*.52+ease(feed,0,1)*.48;
  let settle=smooth(t,3.98,5.12),leave=smooth(t,3.99,5.14),hm=ease(t,5.76,5.83)-out(t,5.83,6.09);
- let cw=303+39*enter+99*focus-4*kick,ps=.812;
+ // Keep both strap lugs and the shutter inside narrow portrait screens.
+ const zoom=Math.min(99,Math.max(19,W*1.005-342));
+ let cw=303+39*enter+zoom*focus-4*kick,ps=.812;
  let angle=(1-enter)*(-1.7)*rad+.006*Math.sin(4.9*t)*(1-lift);
  let py=lerp(-83,-166,u),slot=py+390*ps*u,cy=lerp(76*(1-enter)-20*focus+4*kick,(-83+272*cw/800),lift);
  if(t>=2.22)cy=slot+272*cw/800+(H/2+65)*leave;
@@ -5702,7 +5718,7 @@ function paint(t){
    }
  }
  const flash=ease(t,1.46,1.55)-out(t,1.55,1.88);
- if(flash>0){g.globalAlpha=flash*.735;rect(g,-W/2,-H/2,W,H,'#fffcf2');g.globalAlpha=1}
+ if(flash>0||lit){home.style.setProperty('--camera-flash',String(flash*.735));lit=flash>0}
 }
  let interacted=false,playing=false,frame=0,started=0,done,coverPhoto;
  let resolveReady;
@@ -5729,22 +5745,22 @@ function paint(t){
    paint(Math.max(0,t));
    // Pose indices progress monotonically. Never keep a spent atlas alive.
    const f=Math.round(t*30);
-   if(f>=7&&cam.turn0)delete cam.turn0;
-   if(f>=14&&cam.turn7)delete cam.turn7;
-   if(f>=21&&cam.turn14)delete cam.turn14;
-   if(f>=28&&cam.turn21)delete cam.turn21;
+   while(nextTurn<28&&f>=nextTurn+4){
+    delete cam['turn'+nextTurn];nextTurn+=4
+   }
    if(f>=51&&cam.press33)delete cam.press33;
    if(f>60&&cam.press51)delete cam.press51;
    if(t>=5.14&&cam.front)delete cam.front;
    frame=requestAnimationFrame(tick)
   }catch{fallback()}
  }
- const atlases=['turn0','turn7','turn14','turn21','front','press33','press51'];
+ let nextTurn=0;
+ const atlases=['turn0','turn4','turn8','turn12','turn16','turn20','turn24','front','press33','press51'];
  // Images remain at their original resolution. Decode before first use
  // instead of synchronously decoding each sheet on its first visible frame.
  async function getPoses(){
   const pairs=await Promise.all(atlases.map(async key=>{
-   const img=await loadImg('./camera-v2/'+key+'.webp');
+   const img=await loadImg('./camera-v3/'+key+'.webp');
    if(key==='turn0'&&img.decode)await img.decode().catch(()=>{});
    return [key,img]
   }));
@@ -5752,14 +5768,14 @@ function paint(t){
  }
  const timeout=(ms)=>new Promise((_,reject)=>setTimeout(()=>reject(Error('Animation load timeout')),ms));
  function start(poses){
-  cam=poses;playing=true;
-  // Warm the next sheet asynchronously, not all 61 MB of pixels at once.
+  cam=poses;playing=true;nextTurn=0;
+  // Decode ahead of playback, releasing each finished sheet in tick().
   const warm=async()=>{
    for(const key of atlases.slice(1)){
     if(cam!==poses||!playing)break;
     const img=poses[key];
     if(img?.decode)await img.decode().catch(()=>{});
-    await new Promise(resolve=>setTimeout(resolve,65))
+    await new Promise(resolve=>setTimeout(resolve,86))
    }
   };
   warm();
@@ -5794,9 +5810,12 @@ function paint(t){
    if(isHome()&&cv.isConnected&&document.getElementById('ifsOnboarding')?.hidden)start(assets)
   }catch{finish()}finally{loading=false}
  }
+ home.addEventListener('click',ev=>{
+  if(ev.target===home&&playing)finish()
+ });
  cv.addEventListener('click',ev=>{
   if(playing){finish();return}
-  const x=(ev.offsetX-home.clientWidth/2)*W/home.clientWidth,y=(ev.offsetY-home.clientHeight/2)*H/home.clientHeight;
+  const x=(ev.offsetX/cv.clientWidth-.5)*W,y=(ev.offsetY/cv.clientHeight-.5)*H;
   if(Math.abs(x)<150 && y>-195 && y<0)replay();
  });
  cv.addEventListener('keydown',e=>{

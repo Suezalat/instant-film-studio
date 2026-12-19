@@ -1,12 +1,12 @@
 // Beta-only PWA: validate a complete new shell and wait for explicit application.
-const RELEASE='v100.0.11-beta.8';
+const RELEASE='v100.0.11-beta.9';
 const PREFIX='ifs-beta-shell:'+self.registration.scope+':';
 const CACHE=PREFIX+RELEASE;
 const ROOT=new URL('./',self.registration.scope).href;
 const url=p=>new URL(p,ROOT).href;
 const INDEX=url('index.html'),MANIFEST=url('manifest.webmanifest'),FEEDBACK=url('feedback.html');
 const ASSETS=[INDEX,MANIFEST,url('icon-180.png'),url('icon-192.png'),url('icon-512.png'),url('icon-maskable.png'),FEEDBACK];
-const CAMERA=['turn0','turn7','turn14','turn21','front','press33','press51'].map(key=>url('camera-v2/'+key+'.webp'));
+const CAMERA=['turn0','turn4','turn8','turn12','turn16','turn20','turn24','front','press33','press51'].map(key=>url('camera-v3/'+key+'.webp'));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{
