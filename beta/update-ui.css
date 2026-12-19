@@ -1,0 +1,5 @@
+#betaUpdateNotice{position:fixed;z-index:999;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:7px 9px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;background:#242529;color:#fff0de;border:1px solid #e6c3a2;border-radius:12px;box-shadow:0 4px 20px #0008;font-size:14px}
+#betaUpdateNotice[hidden]{display:none}
+#betaUpdateNotice button{font:inherit;padding:6px 10px;min-height:44px;color:#251b14;background:#e6c3a2;border:1px solid transparent;border-radius:8px}
+#betaUpdateNotice button:last-child{color:#f8e9d9;background:transparent;border-color:#8c7a67}
+#betaUpdateNotice button:focus-visible{outline:2px solid #fff;outline-offset:2px}
