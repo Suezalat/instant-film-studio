@@ -97,7 +97,7 @@ test('tutorial can replay all steps, skip, and never changes imported settings',
  const {$,all,env,api,flush}=studio('beta/index.html',390,844);
  await flush();
  const k='ifs-beta:ifs_onboarding_seen_v1';
- assert.ok($('#betaReplayOnboarding').closest('.guideStart75 .startActions'));
+ assert.ok($('#betaReplayOnboarding').closest('#betaWelcome .betaWelcomeSecondary'));
  assert.ok($('#betaReplayOnboardingEditor').closest('.workflowBar'));
  await api.importPhotos([photo(0)]);await flush();
  $('#cropStyle').value='full';$('#cropMarks').checked=false;
@@ -135,4 +135,28 @@ test('automatic onboarding waits for a verified empty draft and does not repeat'
  assert.equal(existing.$('#ifsOnboarding').hidden,false);
  existing.$('#obSkip').onclick();
  assert.equal(existing.drafts.get('latest').count,2);
+});
+
+
+test('Beta welcome keeps only the three requested actions and routes them to existing features',async()=>{
+ const {$,all,env,flush}=studio('beta/index.html',390,844,{storageEntries:[['ifs-beta:ifs_onboarding_seen_v1','1']]});
+ await flush();
+ const home=$('#betaWelcome');
+ const labels=[...home.querySelectorAll('button')].map(b=>b.textContent);
+ assert.deepEqual(labels,['导入照片','重看引导','意见反馈']);
+ assert.equal($('#betaWelcomeImport').parentElement,home);
+ assert.equal($('#betaReplayOnboarding').parentElement,$('#betaWelcomeFeedback').parentElement);
+ assert.equal(home.querySelectorAll('img,select,input').length,0);
+ assert.ok($('#workflowScroll').classList.contains('empty75'));
+ let imports=0,opened=null;
+ $('#frontImport').onclick=()=>{imports++;};
+ env.open=(...args)=>{opened=args;};
+ $('#betaWelcomeImport').onclick();
+ $('#betaWelcomeFeedback').onclick();
+ assert.equal(imports,1);
+ assert.deepEqual(opened,['./feedback.html','_blank','noopener,noreferrer']);
+ $('#betaReplayOnboarding').onclick();
+ assert.equal($('#ifsOnboarding').hidden,false);
+ $('#obSkip').onclick();assert.equal($('#ifsOnboarding').hidden,true);
+ assert.match(get('onboarding.css'),/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
