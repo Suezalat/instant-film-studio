@@ -432,12 +432,8 @@ License: SIL-1.1
 #betaWelcome.paperActive button:focus-visible{outline:3px solid #ad5426;outline-offset:2px}
 #betaWelcome.paperActive button:active{background:rgb(85 45 28 / .13)}
 #betaWelcome.paperRolling button{visibility:hidden}
-/* Suppress the fallback controls only for the initial decode. A slow network
-   must not trap the user behind a spinner. */
-@media (prefers-reduced-motion:no-preference){
- #betaWelcome.paperLoading>*{animation:ifsRevealFallback .16s .48s backwards}
- @keyframes ifsRevealFallback{from{opacity:0}to{opacity:1}}
-}
+/* Asset loads are bounded. Keep fallback controls hidden until boot resolves. */
+#betaWelcome.paperLoading>*{visibility:hidden}
 .container[data-print-only92]:not(.hasPhoto76) #workflowScroll.empty75:has(>#betaWelcome.paperActive){
  padding:0!important;container-type:normal;overflow:hidden
 }
@@ -5548,10 +5544,13 @@ function paper(t,x,y,scale,tilt,clipH=405){
  const a=ease(t,4.41,5.27);g.globalAlpha=a;g.drawImage(brand,12,3+7*(1-a),250,86);
  g.globalAlpha=ease(t,4.83,5.31);g.shadowBlur=2;g.shadowColor='#000a';
  if(t>4.83)stampText(g,dateMark,261,259,10.1,'monospace','#ffd59f',1.05,'right');g.shadowBlur=0;
- const u=out(t,5.04,5.67);g.translate(137,201+(1-u)*9);g.globalAlpha=u;g.scale(.93+.07*u,.93+.07*u);
+ if(!playing){
+ g.translate(137,201);g.globalAlpha=1;
  g.shadowBlur=19;g.shadowOffsetY=5;g.shadowColor='#21170e66';rect(g,-76,-22,152,44,'#fff4df',6);
  g.shadowColor='transparent';rect(g,-48,-.78,14,1.56,'#34241c');rect(g,-41.78,-7,1.56,14,'#34241c');
- stampText(g,'导入照片',12,-.4,15.5,'IFSPhotoHei','#33251b',1.8);g.restore();
+ stampText(g,'导入照片',12,-.4,15.5,'IFSPhotoHei','#33251b',1.8);
+ }
+ g.restore();
  const ink=ease(t,4.84,5.49);g.globalAlpha=ink;
  stampText(g,'把照片做成拍立得',92,314,15,'IFSPhotoSong','#382e23',1.44);
  g.globalAlpha=ease(t,5.28,5.73);
@@ -5669,7 +5668,7 @@ function paint(t){
  function finish(){
   cancelAnimationFrame(frame);playing=false;
   try{
-   paint(7);home.classList.remove('paperRolling');
+   home.classList.remove('paperRolling');paint(7);
    cv.setAttribute('aria-label','重播相机动画');
    cam={};firstDone()
   }catch{fallback()}
@@ -5677,7 +5676,7 @@ function paint(t){
  function tick(now){
   if(!playing)return;
   const t=(now-started)/1000;
-  if(t>=6.06||!isHome()||reduced.matches){finish();return}
+  if(t>=6.09||!isHome()||reduced.matches){finish();return}
   try{paint(Math.max(0,t));frame=requestAnimationFrame(tick)}catch{fallback()}
  }
  const atlases=['turn0','turn7','turn14','turn21','front','press33','press51'];
