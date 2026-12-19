@@ -25,7 +25,7 @@ try{
  for(const file of ['build-print.cjs','build-release.cjs'])execFileSync(process.execPath,[path.join(temp,'scripts',file)],{cwd:temp});
  source=fs.readFileSync(path.join(temp,'index.html'),'utf8');
 }finally{fs.rmSync(temp,{recursive:true,force:true});}
-const release='100.0.13-beta.4';
+const release='100.0.13-beta.5';
 let s=source;
 function replace(a,b){if(!s.includes(a))throw Error('Missing '+a);s=s.replaceAll(a,b);}
 replace('v100.0.13','v'+release);

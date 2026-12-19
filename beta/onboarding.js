@@ -122,16 +122,29 @@ function initBetaOnboarding(){
   if(Math.abs(dx)>40){if(dx<0&&index<steps.length-1)render(index+1);else if(dx>0&&index>0)render(index-1);}
  });
  viewport.addEventListener('pointercancel',()=>{touchX=null;});
- for(const [host,id] of [[document.querySelector('.guideStart75 .startActions'),'betaReplayOnboarding'],
-                         [document.querySelector('.workflowBar'),'betaReplayOnboardingEditor']]){
-  if(!host)continue;
-  const replay=document.createElement('button');
-  replay.id=id;
-  replay.type='button';
-  replay.className='minor';
-  replay.textContent='重看引导';
-  replay.onclick=()=>{if(!archiveBusy())open(0);};
-  host.append(replay);
+ const makeButton=(id,label,action)=>{
+  const button=document.createElement('button');button.id=id;button.type='button';
+  button.textContent=label;button.onclick=action;return button;
+ };
+ const replay=()=>{if(!archiveBusy())open(0);};
+ const legacyStart=document.querySelector('.guideStart75');
+ const legacyImport=legacyStart?.querySelector('.startActions button.primary');
+ const feedback=document.querySelector('#betaFeedback');
+ if(legacyStart&&legacyImport&&feedback){
+  const welcome=document.createElement('section');welcome.id='betaWelcome';welcome.setAttribute('aria-label','拾光印社 Beta');
+  const title=document.createElement('h1');title.textContent='把照片做成拍立得';
+  const summary=document.createElement('p');summary.textContent='导入照片，排版后打印。原图只留在本机。';
+  const primary=makeButton('betaWelcomeImport','导入照片',()=>legacyImport.click());primary.className='primary';
+  const secondary=document.createElement('div');secondary.className='betaWelcomeSecondary';
+  secondary.append(makeButton('betaReplayOnboarding','重看引导',replay),
+                   makeButton('betaWelcomeFeedback','意见反馈',()=>feedback.click()));
+  welcome.append(title,summary,primary,secondary);
+  legacyStart.before(welcome);
+ }
+ const editor=document.querySelector('.workflowBar');
+ if(editor){
+  const control=makeButton('betaReplayOnboardingEditor','重看引导',replay);
+  control.className='minor';editor.append(control);
  }
  // Never cover a restored draft or an editor that was already used while storage opened.
  if(!readSeen()){
