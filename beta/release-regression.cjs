@@ -33,7 +33,8 @@ test('Beta stages a complete update, waits for user action, and never deletes pr
  const event=(type,options={})=>{handlers[type]({...options,waitUntil(p){job=p;}});return job;};
  await event('install');
  assert.equal(activated,0,'no forced reload on ordinary update');
- assert.equal(requests.length,7);assert.ok(requests.every(r=>r.url.startsWith(scope)));
+ assert.equal(requests.length,14);
+ assert.equal(requests.filter(r=>r.url.includes('/camera-v2/')).length,7);assert.ok(requests.every(r=>r.url.startsWith(scope)));
  await event('message',{data:{type:'BETA_RELEASE'},ports:[{postMessage:x=>info=x}]});
  assert.equal(info.version,'v'+manifest.version);
  await event('message',{data:{type:'ACTIVATE_UPDATE'}});assert.equal(activated,1);

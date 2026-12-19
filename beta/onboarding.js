@@ -128,6 +128,7 @@ function initBetaOnboarding(){
   button.textContent=label;button.onclick=action;return button;
  };
  const replay=()=>{if(!archiveBusy())open(0);};
+ let cameraReady=Promise.resolve();
  const legacyStart=document.querySelector('.guideStart75');
  const legacyImport=legacyStart?.querySelector('.startActions button.primary');
  const feedback=document.querySelector('#betaFeedback');
@@ -141,6 +142,7 @@ function initBetaOnboarding(){
                    makeButton('betaWelcomeFeedback','意见反馈',()=>feedback.click()));
   welcome.append(title,summary,primary,secondary);
   legacyStart.before(welcome);
+  cameraReady=initPaperWelcome(welcome,buildAmbientWall.coverURL).catch(()=>{});
  }
  const editor=document.querySelector('.workflowBar');
  if(editor){
@@ -153,7 +155,7 @@ function initBetaOnboarding(){
   const noteInteraction=()=>{interacted=true;};
   document.addEventListener('pointerdown',noteInteraction,{capture:true});
   document.addEventListener('keydown',noteInteraction,{capture:true});
-  betaDraftStartup.then(()=>{
+  Promise.all([betaDraftStartup,cameraReady]).then(()=>{
    const empty=document.querySelector('#workflowScroll')?.classList.contains('empty75');
    if(!interacted&&!readSeen()&&empty&&!archiveBusy()&&!records.some(r=>r.file))open(0);
   }).catch(()=>{}).finally(()=>{
