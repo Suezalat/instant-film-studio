@@ -1,2 +1,23 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>拾光印社 · Beta 暂停开放</title><style>body{margin:0;padding:24px;min-height:100dvh;box-sizing:border-box;display:grid;place-items:center;background:#202a30;color:#f0e9da;font:16px/1.7 system-ui,sans-serif}main{max-width:400px}h1{font-size:1.6rem}p{color:#c6c6c3}a{display:inline-block;padding:10px 18px;border-radius:10px;background:#e6c3a2;color:#24282b;text-decoration:none;font-weight:600}</style></head><body><main><h1>拾光印社 Beta 暂停开放</h1><p>测试版暂不对外提供。正式版仍可正常使用。</p><a href="../">打开正式版</a></main><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>r.update()).catch(()=>{});}</script></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>拾光印社 Beta · 意见反馈</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#202a30;color:#f0e9da;font:16px/1.65 system-ui,sans-serif;padding:24px}main{max-width:540px;margin:auto}a,button{display:inline-block;padding:10px 16px;min-height:44px;border:0;border-radius:9px;background:#e6c3a2;color:#24282b;font:inherit;text-decoration:none}textarea{display:block;min-height:130px;width:100%;padding:10px;margin:.5rem 0;color:inherit;background:#29353d;border:1px solid #899399;border-radius:8px;font:inherit}p.small{color:#d1d8db;font-size:.94rem}a:focus,button:focus,textarea:focus{outline:2px solid #fff;outline-offset:4px}
+</style></head><body>
+<main><a href="./">返回 Beta</a><h1>意见反馈</h1>
+<p>拾光印社 V100.0.11-beta.1</p>
+<!-- FEISHU_FORM_LINK_START -->
+<p id="feedback-state">飞书在线表单还未接通。可先写一份文字反馈，复制后当面或私聊反馈给邀请你的人。本页不会发送或保存到服务器。</p>
+<!-- FEISHU_FORM_LINK_END -->
+<p class="small">不要填写姓名、手机号、患者信息或提交照片。建议说清用的设备／浏览器、纸张或相框尺寸、预期结果和实际结果。</p>
+<label for="detail">临时文字草稿（离开此页不会保存）</label>
+<textarea id="detail" maxlength="1500" placeholder="例如：在 iPhone 上拖动 Wide 照片，预期页数减少，实际页数没变。"></textarea>
+<button id="copy" type="button">复制反馈</button> <span id="result" role="status"></span>
+<script>
+'use strict';
+document.getElementById('copy').onclick=async()=>{
+ const field=document.getElementById('detail'),status=document.getElementById('result'),v=field.value.trim();
+ if(!v){status.textContent='请先写一点反馈。';return;}
+ try{await navigator.clipboard.writeText('拾光印社 V100.0.11-beta.1\n'+v);status.textContent='已复制，尚未发送。';}catch(_){field.focus();field.select();status.textContent='请用设备的复制菜单。';}
+};
+</script></main></body></html>
