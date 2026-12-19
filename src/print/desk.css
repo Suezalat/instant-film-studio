@@ -274,3 +274,87 @@
 #workflowScroll #frameEditor110 .colorChoice110{flex-direction:row;min-width:0}
 #workflowScroll #frameEditor110 .swatch110{width:18px;height:18px;flex:none}
 #workflowScroll #frameEditor110 .filmNote{margin:4px 0;color:var(--studio-quiet);font-size:12px}
+
+/* Dynamic diagonal Polaroid ambient backdrop (start screen only; hidden when editing photos). */
+body:has(#workflowScroll.empty75){background:#08090c}
+body:has(#workflowScroll.empty75) .container{position:relative;z-index:2}
+#workflowScroll.empty75 .guideStart75{position:relative;z-index:2}
+#workflowScroll.empty75 .guideStart75[hidden],
+#workflowScroll.empty75 .guideStart75[hidden] .ifsAmbientBg{display:none!important}
+.ifsAmbientBg{
+ position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+ container-type:size;contain:layout style paint;
+ background:
+  radial-gradient(ellipse 70% 60% at 15% 12%,rgba(229,198,163,.11) 0%,transparent 65%),
+  radial-gradient(ellipse 80% 70% at 85% 88%,rgba(58,76,94,.11) 0%,transparent 65%),
+  #08090c
+}
+.ifsAmbientPlane{
+ position:absolute;top:50%;left:50%;
+ width:max(180cqw,180cqh);height:max(160cqw,160cqh);
+ display:flex;flex-direction:column;justify-content:center;
+ gap:clamp(18px,3cqw,38px);
+ transform:translate(-50%,-50%) rotate(-15deg);
+ transform-origin:center center
+}
+.ifsAmbientLane{
+ display:flex;width:max-content;will-change:transform;
+ animation-timing-function:linear;animation-iteration-count:infinite
+}
+.ifsAmbientLane.dirLeft{animation-name:ifsAmbientLeft}
+.ifsAmbientLane.dirRight{animation-name:ifsAmbientRight}
+.ifsAmbientLane[data-depth=far]{opacity:.30;filter:brightness(.7) saturate(.78) blur(.9px)}
+.ifsAmbientLane[data-depth=mid]{opacity:.54;filter:brightness(.82) saturate(.9)}
+.ifsAmbientLane[data-depth=near]{opacity:.68;filter:brightness(.88) saturate(.95)}
+.ifsAmbientTrack{display:flex;align-items:center;gap:clamp(18px,2.8cqw,36px);padding-right:clamp(18px,2.8cqw,36px)}
+.ifsAmbientCard{
+ flex:0 0 auto;position:relative;
+ width:clamp(108px,15cqw,172px);
+ padding:clamp(6px,.9cqw,10px) clamp(6px,.9cqw,10px) clamp(22px,3cqw,34px);
+ border-radius:3px;
+ background:linear-gradient(155deg,#f6f1e6 0%,#e9e2d3 65%,#ddd4c3 100%);
+ box-shadow:0 16px 34px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6);
+ transform:rotate(var(--tilt,0deg))
+}
+.ifsAmbientCard.wide{width:clamp(142px,20cqw,222px)}
+.ifsAmbientCard::after{
+ content:"";position:absolute;left:14%;right:14%;bottom:clamp(8px,1.2cqw,13px);
+ height:1px;background:rgba(90,74,54,.08)
+}
+.ifsAmbientWell{
+ position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:1px;
+ background:#1a1b1f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)
+}
+.ifsAmbientCard.wide .ifsAmbientWell{aspect-ratio:4/3}
+.ifsAmbientWell img{display:block;width:100%;height:100%;object-fit:cover;filter:contrast(1.03) saturate(.95)}
+.ifsAmbientWell::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 50% 50%,transparent 55%,rgba(0,0,0,.22) 100%)
+}
+.ifsAmbientScrim{
+ position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:
+  radial-gradient(ellipse 72% 62% at 50% 50%,rgba(8,9,12,.76) 0%,rgba(8,9,12,.52) 55%,rgba(6,7,10,.70) 100%),
+  linear-gradient(180deg,rgba(8,9,12,.54) 0%,transparent 24%,transparent 76%,rgba(6,7,10,.68) 100%)
+}
+.ifsAmbientGrain{
+ position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.18;
+ mix-blend-mode:soft-light;background-repeat:repeat;background-size:160px 160px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E")
+}
+@keyframes ifsAmbientLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes ifsAmbientRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+#workflowScroll.empty75 .guideStart75 .startPreview,
+#workflowScroll.empty75 .guideStart75 .startActions{position:relative;z-index:2}
+#workflowScroll.empty75 .guideStart75 .startStage{
+ background:radial-gradient(circle at 50% 42%,rgba(43,40,36,.84) 0%,rgba(21,23,28,.82) 78%);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ border-color:rgba(229,198,163,.2)
+}
+#workflowScroll.empty75 .guideStart75 .startActions{
+ padding:18px 16px;border-radius:16px;
+ background:rgba(12,13,17,.62);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border:1px solid rgba(255,255,255,.07)
+}
+@media (prefers-reduced-motion:reduce){.ifsAmbientLane{animation:none!important}}
