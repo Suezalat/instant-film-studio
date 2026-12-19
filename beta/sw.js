@@ -1,11 +1,12 @@
 // Beta-only PWA: validate a complete new shell and wait for explicit application.
-const RELEASE='v100.0.11-beta.6';
+const RELEASE='v100.0.11-beta.7';
 const PREFIX='ifs-beta-shell:'+self.registration.scope+':';
 const CACHE=PREFIX+RELEASE;
 const ROOT=new URL('./',self.registration.scope).href;
 const url=p=>new URL(p,ROOT).href;
 const INDEX=url('index.html'),MANIFEST=url('manifest.webmanifest'),FEEDBACK=url('feedback.html');
 const ASSETS=[INDEX,MANIFEST,url('icon-180.png'),url('icon-192.png'),url('icon-512.png'),url('icon-maskable.png'),FEEDBACK];
+const CAMERA=['turn0','turn7','turn14','turn21','front','press33','press51'].map(key=>url('camera-v2/'+key+'.webp'));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{
@@ -14,6 +15,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   if(!html.includes(`<meta name="ifs-release" content="${RELEASE}"`)||!html.includes('function buildCornerOnlyCutGuides(')||
    manifest.version!==RELEASE.slice(1)||manifest.id!=='./'||manifest.scope!=='./'||manifest.start_url!=='./')throw Error('Beta shell version mismatch');
  }catch(e){await caches.delete(CACHE);throw e;}
+ // Decorative assets never prevent offline access to the editor.
+ try{await cache.addAll(CAMERA.map(asset=>new Request(asset,{cache:'reload'})));}catch{}
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
@@ -33,5 +36,5 @@ self.addEventListener('fetch',event=>{
  if(req.mode==='navigate'&&canonical===FEEDBACK){
   event.respondWith((async()=>{try{return await fetch(req,{cache:'no-store'});}catch{return await (await caches.open(CACHE)).match(FEEDBACK)||Response.error();}})());return;
  }
- if(ASSETS.includes(canonical))event.respondWith((async()=>await (await caches.open(CACHE)).match(canonical)||fetch(req))());
+ if(ASSETS.includes(canonical)||CAMERA.includes(canonical))event.respondWith((async()=>await (await caches.open(CACHE)).match(canonical)||fetch(req))());
 });
