@@ -80,3 +80,58 @@ test('new Beta projects default to enabled four-corner guides and explicit choic
  assert.match(html,/checked=typeof settings.cropMarks==='boolean'\?settings.cropMarks:true/);
  assert.match(html,/value=settings.cropStyle==='full'\?'full':'corners'/);
 });
+
+test('the seven-step tutorial is Beta-only, has no network or project writes and respects reduced motion',()=>{
+ const js=get('onboarding.js'),css=get('onboarding.css');
+ assert.equal([...js.matchAll(/badge:'STEP \d \/ 7/g)].length,7);
+ assert.match(js,/ifs-beta:ifs_onboarding_seen_v1/);
+ assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|indexedDB|sendBeacon)\b|https?:\/\//);
+ assert.doesNotMatch(css,/@import|url\(/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.match(html,/initBetaOnboarding/);
+ assert.doesNotMatch(get('../index.html'),/initBetaOnboarding|ifsOnboarding/);
+ assert.doesNotMatch(get('../offline-test/index.html'),/initBetaOnboarding|ifsOnboarding/);
+});
+
+test('tutorial can replay all steps, skip, and never changes imported settings',async()=>{
+ const {$,all,env,api,flush}=studio('beta/index.html',390,844);
+ await flush();
+ const k='ifs-beta:ifs_onboarding_seen_v1';
+ assert.ok($('#betaReplayOnboarding'));
+ await api.importPhotos([photo(0)]);await flush();
+ $('#cropStyle').value='full';$('#cropMarks').checked=false;
+ $('#betaReplayOnboarding').onclick();await flush();
+ assert.equal($('#ifsOnboarding').hidden,false);
+ assert.equal(all('.obScene').length,7);
+ assert.match($('#obBadge').textContent,/STEP 1/);
+ for(let i=2;i<=7;i++){ $('#obNext').onclick();assert.match($('#obBadge').textContent,new RegExp('STEP '+i)); }
+ assert.equal($('#obNext').textContent,'开始使用');
+ $('#obNext').onclick();
+ assert.equal($('#ifsOnboarding').hidden,true);
+ assert.equal(env.localStorage.getItem(k),'1');
+ assert.equal(env.localStorage.getItem('ifs_onboarding_seen_v1'),null);
+ assert.equal($('#cropStyle').value,'full');assert.equal($('#cropMarks').checked,false);
+ assert.equal(api.records.filter(r=>r.file).length,1);
+ $('#betaReplayOnboarding').onclick();await flush();
+ $('#obNext').onclick();$('#obPrev').onclick();assert.match($('#obBadge').textContent,/STEP 1/);
+ $('#obSkip').onclick();assert.equal($('#ifsOnboarding').hidden,true);
+});
+
+test('automatic onboarding waits for a verified empty draft and does not repeat',async()=>{
+ const k='ifs-beta:ifs_onboarding_seen_v1';
+ const first=studio('beta/index.html',390,650);await first.flush();
+ assert.equal(first.$('#ifsOnboarding').hidden,false);
+ first.$('#obSkip').onclick();
+ const second=studio('beta/index.html',390,650,{storageEntries:[[k,first.env.localStorage.getItem(k)]]});
+ await second.flush();
+ assert.equal(second.$('#ifsOnboarding').hidden,true);
+ const existing=studio('beta/index.html',390,650,{startupDraft:{count:2,time:1700000000000}});
+ await existing.flush();
+ assert.match(existing.$('#draftStatus').textContent,/旧草稿/);
+ assert.equal(existing.$('#ifsOnboarding').hidden,true);
+ assert.equal(existing.env.localStorage.getItem(k),null);
+ existing.$('#betaReplayOnboarding').onclick();
+ assert.equal(existing.$('#ifsOnboarding').hidden,false);
+ existing.$('#obSkip').onclick();
+ assert.equal(existing.drafts.get('latest').count,2);
+});

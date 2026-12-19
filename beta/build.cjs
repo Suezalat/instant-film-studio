@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const source=require('../scripts/production-channel.cjs').removeHold(read('index.html'));
 const sha=crypto.createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');
 if(sha!=='f3d5f5ccce62181c5903e64ba8e077016d21330b')throw Error('Beta requires pinned V100.0.11 shell');
-const release='100.0.11-beta.2';
+const release='100.0.11-beta.3';
 let s=source;
 function replace(a,b){if(!s.includes(a))throw Error('Missing '+a);s=s.replaceAll(a,b);}
 replace('v100.0.11','v'+release);
@@ -27,7 +27,11 @@ const manifest=JSON.parse(read('manifest.webmanifest'));Object.assign(manifest,{
 const start=s.indexOf('function initAppShell(){'),end=s.indexOf('function initUnified(){',start);
 if(start<0||end<=start)throw Error('Missing shared application shell');
 s=s.slice(0,start)+read('beta/update-ui.js')+'\n'+s.slice(end);
-s=s.replace('</style>',()=>read('beta/update-ui.css')+'\n</style>');
+s=s.replace('</style>',()=>read('beta/update-ui.css')+'\n'+read('beta/onboarding.css')+'\n</style>');
+replace('initDraft();','const betaDraftStartup=initDraft();');
+const endOfApp=s.lastIndexOf('})();\n</script>');
+if(endOfApp<0)throw Error('Missing main script seal');
+s=s.slice(0,endOfApp)+read('beta/onboarding.js')+'\n'+s.slice(endOfApp);
 s=s.replaceAll("const CACHE=PREFIX+'${release}'","const RELEASE='${release}'");
 const worker=read('beta/worker-template.js').replace('__BETA_RELEASE__','v'+release);
 const files={'index.html':s,'manifest.webmanifest':JSON.stringify(manifest,null,2)+'\n','sw.js':worker};
