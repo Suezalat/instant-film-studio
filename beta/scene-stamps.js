@@ -13,7 +13,7 @@ for (const [id,name,en,aliases,path] of lifeStamps) {
  TRAVEL_STAMPS64['geo_'+id]={name,text:name,en,aliases,path,group:'生活与旅行',subgroup:'日常与纪念'};
 }
 for (const [id,label,words] of [
- ['camera','日常随拍','拍照 自拍 人像 摄影 记录 随手拍'],['friends','好友合影','朋友 合照 聚会 相聚 闺蜜 聚餐'],
+ ['camera','日常随拍','拍照 自拍 人像 摄影 记录 随手拍'],['friends','好友合影','朋友 合照 聚会 相聚 闺蜜 聚餐 双人自拍'],
  ['coffee','咖啡','下午茶 奶茶 饮品 甜点 甜品 探店'],['night','夜景','夜晚 夜市 夜游 灯光'],
  ['sunrise','日出','清晨 早晨 朝霞 晨光'],['city','城市漫步','街拍 散步 逛街 citywalk']
 ]) {

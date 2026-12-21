@@ -3,12 +3,12 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.11"/>
+<meta name="ifs-release" content="v100.0.11-beta.12"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <!-- Start fetching the opening poses during HTML parsing, except in reduced motion. -->
 <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn0.webp">
 <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn4.webp">
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.11</title>
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.12</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -310,6 +310,19 @@ body:has(#workflowScroll.empty75>#betaWelcome) #pinnedPreview{display:none!impor
 #betaWelcome .betaWelcomeSecondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 #betaWelcome .betaWelcomeSecondary button{min-height:44px;font-size:13px;color:#dfdbd5;background:#171a20;border:1px solid #464951}
 #betaWelcome button:focus-visible{outline:2px solid #f0d0ac;outline-offset:2px}
+
+#betaWelcome #betaWelcomeRestoreDraft:not([hidden]){min-height:44px;margin-top:10px;color:#dfdbd5;background:#171a20;border:1px solid #464951}
+#betaWelcome #betaWelcomeDraftStatus{margin:6px 0 0}
+#betaWelcome #betaWelcomeDraftStatus:empty{display:none}
+#betaWelcome.paperActive #betaWelcomeRestoreDraft:not([hidden]){
+ position:absolute;z-index:2;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
+ transform:translateX(-50%);width:min(220px,calc(100% - 32px));margin:0
+}
+#betaWelcome.paperActive #betaWelcomeDraftStatus:not(:empty){
+ position:absolute;z-index:2;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);
+ transform:translateX(-50%);width:min(320px,calc(100% - 32px));height:auto;clip-path:none;
+ padding:8px;background:#171a20;border-radius:8px
+}
 
 /* Noto CJK subsets.
 Copyright: 2010-2012, Google Corporation
@@ -1349,7 +1362,7 @@ for (const [id,name,en,aliases,path] of lifeStamps) {
  TRAVEL_STAMPS64['geo_'+id]={name,text:name,en,aliases,path,group:'生活与旅行',subgroup:'日常与纪念'};
 }
 for (const [id,label,words] of [
- ['camera','日常随拍','拍照 自拍 人像 摄影 记录 随手拍'],['friends','好友合影','朋友 合照 聚会 相聚 闺蜜 聚餐'],
+ ['camera','日常随拍','拍照 自拍 人像 摄影 记录 随手拍'],['friends','好友合影','朋友 合照 聚会 相聚 闺蜜 聚餐 双人自拍'],
  ['coffee','咖啡','下午茶 奶茶 饮品 甜点 甜品 探店'],['night','夜景','夜晚 夜市 夜游 灯光'],
  ['sunrise','日出','清晨 早晨 朝霞 晨光'],['city','城市漫步','街拍 散步 逛街 citywalk']
 ]) {
@@ -1397,15 +1410,18 @@ function searchStampEntries84(entries,value){
  const q=normalizeStampQuery84(value);if(!q)return [];
  const terms=q.split(' ').filter(Boolean);
  const compact=x=>normalizeStampQuery84(x).replace(/[\s·・\-_.，,、/]+/g,'');
+ const cq=compact(q);
+ const tokens=x=>normalizeStampQuery84(x).split(/[\s·・\-_.，,、/]+/).filter(Boolean);
  const ranked=[];
  for(const [key,v] of entries){
   const name=normalizeStampQuery84(v.name),en=normalizeStampQuery84(v.en),extra=key.startsWith('cn_')?LANDMARK_ALIASES84[key.slice(3)]||'':'';
   const index=normalizeStampQuery84([v.name,v.en,v.group,v.subgroup,v.aliases,extra].filter(Boolean).join(' '));
-  if(!terms.every(t=>index.includes(t))&&!compact(index).includes(compact(q)))continue;
-  const exact=name===q||en===q||compact(name)===compact(q)||compact(en)===compact(q);
-  const named=name.includes(q)||en.includes(q)||compact(name).includes(compact(q))||compact(en).includes(compact(q));
+  if(!terms.every(t=>index.includes(t))&&!compact(index).includes(cq))continue;
+  const exact=name===q||en===q||compact(name)===cq||compact(en)===cq;
+  const exactToken=tokens(v.aliases).includes(q)||tokens(extra).includes(q);
+  const named=name.includes(q)||en.includes(q)||compact(name).includes(cq)||compact(en).includes(cq);
   const alias=normalizeStampQuery84(extra).includes(q);
-  ranked.push({key,v,score:exact?100:named?80:alias?65:key.startsWith('cn_')?40:20});
+  ranked.push({key,v,score:exact?100:exactToken?90:named?80:alias?65:key.startsWith('cn_')?40:20});
  }
  return ranked.sort((a,b)=>b.score-a.score).map(({key,v})=>[key,v]);
 }
@@ -1426,7 +1442,7 @@ const EXTRA_ICONS68={
 const EXTRA_FOR68={geo_pin:['pin_outline','pin_target'],geo_mountain:['mountain_peak'],geo_sea:['coast_wave'],geo_plane:['plane_side'],geo_car:['road_curve'],geo_calendar:['date_clock']};
 function family68(k){return MERGED68[k]||k;}
 function fixed68(v){return !!v&&Object.entries(TRAVEL_STAMPS64).some(([k,x])=>k.startsWith('cn_')&&x===v);}
-function iconOptions68(key){
+function legacyIconOptions68(key){
  const k=family68(key),v=TRAVEL_STAMPS64[k];if(!v)return [];
  const own=[[k,v],...Object.entries(MERGED68).filter(([,p])=>p===k).map(([id])=>[id,TRAVEL_STAMPS64[id]]),...(EXTRA_FOR68[k]||[]).map(id=>[id,EXTRA_ICONS68[id]])];
  if(k.startsWith('cn_'))return own;
@@ -1434,11 +1450,27 @@ function iconOptions68(key){
  for(const [id,a] of Object.entries(TRAVEL_STAMPS64))if(id.startsWith('geo_')&&a.subgroup===group&&!own.some(([x])=>x===id))own.push([id,a]);
  return own;
 }
+function iconOptions68(key){
+ const k=family68(key),v=TRAVEL_STAMPS64[k];if(!v)return [];
+ const own=[[k,v],...Object.entries(MERGED68).filter(([,p])=>p===k).map(([id])=>[id,TRAVEL_STAMPS64[id]]),...(EXTRA_FOR68[k]||[]).map(id=>[id,EXTRA_ICONS68[id]])];
+ if(k.startsWith('cn_'))return own;
+ const group=v.template?({place:'地点与方位',coords:'地点与方位',route:'行程记录',memory:'行程记录',weather:'行程记录'})[v.template]:sceneGroupFor.get(k);
+ for(const id of sceneGroups[group]||[]){
+  const full='geo_'+id;
+  if(!MERGED68[full]&&TRAVEL_STAMPS64[full]&&!own.some(([x])=>x===full))own.push([full,TRAVEL_STAMPS64[full]]);
+ }
+ return own;
+}
+function resolveStampIcon68(key,id){
+ if(!id)return null;
+ const lookup=options=>options.find(([candidate])=>candidate===id)?.[1];
+ return lookup(iconOptions68(key))||lookup(legacyIconOptions68(key))||null;
+}
 function keyFor68(v){return Object.keys(TRAVEL_STAMPS64).find(k=>TRAVEL_STAMPS64[k]===v)||'';}
 function normalizePick68(key,raw){const cfg=cleanStamp66(raw);if(MERGED68[key]&&!cfg.icon)cfg.icon=key;return {key:family68(key),cfg};}
 Object.assign(NUMBER_REPLACEMENTS,TRAVEL_STAMPS64);
 function cleanStamp66(raw){const v=raw&&typeof raw==='object'?raw:{};const str=(x,n)=>typeof x==='string'?x.replace(/[\r\n\t]/g,' ').slice(0,n):'';return {title:str(v.title,24),subtitle:str(v.subtitle,40),layout:v.layout==='simple'?'simple':'standard',font:Object.hasOwn(FONT_STYLES,v.font)?v.font:'auto',fontSource:v.fontSource==='independent'?'independent':'follow',fontScale:Math.max(.8,Math.min(1.25,Number(v.fontScale)||1)),fontWeight:[400,500,600,700].includes(Number(v.fontWeight))?Number(v.fontWeight):600,icon:str(v.icon,64)};}
-function stampValue66(v,raw,frame=false,rec=null,style=null){const x=cleanStamp66(raw),key=keyFor68(v),icons=iconOptions68(key),icon=icons.find(([id])=>id===x.icon)?.[1]||v,fixed=fixed68(v);return {...v,path:icon.path,title:fixed?v.name:(x.title.trim()||(frame?'':v.name)),subtitle:x.subtitle.trim()||(!frame?v.en||'':''),layout:x.layout,font:resolveStampFont71(x,rec,style,frame),fontScale:x.fontScale,fontWeight:frame?(handwriting104(resolveStampFont71(x,rec,style,frame))?400:600):x.fontWeight};}
+function stampValue66(v,raw,frame=false,rec=null,style=null){const x=cleanStamp66(raw),key=keyFor68(v),icon=resolveStampIcon68(key,x.icon)||v,fixed=fixed68(v);return {...v,path:icon.path,title:fixed?v.name:(x.title.trim()||(frame?'':v.name)),subtitle:x.subtitle.trim()||(!frame?v.en||'':''),layout:x.layout,font:resolveStampFont71(x,rec,style,frame),fontScale:x.fontScale,fontWeight:frame?(handwriting104(resolveStampFont71(x,rec,style,frame))?400:600):x.fontWeight};}
 let batchStamp66=cleanStamp66(null);
 let pendingStamp66=cleanStamp66(null);
 function stampOptions64(selected){
@@ -3647,7 +3679,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.11 · 公测 · 本机照片处理';maintenance.append(appInfo);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.12 · 公测 · 本机照片处理';maintenance.append(appInfo);
  const restore=$('#projectImport').closest('label'),backup=$('#saveProject');
  restore.firstChild.textContent='从备份恢复';backup.textContent='备份到文件';
  const backupActions=document.createElement('div');backupActions.className='miniBtns fileRecovery';
@@ -3959,11 +3991,17 @@ initStamp63();
 // V65: one collapsible library for single-photo, batch and creative editing.
 
  // V83: one library state, one editor state. Keep custom content when changing graphics.
-function switchStamp83(oldKey,newKey,raw){
+function switchStamp83(oldKey,newKey,raw,icon){
  const cfg=cleanStamp66(raw),key=TRAVEL_STAMPS64[family68(newKey)]?family68(newKey):'none';
- if(key===family68(oldKey))return {key,cfg};
+ const hasIcon=icon!==undefined;
+ if(key===family68(oldKey)){
+  if(!hasIcon)return {key,cfg};
+  const valid=icon===''||resolveStampIcon68(key,icon);
+  return {key,cfg:cleanStamp66({...cfg,icon:valid?icon:cfg.icon})};
+ }
  // A named landmark always uses its actual Chinese name. Do not copy a hidden custom title into it.
- const next=cleanStamp66({...cfg,title:fixed68(TRAVEL_STAMPS64[key])||fixed68(TRAVEL_STAMPS64[oldKey])?'':cfg.title,icon:''});
+ const nextIcon=hasIcon&&icon&&resolveStampIcon68(key,icon)?icon:'';
+ const next=cleanStamp66({...cfg,title:fixed68(TRAVEL_STAMPS64[key])||fixed68(TRAVEL_STAMPS64[oldKey])?'':cfg.title,icon:nextIcon});
  return {key,cfg:next};
 }
 function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
@@ -4026,7 +4064,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
   const f=filmForPreview(),borderless=f&&f.photoY+f.imgH>=f.h-.05;
   warning.hidden=!(borderless&&single);
   warningText.textContent='当前相框无底部留白，印戳无法显示。可先选择有边框的相框。';
-  for(const b of results.querySelectorAll('[data-stamp65]'))b.setAttribute('aria-pressed',String(b.dataset.stamp65===chosen));
+  for(const b of results.querySelectorAll('[data-stamp65]')){const ik=b.dataset.icon65||'';const active=ik?(b.dataset.stamp65===chosen&&cfg.icon===ik):(b.dataset.stamp65===chosen&&(!cfg.icon||cfg.icon===chosen));b.setAttribute('aria-pressed',String(active));}
  }
  function drawPreview(){
   if(view!=='edit'||!TRAVEL_STAMPS64[chosen])return;
@@ -4043,8 +4081,8 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
   render();const a=stampValue66(v,cfg,true,rr),text=[a.title,a.subtitle,rr?.date,rr?styleSecondLine(rr,rr.frameStyle):'',rr?styleHeaderText(rr,rr.frameStyle):''].filter(Boolean).join(' '),jobs=fontTasks72(a.font,text);if(jobs.length)Promise.all(jobs).then(()=>{if(root.isConnected&&seq===previewSeq)render();},()=>{});
  }
  function syncIcons(){
-  const options=iconOptions68(chosen);iconBank.replaceChildren();iconTitle.hidden=iconBank.hidden=options.length<2;
-  for(const [id,v] of options){const b=btn('',()=>{if(archiveBusy())return;cfg.icon=id;markIcons();commit();drawPreview();},'minor');b.dataset.icon83=id;b.setAttribute('aria-label',v.name);const c=el('canvas');c.width=72;c.height=48;const p=c.getContext('2d');p.scale(2.5,2.5);p.translate(2,1.5);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineCap='round';p.lineJoin='round';p.stroke(new Path2D(v.path));b.append(c,el('span','',v.name));iconBank.append(b);}
+  const options=iconOptions68(chosen);const currentLegacy=cfg.icon&&!options.some(([id])=>id===cfg.icon)?legacyIconOptions68(chosen).find(([id])=>id===cfg.icon):null;const displayOptions=currentLegacy?[currentLegacy,...options]:options;iconBank.replaceChildren();iconTitle.hidden=iconBank.hidden=displayOptions.length<2;
+  for(const [id,v] of displayOptions){const isLegacy=!!(currentLegacy&&id===currentLegacy[0]);const label=isLegacy?v.name+'（当前使用）':v.name;const b=btn('',()=>{if(archiveBusy())return;cfg.icon=id;if(currentLegacy&&!isLegacy){syncIcons();[...iconBank.children].find(button=>button.dataset.icon83===id)?.focus();}else markIcons();commit();drawPreview();},'minor');b.dataset.icon83=id;if(isLegacy)b.dataset.legacy83='true';b.setAttribute('aria-label',label);const c=el('canvas');c.width=72;c.height=48;const p=c.getContext('2d');p.scale(2.5,2.5);p.translate(2,1.5);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineCap='round';p.lineJoin='round';p.stroke(new Path2D(v.path));b.append(c,el('span','',label));iconBank.append(b);}
   markIcons();
  }
  function markIcons(){for(const b of iconBank.children)b.setAttribute('aria-pressed',String(b.dataset.icon83===(cfg.icon||chosen)));}
@@ -4076,8 +4114,8 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
    r.stamp66=cleanStamp66(cfg);r.numberReplacement=chosen;draw();
   }else pendingStamp66=cleanStamp66(cfg);
  }
- function choose(key){
-  if(archiveBusy())return;const next=switchStamp83(chosen,key,cfg);chosen=next.key;cfg=next.cfg;advanced.open=false;commit();show(chosen==='none'?'library':'edit');
+ function choose(key,icon){
+  if(archiveBusy())return;const next=switchStamp83(chosen,key,cfg,icon);chosen=next.key;cfg=next.cfg;advanced.open=false;commit();show(chosen==='none'?'library':'edit');
   // Stay at the editing section, not at the former location of a long library list.
   if(root.isConnected&&outer?.open&&$('#workflowScroll')?.dataset.tool76==='stamp')requestAnimationFrame(()=>{if(root.isConnected)root.scrollIntoView({block:'start',behavior:'auto'});});
  }
@@ -4089,6 +4127,8 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  title.addEventListener('input',update);subtitle.addEventListener('input',update);size.addEventListener('input',update);layout.addEventListener('change',update);font.addEventListener('change',update);weight.addEventListener('change',update);
 
  const allEntries=Object.entries(TRAVEL_STAMPS64).filter(([k])=>!MERGED68[k]);
+ const variantEntries=Object.entries(EXTRA_FOR68).flatMap(([parent,ids])=>ids.filter(id=>EXTRA_ICONS68[id]&&TRAVEL_STAMPS64[parent]).map(id=>[parent,{...EXTRA_ICONS68[id],en:TRAVEL_STAMPS64[parent].en,group:TRAVEL_STAMPS64[parent].group,subgroup:TRAVEL_STAMPS64[parent].subgroup,aliases:[TRAVEL_STAMPS64[parent].name,EXTRA_ICONS68[id].name,sceneGroupFor.get(parent)||''].filter(Boolean).join(' '),familyKey:parent,iconKey:id}]));
+ const allSearchEntries=[...allEntries,...variantEntries];
  const tabButtons=STAMP_SECTIONS67.map((section,i)=>{
   const b=btn(section.name,()=>{searching=false;sectionIndex=i;subgroup=section.groups[0]||'';query.value='';renderLibrary();});
   sections.append(b);return b;
@@ -4105,7 +4145,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
    sub.replaceChildren(...groups.map(k=>new Option(k||'全部场景',k)));sub.value=subgroup;
   }
   let entries;
-  if(searching)entries=searchStampEntries84(allEntries,q);
+  if(searching)entries=searchStampEntries84(allSearchEntries,q);
   else if(section.recommended)entries=sceneOrder(single?bound?.takenAt:null).map(id=>['geo_'+id,TRAVEL_STAMPS64['geo_'+id]]);
   else if(section.groups.length){
    const ids=subgroup?sceneGroups[subgroup]:Object.values(sceneGroups).flat();
@@ -4113,7 +4153,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
   }else entries=allEntries.filter(([key,v])=>section.match(key,v));
   resultNote.hidden=!searching;
   resultNote.textContent=!q?'可搜场景或地标，如生日、西湖、长城。':entries.length?'搜索结果 · '+entries.length+' 款':'没有找到，试试其他关键词或自定义。';
-  results.replaceChildren();for(const [key,v] of entries){const b=btn('',()=>choose(key),'minor');b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(key===chosen));const c=el('canvas');c.width=108;c.height=60;const p=c.getContext('2d');p.save();p.translate(18,6);p.scale(3,3);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineJoin='round';p.lineCap='round';p.stroke(new Path2D(v.path));p.restore();b.append(c,el('span','',v.name));results.append(b);}
+  results.replaceChildren();for(const [key,v] of entries){const iconKey=v.iconKey||'';const b=btn('',()=>choose(key,searching?iconKey:undefined),'minor');b.dataset.stamp65=key;if(iconKey)b.dataset.icon65=iconKey;const active=iconKey?(key===chosen&&cfg.icon===iconKey):(key===chosen&&(!cfg.icon||cfg.icon===chosen));b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(active));const c=el('canvas');c.width=108;c.height=60;const p=c.getContext('2d');p.save();p.translate(18,6);p.scale(3,3);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineJoin='round';p.lineCap='round';p.stroke(new Path2D(v.path));p.restore();b.append(c,el('span','',v.name));results.append(b);}
  }
  query.addEventListener('input',()=>{searching=true;renderLibrary();});sub.addEventListener('change',()=>{subgroup=sub.value;renderLibrary();});
  if(select)select.addEventListener('stamprestore66',()=>{const n=normalizePick68(select.value||'none',single?currentRecord()?.stamp66:batchStamp66);chosen=TRAVEL_STAMPS64[n.key]?n.key:'none';cfg=n.cfg;select.value=chosen;if(mode==='batch')pendingStamp66=cleanStamp66(cfg);show(chosen==='none'?'library':'edit');});
@@ -6085,7 +6125,24 @@ function initBetaOnboarding(){
   const secondary=document.createElement('div');secondary.className='betaWelcomeSecondary';
   secondary.append(makeButton('betaReplayOnboarding','重看引导',replay),
                    makeButton('betaWelcomeFeedback','意见反馈',()=>feedback.click()));
+  // A saved draft must stay reachable when an update returns to the welcome screen.
+  const restore=makeButton('betaWelcomeRestoreDraft','恢复上次草稿',async()=>{
+   if(restore.disabled||!draftPaused||!draftExisting||records.some(r=>r.file))return;
+   restore.disabled=true;status.textContent='';
+   await draftRestore();
+   if(draftPaused)status.textContent=$('#draftStatus').textContent;
+  });
+  const status=document.createElement('p');status.id='betaWelcomeDraftStatus';
+  status.setAttribute('role','status');
   welcome.append(title,summary,primary,secondary);
+  const syncDraftRecovery=()=>{
+   const pending=draftReady&&draftExisting&&draftPaused;
+   if(!pending){restore.remove();status.remove();return;}
+   if(restore.parentNode!==welcome)welcome.append(restore,status);
+   restore.disabled=$('#draftRestore').disabled;
+  };
+  new MutationObserver(syncDraftRecovery).observe($('#draftRestore'),{attributes:true,attributeFilter:['disabled']});
+  betaDraftStartup.then(syncDraftRecovery);
   legacyStart.before(welcome);
   cameraReady=initPaperWelcome(welcome,buildAmbientWall.coverURL).catch(()=>{});
  }

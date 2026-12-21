@@ -122,6 +122,85 @@ module.exports = function editor(source,read){
  block(' copy.onclick=()=>{\n  if(!archiveBusy()&&bound===selectedPreviewRecord)', ' const old=renderSharedEditor;', '');
  edit(" return (keys=['frame','border'])=>setMulti(true,true,keys);\n",'');
  edit('const copyFrameEffects=initCanvasUX82();','initCanvasUX82();');
+ // IFS-STAMP-012: exact variant search, intent ranking, unified 6-category
+ // recommendations, and decoupled legacy icon resolution.
+ block('function searchStampEntries84(entries,value){','// V68:',`function searchStampEntries84(entries,value){
+ const q=normalizeStampQuery84(value);if(!q)return [];
+ const terms=q.split(' ').filter(Boolean);
+ const compact=x=>normalizeStampQuery84(x).replace(/[\\s·・\\-_.，,、/]+/g,'');
+ const cq=compact(q);
+ const tokens=x=>normalizeStampQuery84(x).split(/[\\s·・\\-_.，,、/]+/).filter(Boolean);
+ const ranked=[];
+ for(const [key,v] of entries){
+  const name=normalizeStampQuery84(v.name),en=normalizeStampQuery84(v.en),extra=key.startsWith('cn_')?LANDMARK_ALIASES84[key.slice(3)]||'':'';
+  const index=normalizeStampQuery84([v.name,v.en,v.group,v.subgroup,v.aliases,extra].filter(Boolean).join(' '));
+  if(!terms.every(t=>index.includes(t))&&!compact(index).includes(cq))continue;
+  const exact=name===q||en===q||compact(name)===cq||compact(en)===cq;
+  const exactToken=tokens(v.aliases).includes(q)||tokens(extra).includes(q);
+  const named=name.includes(q)||en.includes(q)||compact(name).includes(cq)||compact(en).includes(cq);
+  const alias=normalizeStampQuery84(extra).includes(q);
+  ranked.push({key,v,score:exact?100:exactToken?90:named?80:alias?65:key.startsWith('cn_')?40:20});
+ }
+ return ranked.sort((a,b)=>b.score-a.score).map(({key,v})=>[key,v]);
+}
+`);
+ block('function iconOptions68(key){','function keyFor68(v){',`function legacyIconOptions68(key){
+ const k=family68(key),v=TRAVEL_STAMPS64[k];if(!v)return [];
+ const own=[[k,v],...Object.entries(MERGED68).filter(([,p])=>p===k).map(([id])=>[id,TRAVEL_STAMPS64[id]]),...(EXTRA_FOR68[k]||[]).map(id=>[id,EXTRA_ICONS68[id]])];
+ if(k.startsWith('cn_'))return own;
+ const group=v.template?({place:'地点与方位',coords:'地点与方位',route:'行程记录',memory:'行程记录',weather:'行程记录'})[v.template]:v.subgroup;
+ for(const [id,a] of Object.entries(TRAVEL_STAMPS64))if(id.startsWith('geo_')&&a.subgroup===group&&!own.some(([x])=>x===id))own.push([id,a]);
+ return own;
+}
+function iconOptions68(key){
+ const k=family68(key),v=TRAVEL_STAMPS64[k];if(!v)return [];
+ const own=[[k,v],...Object.entries(MERGED68).filter(([,p])=>p===k).map(([id])=>[id,TRAVEL_STAMPS64[id]]),...(EXTRA_FOR68[k]||[]).map(id=>[id,EXTRA_ICONS68[id]])];
+ if(k.startsWith('cn_'))return own;
+ const group=v.template?({place:'地点与方位',coords:'地点与方位',route:'行程记录',memory:'行程记录',weather:'行程记录'})[v.template]:sceneGroupFor.get(k);
+ for(const id of sceneGroups[group]||[]){
+  const full='geo_'+id;
+  if(!MERGED68[full]&&TRAVEL_STAMPS64[full]&&!own.some(([x])=>x===full))own.push([full,TRAVEL_STAMPS64[full]]);
+ }
+ return own;
+}
+function resolveStampIcon68(key,id){
+ if(!id)return null;
+ const lookup=options=>options.find(([candidate])=>candidate===id)?.[1];
+ return lookup(iconOptions68(key))||lookup(legacyIconOptions68(key))||null;
+}
+`);
+ edit("icons=iconOptions68(key),icon=icons.find(([id])=>id===x.icon)?.[1]||v",
+      "icon=resolveStampIcon68(key,x.icon)||v");
+ block('function switchStamp83(oldKey,newKey,raw){','function attachTravelPicker65(',`function switchStamp83(oldKey,newKey,raw,icon){
+ const cfg=cleanStamp66(raw),key=TRAVEL_STAMPS64[family68(newKey)]?family68(newKey):'none';
+ const hasIcon=icon!==undefined;
+ if(key===family68(oldKey)){
+  if(!hasIcon)return {key,cfg};
+  const valid=icon===''||resolveStampIcon68(key,icon);
+  return {key,cfg:cleanStamp66({...cfg,icon:valid?icon:cfg.icon})};
+ }
+ // A named landmark always uses its actual Chinese name. Do not copy a hidden custom title into it.
+ const nextIcon=hasIcon&&icon&&resolveStampIcon68(key,icon)?icon:'';
+ const next=cleanStamp66({...cfg,title:fixed68(TRAVEL_STAMPS64[key])||fixed68(TRAVEL_STAMPS64[oldKey])?'':cfg.title,icon:nextIcon});
+ return {key,cfg:next};
+}
+`);
+ edit("for(const b of results.querySelectorAll('[data-stamp65]'))b.setAttribute('aria-pressed',String(b.dataset.stamp65===chosen));",
+      "for(const b of results.querySelectorAll('[data-stamp65]')){const ik=b.dataset.icon65||'';const active=ik?(b.dataset.stamp65===chosen&&cfg.icon===ik):(b.dataset.stamp65===chosen&&(!cfg.icon||cfg.icon===chosen));b.setAttribute('aria-pressed',String(active));}");
+ edit("const options=iconOptions68(chosen);iconBank.replaceChildren();iconTitle.hidden=iconBank.hidden=options.length<2;",
+      "const options=iconOptions68(chosen);const currentLegacy=cfg.icon&&!options.some(([id])=>id===cfg.icon)?legacyIconOptions68(chosen).find(([id])=>id===cfg.icon):null;const displayOptions=currentLegacy?[currentLegacy,...options]:options;iconBank.replaceChildren();iconTitle.hidden=iconBank.hidden=displayOptions.length<2;");
+ edit("for(const [id,v] of options){const b=btn('',()=>{if(archiveBusy())return;cfg.icon=id;markIcons();commit();drawPreview();},'minor');b.dataset.icon83=id;b.setAttribute('aria-label',v.name);",
+      "for(const [id,v] of displayOptions){const isLegacy=!!(currentLegacy&&id===currentLegacy[0]);const label=isLegacy?v.name+'（当前使用）':v.name;const b=btn('',()=>{if(archiveBusy())return;cfg.icon=id;if(currentLegacy&&!isLegacy){syncIcons();[...iconBank.children].find(button=>button.dataset.icon83===id)?.focus();}else markIcons();commit();drawPreview();},'minor');b.dataset.icon83=id;if(isLegacy)b.dataset.legacy83='true';b.setAttribute('aria-label',label);");
+ edit("b.append(c,el('span','',v.name));iconBank.append(b);",
+      "b.append(c,el('span','',label));iconBank.append(b);");
+ edit("function choose(key){\n  if(archiveBusy())return;const next=switchStamp83(chosen,key,cfg);",
+      "function choose(key,icon){\n  if(archiveBusy())return;const next=switchStamp83(chosen,key,cfg,icon);");
+ edit("const allEntries=Object.entries(TRAVEL_STAMPS64).filter(([k])=>!MERGED68[k]);",
+      "const allEntries=Object.entries(TRAVEL_STAMPS64).filter(([k])=>!MERGED68[k]);\n const variantEntries=Object.entries(EXTRA_FOR68).flatMap(([parent,ids])=>ids.filter(id=>EXTRA_ICONS68[id]&&TRAVEL_STAMPS64[parent]).map(id=>[parent,{...EXTRA_ICONS68[id],en:TRAVEL_STAMPS64[parent].en,group:TRAVEL_STAMPS64[parent].group,subgroup:TRAVEL_STAMPS64[parent].subgroup,aliases:[TRAVEL_STAMPS64[parent].name,EXTRA_ICONS68[id].name,sceneGroupFor.get(parent)||''].filter(Boolean).join(' '),familyKey:parent,iconKey:id}]));\n const allSearchEntries=[...allEntries,...variantEntries];");
+ edit("if(searching)entries=searchStampEntries84(allEntries,q);",
+      "if(searching)entries=searchStampEntries84(allSearchEntries,q);");
+ edit("results.replaceChildren();for(const [key,v] of entries){const b=btn('',()=>choose(key),'minor');b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(key===chosen));",
+      "results.replaceChildren();for(const [key,v] of entries){const iconKey=v.iconKey||'';const b=btn('',()=>choose(key,searching?iconKey:undefined),'minor');b.dataset.stamp65=key;if(iconKey)b.dataset.icon65=iconKey;const active=iconKey?(key===chosen&&cfg.icon===iconKey):(key===chosen&&(!cfg.icon||cfg.icon===chosen));b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(active));");
  return s.replaceAll('请保存完整项目包','请使用「备份到文件」')
   .replaceAll('请先保存当前项目','请先备份当前编辑')
   .replaceAll('关闭应用前请保存完整项目','关闭应用前请保存草稿或备份到文件')

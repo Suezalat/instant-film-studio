@@ -140,7 +140,24 @@ function initBetaOnboarding(){
   const secondary=document.createElement('div');secondary.className='betaWelcomeSecondary';
   secondary.append(makeButton('betaReplayOnboarding','重看引导',replay),
                    makeButton('betaWelcomeFeedback','意见反馈',()=>feedback.click()));
+  // A saved draft must stay reachable when an update returns to the welcome screen.
+  const restore=makeButton('betaWelcomeRestoreDraft','恢复上次草稿',async()=>{
+   if(restore.disabled||!draftPaused||!draftExisting||records.some(r=>r.file))return;
+   restore.disabled=true;status.textContent='';
+   await draftRestore();
+   if(draftPaused)status.textContent=$('#draftStatus').textContent;
+  });
+  const status=document.createElement('p');status.id='betaWelcomeDraftStatus';
+  status.setAttribute('role','status');
   welcome.append(title,summary,primary,secondary);
+  const syncDraftRecovery=()=>{
+   const pending=draftReady&&draftExisting&&draftPaused;
+   if(!pending){restore.remove();status.remove();return;}
+   if(restore.parentNode!==welcome)welcome.append(restore,status);
+   restore.disabled=$('#draftRestore').disabled;
+  };
+  new MutationObserver(syncDraftRecovery).observe($('#draftRestore'),{attributes:true,attributeFilter:['disabled']});
+  betaDraftStartup.then(syncDraftRecovery);
   legacyStart.before(welcome);
   cameraReady=initPaperWelcome(welcome,buildAmbientWall.coverURL).catch(()=>{});
  }
