@@ -19,15 +19,15 @@ function initBetaOnboarding(){
   },
   {
    badge:'STEP 3 / 7 · 成品尺寸',
-   title:'逐张设置或批量套用',
-   desc:'每张照片可独立设定实物毫米尺寸；需要统一规格时点右上角「批量套用尺寸…」。',
-   scene:`<div class="obPanel" aria-hidden="true"><div class="obRow"><strong>成品尺寸 · mm</strong><span class="obMiniPill accent">批量套用尺寸…</span></div><div class="obFilmBtns"><div class="obFilmChipBtn sm"><span class="obRatio"><i></i></span><b>Mini</b><small>54×86</small></div><div class="obFilmChipBtn sq"><span class="obRatio"><i></i></span><b>Square</b><small>72×86</small></div><div class="obFilmChipBtn wd"><span class="obRatio"><i></i></span><b>Wide</b><small>108×85</small></div></div></div>`
+   title:'逐张设置成品尺寸',
+   desc:'每张照片可单独选尺寸。要统一规格，点底部「批量」，勾选「成品尺寸」。',
+   scene:`<div class="obPanel" aria-hidden="true"><div class="obRow"><strong>成品尺寸 · mm</strong></div><div class="obFilmBtns"><div class="obFilmChipBtn sm"><span class="obRatio"><i></i></span><b>Mini</b><small>54×86</small></div><div class="obFilmChipBtn sq"><span class="obRatio"><i></i></span><b>Square</b><small>72×86</small></div><div class="obFilmChipBtn wd"><span class="obRatio"><i></i></span><b>Wide</b><small>108×85</small></div></div></div>`
   },
   {
    badge:'STEP 4 / 7 · 相框与边框',
    title:'边框颜色（当前照片）',
-   desc:'可在纯白、奶油白、米黄色、复古暖白、哑光黑间切换，也可点「复制相框和边框颜色…」批量应用。',
-   scene:`<div class="obPanel" aria-hidden="true"><div class="obRow" style="margin-bottom:9px"><strong>边框颜色（当前照片）</strong><span class="obMiniPill">复制相框和边框颜色…</span></div><div class="obFrameDemo"><div class="obDemoCard"><i></i></div><div class="obSwatchList"><div class="obSwatchBtn"><em style="background:#fefdfa"></em><span>纯白</span></div><div class="obSwatchBtn"><em style="background:#202126"></em><span>哑光黑</span></div><div class="obSwatchBtn warm"><em style="background:#e4d3b9"></em><span>复古暖白</span></div></div></div></div>`
+   desc:'单张可选五种边框颜色。要统一多张，点底部「批量」，勾选「相框样式」和「边框颜色」。',
+   scene:`<div class="obPanel" aria-hidden="true"><div class="obRow" style="margin-bottom:9px"><strong>边框颜色（当前照片）</strong></div><div class="obFrameDemo"><div class="obDemoCard"><i></i></div><div class="obSwatchList"><div class="obSwatchBtn"><em style="background:#fefdfa"></em><span>纯白</span></div><div class="obSwatchBtn"><em style="background:#202126"></em><span>哑光黑</span></div><div class="obSwatchBtn warm"><em style="background:#e4d3b9"></em><span>复古暖白</span></div></div></div></div>`
   },
   {
    badge:'STEP 5 / 7 · 胶片滤镜',
@@ -39,7 +39,7 @@ function initBetaOnboarding(){
    badge:'STEP 6 / 7 · 文字与印戳',
    title:'相框日期与文字放大预览',
    desc:'分别编辑相框标题、日期和纪念文字。部分文字印出来较小时，软件会自动提醒你缩短或换更宽相纸。',
-   scene:`<div class="obPanel" aria-hidden="true" style="display:flex;flex-direction:column;gap:8px"><div class="obRow"><strong>当前成品文字与印戳放大预览</strong><span class="obMiniPill">仅改当前</span></div><div class="obBandFrame"><div class="obBandLeft"><span class="obBandTitle">秋日散步</span><span class="obBandSub">城南公园 · 傍晚</span></div><span class="obBandStamp">2026.12.19</span></div><div class="obStatusGood"><span>✓</span><span>字号清晰，适合按实际尺寸印制</span></div><div class="obScopeRow"><span class="obMiniPill accent">批量修改</span></div></div>`
+   scene:`<div class="obPanel" aria-hidden="true" style="display:flex;flex-direction:column;gap:8px"><div class="obRow"><strong>当前成品文字与印戳放大预览</strong><span class="obMiniPill">仅改当前</span></div><div class="obBandFrame"><div class="obBandLeft"><span class="obBandTitle">秋日散步</span><span class="obBandSub">城南公园 · 傍晚</span></div><span class="obBandStamp">2026.12.19</span></div><div class="obStatusGood"><span>✓</span><span>字号清晰，适合按实际尺寸印制</span></div></div>`
   },
   {
    badge:'STEP 7 / 7 · 排版与输出',

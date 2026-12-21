@@ -88,6 +88,40 @@ module.exports = function editor(source,read){
   resultNote.textContent=!q?'可搜场景或地标，如生日、西湖、长城。':entries.length?'搜索结果 · '+entries.length+' 款':'没有找到，试试其他关键词或自定义。';
 `);
  edit("query.addEventListener('input',renderLibrary);","query.addEventListener('input',()=>{searching=true;renderLibrary();});");
+ // Single-photo tools never start a batch. Keep all eight copy options in multiPanel82.
+ block('<button class="primary" id="quickAll"', '<button class="minor" id="gradeReset"', '');
+ edit('套用范围：胶片、强度、颗粒、LUT、四项基础调色。不会改变其他照片的文字、边框、印戳或裁切。','仅调整当前照片。');
+ edit('#quickEditor input,#quickAll,#gradeReset','#quickEditor input,#gradeReset');
+ block("$('#quickAll').onclick=", "$('#quickImport').onclick=", '');
+ block(" const batch=document.createElement('button');batch.type='button';batch.id='pApplyAll55';", '\n', '');
+ edit('#pApplyAll55{width:100%;margin-top:10px}', '');
+ edit('batch.disabled=archiveBusy()||records.filter(x=>x.img).length<2;', '');
+ block(' batch.onclick=()=>{const r=target(),list=records.filter(x=>x.img);', '\n', '');
+
+ // Move the existing controls with their handlers. Leave the LUT file picker and library
+ // in the single-photo editor so changing photos can still rebuild its slot safely.
+ edit("const color=createSection('batchColor62','批量预设与后续照片','color',look);", "appearance.append(look);");
+ block(" const groupNote=document.createElement('p');groupNote.className='filmNote scope62';", '\n', '');
+ edit("el.closest('#batchColor62')?'胶片与色彩':null", "null");
+ edit("fold.append(frame,rotate,stamp,caption,panel);",`
+  const lut=document.createElement('div');lut.className='box';lut.id='batchLutPanel';
+  lut.innerHTML='<div class="itemHead"><strong>整批 LUT 调色</strong></div>';
+  lut.append($('#batchLutSelect').parentElement,$('#batchLutStrength').closest('.line2'));
+  fold.append(frame,rotate,stamp,caption,panel,$('#filmBox'),lut);
+  foldContainer(lut,'batch-lut',false);`);
+ edit("task('成品尺寸','逐张设置或批量套用'", "task('成品尺寸','逐张设置成品尺寸'");
+ edit("   task('批量修改','统一多张照片外观',()=>go(k,'#batchFold75'));\n", '');
+ edit(",copy=n('button','minor','复制相框和边框颜色…')", '');
+ edit("warning.setAttribute('role','status');copy.type='button';", "warning.setAttribute('role','status');");
+ block(" const chooseMany=n('button','minor','批量套用尺寸…');", " const box=$('#filmButtons'),meta=$('#filmMeta');", '');
+ edit('bar.append(sizeTitle,chooseMany);', 'bar.append(sizeTitle);');
+ edit('panel.append(status,sizes,warning,styleTitle,bank,desc,colorTitle,colors,copy);',
+      'panel.append(status,sizes,warning,styleTitle,bank,desc,colorTitle,colors);');
+ edit('  chooseMany.hidden=loaded.length<2;chooseMany.disabled=!bound||busy;\n','');
+ edit('copy.hidden=noBand||loaded.length<2;copy.disabled=!bound||busy;','');
+ block(' copy.onclick=()=>{\n  if(!archiveBusy()&&bound===selectedPreviewRecord)', ' const old=renderSharedEditor;', '');
+ edit(" return (keys=['frame','border'])=>setMulti(true,true,keys);\n",'');
+ edit('const copyFrameEffects=initCanvasUX82();','initCanvasUX82();');
  return s.replaceAll('请保存完整项目包','请使用「备份到文件」')
   .replaceAll('请先保存当前项目','请先备份当前编辑')
   .replaceAll('关闭应用前请保存完整项目','关闭应用前请保存草稿或备份到文件')

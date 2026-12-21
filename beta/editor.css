@@ -20,3 +20,6 @@
 #draftPanel .fileRecovery{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #draftPanel .fileRecovery>*{box-sizing:border-box;min-height:44px;flex:1 1 110px;min-width:0}
 #workflowScroll #multiToggle82[hidden]{display:none!important}
+
+/* Keep shared appearance controls inside the batch workspace. */
+#workflowScroll:not([data-tool76=batch]) #batchAppearance62{display:none!important}

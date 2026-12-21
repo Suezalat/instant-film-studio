@@ -84,3 +84,51 @@ test('new vector motifs draw visible strokes inside the existing icon bounds',()
   assert.ok(ink>1000,id);
  }
 });
+
+for(const width of [320,375,402,1280])test('only the batch workspace offers multi-photo edits at '+width+'px',async()=>{
+ const {$,all,api,flush}=studio('beta/index.html',width,760);await flush();
+ const dock=async key=>{$('.canvasDock76 [data-tool76='+key+']').click();await flush();};
+ await api.importPhotos([photo(0)]);await flush();
+ await dock('multi');assert.equal($('.multiPanel82').hidden,true);
+ await api.importPhotos([photo(1),photo(2)]);await flush();
+ assert.equal(all('.canvasDock76 [data-tool76=multi]').length,1);
+ assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),
+  /批量套用尺寸|复制相框和边框颜色|将当前打印色彩应用到全部|套用本张风格到全部|obScopeRow/);
+ for(const key of ['frame','crop','filter','stamp','text','font','more']){
+  await dock(key);
+  assert.equal($('#workflowScroll').dataset.tool76,key);
+  assert.equal($('.multiPanel82').hidden,true);
+  assert.equal($('#pApplyAll55,#quickAll,#batchColor62'),null);
+  for(const id of ['applyAppearanceBatch','applyFrameStyleBatch','applyCaptionBatch','applyNumberBadgeBatch',
+   'applyFilmBatch','resetFilmBatch','applyLutBatch','clearLutBatch','batchRotate90','batchFont105']){
+   assert.ok($('#batchFold75 #'+id),key+' / '+id);
+  }
+ }
+ assert.ok($('#pColor55 #pLutImport54')&&$('#lutPanel47 #lutUpload'));
+ await dock('multi');
+ assert.deepEqual(all('.batchEffect107 input').map(n=>n.value),['size','frame','border','look','grade','stamp','caption','font']);
+ all('.multiPanel82 button').find(b=>b.textContent==='整批统一设置').click();await flush();
+ assert.ok($('#batchFold75').open&&!$('#batchAppearance62').hidden);
+ assert.ok($('#batchFold75 #filmBox')&&$('#batchFold75 #batchLutSelect'));
+});
+
+test('single-frame editing, batch cancel, apply, undo and manual target selection',async()=>{
+ const {$,all,api,flush}=studio('beta/index.html',402,770);await flush();
+ await api.importPhotos([photo(0),photo(1),photo(2)]);await flush();
+ const dock=async key=>{$('.canvasDock76 [data-tool76='+key+']').click();await flush();};
+ const btn=t=>all('.multiPanel82 button').find(n=>n.textContent===t);
+ const choose=k=>{const e=all('.multiPanel82 input').find(n=>n.value===k);e.checked=true;e.onchange();};
+ const [a,b,c]=api.records,prev=b.frameStyle;
+ await dock('frame');all('[data-frame110]').find(n=>n.dataset.frame110!==a.frameStyle).click();await flush();
+ assert.notEqual(a.frameStyle,prev);assert.equal(b.frameStyle,prev);
+ await dock('multi');choose('frame');btn('全部其他照片').click();btn('取消 / 返回').click();await flush();
+ assert.equal(b.frameStyle,prev);assert.equal(c.frameStyle,prev);
+ await dock('multi');choose('frame');btn('全部其他照片').click();$('.batchFooter107 .primary').click();await flush();
+ assert.equal(b.frameStyle,a.frameStyle);assert.equal(c.frameStyle,a.frameStyle);
+ all('.photoThumb76')[1].click();await flush();assert.equal(api.selected,b);
+ $('.canvasActions76 button').click();await flush();assert.equal(b.frameStyle,prev);assert.equal(c.frameStyle,a.frameStyle);
+ await dock('multi');choose('frame');btn('手动选择照片').click();btn('全选目标').click();
+ all('.photoThumb76')[2].click();await flush();assert.equal(all('.target82').length,1);
+ $('.batchFooter107 .primary').click();await flush();
+ assert.equal(a.frameStyle,prev);assert.notEqual(c.frameStyle,prev);
+});
