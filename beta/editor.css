@@ -1,0 +1,22 @@
+/* One set of controls per task, with room for the first stamp row on phones. */
+#workflowScroll[data-tool76=more] :is(.guideHub75,#flowProject>h2,#projectBox,#flowMaintenance>h2,#flowMaintenance>.foldActions),
+#workflowScroll[data-tool76=batch] #batchAppearance62>h2,
+#workflowScroll[data-tool76=stamp] .choice46[data-choice46=stamp]>summary,
+#workflowScroll[data-tool76=stamp] .stampFlow83:is([data-view83=library],[data-view83=edit]) :is(.stampScope83,.stampStatus83) {display:none!important}
+#workflowScroll[data-tool76=more] :is(#flowProject,#flowMaintenance){padding:0 10px;margin:0}
+#workflowScroll[data-tool76=more] :is(#draftPanel,#workflowSettings){margin:5px 0;padding:0 11px;border:1px solid #3c3e44;border-radius:9px;background:#1b1d22}
+#workflowScroll[data-tool76=more] :is(#draftPanel,#workflowSettings)>summary{display:list-item;min-height:44px;box-sizing:border-box;padding:12px 0;color:#e4c6a7;font-size:14px;cursor:pointer}
+#workflowScroll[data-tool76=more] #flowMaintenance>.filmNote{margin:12px 0;font-size:12px}
+#workflowScroll .stampLibrary83 .stampTabs83{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
+#workflowScroll .stampLibrary83 .stampTabs83 button{min-width:0;font-size:13px;padding:5px 2px;min-height:44px}
+#workflowScroll .stampResults83{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#workflowScroll .stampResults83 button{padding:6px 2px;gap:2px;min-height:66px;font-size:12px;line-height:1.4}
+#workflowScroll .stampResults83 button canvas{width:64px;height:auto;max-width:100%;margin:0}
+#workflowScroll .stampFlow83{scroll-margin-top:62px}
+#workflowScroll .stampLibrary83 .travelSearch65{font-size:16px}
+#workflowScroll .stampLibrary83 .filmNote{margin:3px 0 6px}
+#workflowScroll[data-tool76=stamp] .choice46[data-choice46=stamp]{margin:0;padding:0;border:none}
+#workflowScroll[data-tool76=stamp] .choice46[data-choice46=stamp] .choiceBody46{padding:2px}
+#draftPanel .fileRecovery{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#draftPanel .fileRecovery>*{box-sizing:border-box;min-height:44px;flex:1 1 110px;min-width:0}
+#workflowScroll #multiToggle82[hidden]{display:none!important}

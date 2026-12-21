@@ -33,7 +33,7 @@ function initAppShell(){
  function check(manual=false){
   if(!registration||checking||(!manual&&(document.hidden||!navigator.onLine||performance.now()-lastCheck<30000)))return;
   checking=true;lastCheck=performance.now();
-  return registration.update().then(()=>{render();if(manual)status.textContent=target()?'Beta 新版已准备，保存项目后可应用。':'已检查；有 Beta 新版时会自动提示。';})
+  return registration.update().then(()=>{render();if(manual)status.textContent=target()?'Beta 新版已准备，保存草稿后可应用。':'已检查；有 Beta 新版时会自动提示。';})
   .catch(()=>{if(manual)status.textContent='检查更新失败，请联网后重试。';}).finally(()=>{checking=false;});
  }
  function watchWorker(worker){
@@ -53,7 +53,7 @@ function initAppShell(){
  }
  function applyUpdate(){
   if(!target()||applying||archiveBusy())return;
-  if(records.some(r=>r.file)&&!confirm('应用 Beta 新版会重新加载。未保存的编辑将丢失，请先保存完整项目。确认继续？'))return;
+  if(records.some(r=>r.file)&&!confirm('应用 Beta 新版会重新加载。未保存的编辑将丢失，请先在「更多 → 本机草稿」保存草稿或备份到文件。确认继续？'))return;
   if(!registration?.waiting){location.reload();return;}
   applying=true;render();
   try{registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});}catch{applying=false;render();return;}
@@ -61,7 +61,14 @@ function initAppShell(){
  }
  apply.onclick=applyUpdate;activate.onclick=applyUpdate;later.onclick=()=>{deferred=target();render();};
  sw.addEventListener('controllerchange',()=>{updateStatus();if(applying){location.reload();return;}inspectController();render();});
- sw.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ // Let the first navigation populate the HTTP cache before installing
+ // the offline shell. Existing installations still check immediately.
+ const boot=sw.controller?Promise.resolve():new Promise(resolve=>{
+  if(document.readyState==='complete')resolve();
+  else window.addEventListener('load',()=>resolve(),{once:true});
+  setTimeout(resolve,3500);
+ });
+ boot.then(()=>sw.register('./sw.js',{scope:'./',updateViaCache:'none'})).then(reg=>{
   registration=reg;update.hidden=false;watchWorker(reg.installing);reg.addEventListener('updatefound',()=>watchWorker(reg.installing));
   inspectController();render();updateStatus();check();
  }).catch(()=>{status.textContent='Beta 离线缓存初始化失败，仍可在线使用。';});

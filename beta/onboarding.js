@@ -144,10 +144,10 @@ function initBetaOnboarding(){
   legacyStart.before(welcome);
   cameraReady=initPaperWelcome(welcome,buildAmbientWall.coverURL).catch(()=>{});
  }
- const editor=document.querySelector('.workflowBar');
+ const editor=document.querySelector('.moreTools76');
  if(editor){
   const control=makeButton('betaReplayOnboardingEditor','重看引导',replay);
-  control.className='minor';editor.append(control);
+  control.className='minor';editor.append(control,feedback);
  }
  // Do not interrupt an active editing session. A saved (not open) draft stays untouched.
  if(!readSeen()){

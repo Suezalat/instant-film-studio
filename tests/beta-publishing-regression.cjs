@@ -6,3 +6,4 @@ test('generated Beta artifacts exactly match their pinned sources',()=>{
  execFileSync(process.execPath,[path.join(__dirname,'../beta/build.cjs'),'--check']);
 });
 require('../beta/release-regression.cjs');
+require('../beta/editor-regression.cjs');
