@@ -197,3 +197,16 @@ body:has(#workflowScroll.empty75>#betaWelcome) #pinnedPreview{display:none!impor
 #betaWelcome .betaWelcomeSecondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 #betaWelcome .betaWelcomeSecondary button{min-height:44px;font-size:13px;color:#dfdbd5;background:#171a20;border:1px solid #464951}
 #betaWelcome button:focus-visible{outline:2px solid #f0d0ac;outline-offset:2px}
+
+#betaWelcome #betaWelcomeRestoreDraft:not([hidden]){min-height:44px;margin-top:10px;color:#dfdbd5;background:#171a20;border:1px solid #464951}
+#betaWelcome #betaWelcomeDraftStatus{margin:6px 0 0}
+#betaWelcome #betaWelcomeDraftStatus:empty{display:none}
+#betaWelcome.paperActive #betaWelcomeRestoreDraft:not([hidden]){
+ position:absolute;z-index:2;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
+ transform:translateX(-50%);width:min(220px,calc(100% - 32px));margin:0
+}
+#betaWelcome.paperActive #betaWelcomeDraftStatus:not(:empty){
+ position:absolute;z-index:2;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);
+ transform:translateX(-50%);width:min(320px,calc(100% - 32px));height:auto;clip-path:none;
+ padding:8px;background:#171a20;border-radius:8px
+}

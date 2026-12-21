@@ -1,5 +1,5 @@
 // Beta-only PWA: validate a complete new shell and wait for explicit application.
-const RELEASE='v100.0.11-beta.11';
+const RELEASE='v100.0.11-beta.12';
 const PREFIX='ifs-beta-shell:'+self.registration.scope+':';
 const CACHE=PREFIX+RELEASE;
 const ROOT=new URL('./',self.registration.scope).href;

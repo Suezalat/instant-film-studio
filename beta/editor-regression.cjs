@@ -132,3 +132,133 @@ test('single-frame editing, batch cancel, apply, undo and manual target selectio
  $('.batchFooter107 .primary').click();await flush();
  assert.equal(a.frameStyle,prev);assert.notEqual(c.frameStyle,prev);
 });
+
+test('IFS-STAMP-012: exact variant search, intent ranking, legacy compatibility and text preservation',async()=>{
+ const {$,all,api,flush,env,downloads}=studio('beta/index.html',402,760);await flush();
+ await api.importPhotos([photo(0),photo(1),photo(2)]);await flush();
+ $('.canvasDock76 [data-tool76=stamp]').click();await flush();
+ const root='.currentPhotoSlot .stampFlow83 ';
+ const tab=name=>all(root+'.stampTabs83 button').find(b=>b.textContent===name).click();
+ const qInput=()=>$(root+'input[type=search]');
+ const items=()=>all(root+'[data-stamp65]').map(b=>({key:b.dataset.stamp65,icon:b.dataset.icon65||'',name:b.getAttribute('aria-label'),pressed:b.getAttribute('aria-pressed')}));
+ // 1. Seven variants reachable directly by exact name
+ tab('搜索');
+ for(const [name,fam,ik] of [
+  ['定位图钉','geo_pin','pin_outline'],['定位十字','geo_pin','pin_target'],
+  ['雪峰','geo_mountain','mountain_peak'],['海浪','geo_sea','coast_wave'],
+  ['客机侧影','geo_plane','plane_side'],['蜿蜒道路','geo_car','road_curve'],['时钟','geo_calendar','date_clock']
+ ]){
+  qInput().value=name;qInput().dispatchEvent(new env.Event('input'));
+  const first=items()[0];
+  assert.equal(first.key,fam,name);assert.equal(first.icon,ik,name);assert.equal(first.name,name);
+ }
+ // 2. Search intent ranking
+ for(const [query,expected] of [['猫','geo_pet'],['熊猫','cn_chengdu'],['成都熊猫','cn_chengdu'],['双人自拍','geo_friends'],['闺蜜','geo_friends'],['自拍','geo_camera']]){
+  qInput().value=query;qInput().dispatchEvent(new env.Event('input'));
+  assert.equal(items()[0].key,expected,query);
+ }
+ qInput().value='猫';qInput().dispatchEvent(new env.Event('input'));
+ assert.ok(items().some(x=>x.key==='cn_chengdu'));
+ // 3. Pick 海浪 on photo 2, preserve two lines across sea <-> coast_wave switches
+ all('.photoThumb76')[1].click();await flush();
+ $('.canvasDock76 [data-tool76=stamp]').click();await flush();
+ tab('搜索');qInput().value='海浪';qInput().dispatchEvent(new env.Event('input'));
+ $(root+'[data-stamp65=geo_sea][data-icon65=coast_wave]').click();await flush();
+ assert.equal(api.records[1].numberReplacement,'geo_sea');
+ assert.equal(api.records[1].stamp66.icon,'coast_wave');
+ assert.equal(api.records[0].numberReplacement,'none');
+ const inputs=all(root+'.stampEditor83 input[type=text]');
+ inputs[0].value='青岛海边';inputs[0].dispatchEvent(new env.Event('input'));
+ inputs[1].value='2026 夏';inputs[1].dispatchEvent(new env.Event('input'));await flush();
+ all(root+'.stampEditor83 button').find(b=>b.textContent==='更换印戳').click();await flush();
+ tab('搜索');qInput().value='海滨';qInput().dispatchEvent(new env.Event('input'));
+ $(root+'[data-stamp65=geo_sea]:not([data-icon65])').click();await flush();
+ assert.equal(api.records[1].stamp66.icon,'');
+ assert.equal(api.records[1].stamp66.title,'青岛海边');
+ assert.equal(api.records[1].stamp66.subtitle,'2026 夏');
+ all(root+'.stampEditor83 button').find(b=>b.textContent==='更换印戳').click();await flush();
+ tab('搜索');qInput().value='海浪';qInput().dispatchEvent(new env.Event('input'));
+ assert.equal(all(root+'[data-stamp65=geo_sea][data-icon65=coast_wave]')[0].getAttribute('aria-pressed'),'false');
+ $(root+'[data-stamp65=geo_sea][data-icon65=coast_wave]').click();await flush();
+ assert.equal(api.records[1].stamp66.icon,'coast_wave');
+ assert.equal(api.records[1].stamp66.title,'青岛海边');
+ assert.equal(api.records[1].stamp66.subtitle,'2026 夏');
+ // 4. Legacy cross-category pair renders as 当前使用 and survives export/import
+ api.records[2].numberReplacement='geo_friends';
+ api.records[2].stamp66={title:'旧合影',subtitle:'2025',layout:'standard',font:'auto',fontSource:'follow',fontScale:1,fontWeight:600,icon:'geo_altitude'};
+ await api.exportProject(true);await flush();const backup=downloads.pop();
+ assert.ok(await api.importProject(backup.blob));await flush();
+ assert.equal(api.records[2].numberReplacement,'geo_friends');
+ assert.equal(api.records[2].stamp66.icon,'geo_altitude');
+ all('.photoThumb76')[2].click();await flush();
+ $('.canvasDock76 [data-tool76=stamp]').click();await flush();
+ const legacyBtn=$(root+'[data-icon83=geo_altitude]');
+ assert.ok(legacyBtn&&legacyBtn.dataset.legacy83==='true');
+ assert.match(legacyBtn.getAttribute('aria-label'),/当前使用/);
+ assert.equal(legacyBtn.getAttribute('aria-pressed'),'true');
+ // Regular recommendations for geo_friends exclude geo_altitude / geo_distance
+ assert.equal(all(root+'[data-icon83=geo_distance]').length,0);
+ assert.ok(all(root+'[data-icon83=geo_camera]').length===1);
+ $(root+'[data-icon83=geo_camera]').click();await flush();
+ assert.equal($(root+'[data-icon83=geo_altitude]'),null);
+ assert.equal($(root+'[data-icon83=geo_camera]').getAttribute('aria-pressed'),'true');
+});
+
+test('IFS-STAMP-012: single-photo stamp edit, undo/redo and batch stamp-only copy isolation',async()=>{
+ const {$,all,api,flush}=studio('beta/index.html',402,770);await flush();
+ await api.importPhotos([photo(0),photo(1),photo(2)]);await flush();
+ const [a,b,c]=api.records,frameA=a.frameStyle,frameC=c.frameStyle;
+ all('.photoThumb76')[1].click();await flush();
+ $('.canvasDock76 [data-tool76=stamp]').click();await flush();
+ const root='.currentPhotoSlot .stampFlow83 ';
+ all(root+'.stampTabs83 button').find(x=>x.textContent==='搜索').click();
+ const q=$(root+'input[type=search]');q.value='海浪';q.dispatchEvent(new (q.ownerDocument.defaultView.Event)('input'));
+ $(root+'[data-stamp65=geo_sea][data-icon65=coast_wave]').click();await flush();
+ assert.equal(a.numberReplacement,'none');assert.equal(b.numberReplacement,'geo_sea');assert.equal(b.stamp66.icon,'coast_wave');assert.equal(c.numberReplacement,'none');
+ const action=label=>all('.canvasActions76 button').find(n=>n.textContent===label);
+ assert.equal(action('撤销').disabled,false);action('撤销').click();await flush();
+ assert.equal(b.numberReplacement,'none');assert.equal(a.numberReplacement,'none');assert.equal(c.numberReplacement,'none');
+ assert.equal(action('重做').disabled,false);action('重做').click();await flush();
+ assert.equal(b.numberReplacement,'geo_sea');assert.equal(b.stamp66.icon,'coast_wave');
+ assert.equal(a.numberReplacement,'none');assert.equal(c.numberReplacement,'none');
+ // Batch copy only stamp from photo 2 to photo 3
+ $('.canvasDock76 [data-tool76=multi]').click();await flush();
+ const stampChk=all('.multiPanel82 input').find(n=>n.value==='stamp');stampChk.checked=true;stampChk.onchange();
+ all('.multiPanel82 button').find(n=>n.textContent==='手动选择照片').click();
+ all('.photoThumb76')[2].click();await flush();
+ $('.batchFooter107 .primary').click();await flush();
+ assert.equal(a.numberReplacement,'none');
+ assert.equal(c.numberReplacement,'geo_sea');
+ assert.equal(c.stamp66.icon,'coast_wave');
+ assert.equal(a.frameStyle,frameA);
+ assert.equal(c.frameStyle,frameC);
+});
+
+
+test('IFS-STAMP-012: recommended camera renders, survives undo/redo and reopens without export drift',async()=>{
+ const a=assert,crypto=require('node:crypto');
+
+ const {$,all,api,flush,env,downloads}=studio('beta/index.html',402,760);await flush();
+ await api.importPhotos([photo(0),photo(1)]);await flush();
+ $('.canvasDock76 [data-tool76=stamp]').click();await flush();
+ const root='.currentPhotoSlot .stampFlow83 ';
+ const tab=n=>all(root+'.stampTabs83 button').find(b=>b.textContent===n).click();
+ tab('搜索');const q=$(root+'input[type=search]');q.value='好友合影';q.dispatchEvent(new env.Event('input'));
+ $(root+'[data-stamp65=geo_friends]').click();await flush();
+ const base=api.TRAVEL_STAMPS64.geo_friends, camera=api.TRAVEL_STAMPS64.geo_camera, pic=api.records[0], other=api.records[1];
+ const hash=async (run)=>{await run();await flush();const b=await downloads.pop().blob.arrayBuffer();return crypto.createHash('sha256').update(Buffer.from(b)).digest('hex');};
+ const pathFor=r=>api.stampPlan(api.FILMS.mini,r,'classic',api.frameType73(r,'classic'),65,10).mark.path;
+ a.equal(pathFor(pic),base.path);
+ const sample=all(root+'[data-icon83=geo_camera]')[0];a.ok(sample);sample.click();await flush();
+ a.equal(pic.stamp66.icon,'geo_camera');a.equal($(root+'[data-icon83=geo_camera]').getAttribute('aria-pressed'),'true');
+ a.equal(pathFor(pic),camera.path,'recommended camera must render the camera path');
+ const action=n=>all('.canvasActions76 button').find(b=>b.textContent===n);
+ a.equal(action('撤销').disabled,false);action('撤销').click();await flush();a.equal(pathFor(pic),base.path);
+ a.equal(action('重做').disabled,false);action('重做').click();await flush();a.equal(pathFor(pic),camera.path);
+ a.equal(other.numberReplacement,'none');
+ const before={png:await hash(()=>api.exportPNG()),pdf:await hash(()=>api.exportPDF())};
+ await api.exportProject(true);await flush();const saved=downloads.pop();
+ a.ok(await api.importProject(saved.blob));await flush();
+ a.equal(api.records[0].stamp66.icon,'geo_camera');a.equal(pathFor(api.records[0]),camera.path);
+ a.deepEqual({png:await hash(()=>api.exportPNG()),pdf:await hash(()=>api.exportPDF())},before);
+});

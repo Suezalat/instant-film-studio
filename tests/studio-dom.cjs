@@ -96,7 +96,7 @@ function studio(file='offline-test/index.html',width=390,height=844,{startupDraf
   const ctx=vm.createContext(env);
   const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
   const run=code=>vm.runInContext(code,ctx,{filename:file});
-  const hooks=`window.api={effectivePhotoRotation,planPrintSheets,chooseLayout,makeRecord,gridLayout,smartRows,filmOf,PAPERS,FILMS,getPageCount,pageRecords,cardsForPage,setPage,locationOf,clearanceForPage,unsafePages,exportZIP,get records(){return records},get layout(){return currentLayout},get selected(){return selectedPreviewRecord},get cards(){return centeredCardsForPage(pageIndex)},importPhotos:typeof importPhotos==="function"?importPhotos:null,get importing(){return isBatchImporting},importProject,exportProject,exportPNG,exportPDF,relayout,draw};`;
+  const hooks=`window.api={frameType73,stampPlan,TRAVEL_STAMPS64,effectivePhotoRotation,planPrintSheets,chooseLayout,makeRecord,gridLayout,smartRows,filmOf,PAPERS,FILMS,getPageCount,pageRecords,cardsForPage,setPage,locationOf,clearanceForPage,unsafePages,exportZIP,get records(){return records},get layout(){return currentLayout},get selected(){return selectedPreviewRecord},get cards(){return centeredCardsForPage(pageIndex)},importPhotos:typeof importPhotos==="function"?importPhotos:null,get importing(){return isBatchImporting},importProject,exportProject,exportPNG,exportPDF,relayout,draw};`;
   run(script.slice(0,script.lastIndexOf('})();'))+hooks+'})();');
   document.addEventListener('click',e=>{if(e.target.tagName==='A'&&e.target.download)downloads.push({name:e.target.download,blob:urls.get(e.target.href)});});
   async function flush(){
