@@ -105,7 +105,6 @@
 .obBandSub{font-size:10px;color:#7a6f64;opacity:0;transform:translateY(4px)}
 .obBandStamp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#8c6342;border:1px solid rgba(140,99,66,.38);border-radius:4px;padding:2px 7px;opacity:0;transform:translateX(8px);white-space:nowrap}
 .obStatusGood{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;background:#1b2825;border-left:3px solid #a8dec4;font-size:11px;color:#cfe7dc;opacity:0}
-.obScopeRow{display:flex;gap:6px;justify-content:flex-end}
 .obScene.is-active .obBandTitle{animation:obFadeUp .42s ease .18s forwards}
 .obScene.is-active .obBandSub{animation:obFadeUp .42s ease .34s forwards}
 .obScene.is-active .obBandStamp{animation:obStampSlide .48s cubic-bezier(.22,1,.36,1) .68s forwards}
