@@ -13,7 +13,7 @@ async function exercise({motion=true,missing=false,width=390,height=844}={}){
  const scroll={classList:{contains:k=>k==='empty75'}};
  const env={records:[],performance:{now:()=>now},window:{CanvasRenderingContext2D:true,addEventListener(){},devicePixelRatio:1},
   matchMedia:()=>({matches:!motion}),document:{fonts:{load:async()=>[]},getElementById:()=>scroll,addEventListener(){},
-  createElement:()=>Object.assign(createCanvas(1,1),{setAttribute:(k,v)=>attrs[k]=v,addEventListener:(k,v)=>events[k]=v,remove(){}})},
+  createElement:()=>Object.assign(createCanvas(1,1),{style:{},setAttribute:(k,v)=>attrs[k]=v,addEventListener:(k,v)=>events[k]=v,remove(){}})},
   requestAnimationFrame:fn=>{callback=fn;return 1},cancelAnimationFrame:()=>{callback=null},setTimeout:(fn,t)=>setTimeout(fn,t).unref(),
   MutationObserver:class{observe(){}},async decode(src){
    if(src.startsWith('data:'))return loadImage(src);
@@ -28,19 +28,19 @@ async function exercise({motion=true,missing=false,width=390,height=844}={}){
  assert.ok(stage&&classes.has('paperActive'),'foreground did not start');
  if(motion&&!missing){
   assert.ok(!settled&&classes.has('paperRolling'));
-  assert.equal(loaded.length,7);
+  assert.equal(new Set(loaded).size,10);assert.ok(loaded.every(src=>src.startsWith('./camera-v3/')));
   for(const ms of [150,355,580,755,1040,1180,1380,1550,1760,1920,2190,3100,4800,5350,5870]){
    now=ms;callback(now);
    assert.ok(classes.has('paperRolling'),'camera stopped at '+ms);
-   assert.ok(stage.getContext('2d').getImageData(width/2,height/2,1,1).data[3]>0);
+   assert.ok(stage.getContext('2d').getImageData(stage.width/2,stage.height/2,1,1).data[3]>0);
    if(process.env.CAMERA_PREVIEW)fs.writeFileSync(process.env.CAMERA_PREVIEW+'/'+ms+'.png',stage.toBuffer('image/png'));
   }
   events.click({});
  }else if(!motion)assert.equal(loaded.length,0);
  await ready;assert.ok(!classes.has('paperRolling')&&classes.has('paperActive'));
  assert.equal(attrs['aria-label'],'重播相机动画');
- assert.ok(stage.getContext('2d').getImageData(width/2,height/2,1,1).data[3]>0);
+ assert.ok(stage.getContext('2d').getImageData(stage.width/2,stage.height/2,1,1).data[3]>0);
 }
-test('V2 turns, fires, develops, skips and retains the native home',()=>exercise());
-test('V2 reduced motion uses the static print without camera requests',()=>exercise({motion:false,width:320,height:568}));
-test('V2 missing decorative atlas cannot block the welcome',()=>exercise({missing:true,width:844,height:390}));
+test('V3 turns, fires, develops, skips and retains the native home',()=>exercise());
+test('V3 reduced motion uses the static print without camera requests',()=>exercise({motion:false,width:320,height:568}));
+test('V3 missing decorative atlas cannot block the welcome',()=>exercise({missing:true,width:844,height:390}));

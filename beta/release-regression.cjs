@@ -17,8 +17,8 @@ test('Beta keeps an unlisted dedicated app and isolates every known data namespa
 test('Beta stages a complete update, waits for user action, and never deletes production cache',async()=>{
  const scope='https://example.test/instant-film-studio/beta/',prefix='ifs-beta-shell:'+scope+':';
  const production='ifs-shell:https://example.test/instant-film-studio/:v100.0.11';
- const handlers={},deleted=[],requests=[];let activated=0,claimed=0,job,content=html,version=manifest.version;
- const cache={addAll:async list=>requests.push(...list),match:async key=>({
+ const handlers={},deleted=[],requests=[],camera=[];let activated=0,claimed=0,job,content=html,version=manifest.version;
+ const cache={put:async (url,res)=>{camera.push(url);},addAll:async list=>requests.push(...list),match:async key=>({
   text:async()=>key.endsWith('feedback.html')?'OFFLINE FEEDBACK':content,
   json:async()=>({...manifest,version})
  })};
@@ -27,14 +27,15 @@ test('Beta stages a complete update, waits for user action, and never deletes pr
    delete:async key=>{deleted.push(key);return true;},
    keys:async()=>[production,prefix+'older',prefix+'v'+manifest.version]};
  let online=true;let info;
- vm.runInNewContext(sw,{self,caches,URL,Request,Response,fetch:async()=>{
+ vm.runInNewContext(sw,{self,caches,URL,Request,Response,fetch:async url=>{
+  if(String(url).includes('/camera-v3/'))return new Response('FRAME',{headers:{'Content-Type':'image/webp'}});
   if(!online)throw Error('offline');return new Response('LIVE FEEDBACK');
  }});
  const event=(type,options={})=>{handlers[type]({...options,waitUntil(p){job=p;}});return job;};
  await event('install');
  assert.equal(activated,0,'no forced reload on ordinary update');
- assert.equal(requests.length,14);
- assert.equal(requests.filter(r=>r.url.includes('/camera-v2/')).length,7);assert.ok(requests.every(r=>r.url.startsWith(scope)));
+ assert.equal(requests.length,7);
+ assert.equal(new Set(camera).size,10);assert.ok(camera.every(url=>url.startsWith(scope+'camera-v3/')));assert.ok(requests.every(r=>r.url.startsWith(scope)));
  await event('message',{data:{type:'BETA_RELEASE'},ports:[{postMessage:x=>info=x}]});
  assert.equal(info.version,'v'+manifest.version);
  await event('message',{data:{type:'ACTIVATE_UPDATE'}});assert.equal(activated,1);
@@ -99,7 +100,7 @@ test('tutorial can replay all steps, skip, and never changes imported settings',
  await flush();
  const k='ifs-beta:ifs_onboarding_seen_v2';
  assert.ok($('#betaReplayOnboarding').closest('#betaWelcome .betaWelcomeSecondary'));
- assert.ok($('#betaReplayOnboardingEditor').closest('.workflowBar'));
+ assert.ok($('#betaReplayOnboardingEditor').closest('.moreTools76'));
  await api.importPhotos([photo(0)]);await flush();
  $('#cropStyle').value='full';$('#cropMarks').checked=false;
  $('#betaReplayOnboardingEditor').onclick();await flush();

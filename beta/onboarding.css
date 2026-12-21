@@ -149,6 +149,10 @@
 @keyframes obFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes obReadyPulse{0%{opacity:.88;transform:scale(1)}50%{opacity:1;transform:scale(1.03);box-shadow:0 0 0 3px rgba(241,208,170,.24)}100%{opacity:1;transform:scale(1)}}
 /* Replay button placed cleanly on the initial empty start screen */
+.container .moreTools76:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.container .moreTools76 button{min-width:0;padding:4px;white-space:normal}
+.container .moreTools76 button:last-child:nth-child(odd){grid-column:1/-1}
+.container.hasPhoto76 #pinnedPreview .canvasActions76 .canvasSave76{flex:none;min-width:max-content;white-space:nowrap}
 #betaReplayOnboarding,#betaReplayOnboardingEditor{min-height:44px;flex-shrink:0;background:transparent;border:1px solid rgba(241,208,170,.32);color:#e9d4be;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
 #betaReplayOnboarding:hover{background:rgba(241,208,170,.1);border-color:#e9d4be}
 @media (prefers-reduced-motion:reduce){

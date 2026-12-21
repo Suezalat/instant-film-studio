@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const source=require('../scripts/production-channel.cjs').removeHold(read('index.html'));
 const sha=crypto.createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');
 if(sha!=='f3d5f5ccce62181c5903e64ba8e077016d21330b')throw Error('Beta requires pinned V100.0.11 shell');
-const release='100.0.11-beta.7';
+const release='100.0.11-beta.10';
 let s=source;
 function replace(a,b){if(!s.includes(a))throw Error('Missing '+a);s=s.replaceAll(a,b);}
 replace('v100.0.11','v'+release);
@@ -13,6 +13,10 @@ replace('实体打印 100.0.11','Beta 公测 '+release);
 replace('版本 100.0.11 · 实体打印','版本 '+release+' · 公测');
 replace('拾光印社 · Instant Film Studio','拾光印社 Beta');
 replace('content="Film Studio"','content="拾光 Beta"');
+s=s.replace('<title>',`<!-- Start fetching the opening poses during HTML parsing, except in reduced motion. -->
+<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn0.webp">
+<link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn4.webp">
+<title>`);
 replace('<head>','<head><meta name="robots" content="noindex,nofollow">');
 replace('localStorage.getItem(k)','localStorage.getItem("ifs-beta:"+k)');
 replace('localStorage.setItem(k,v)','localStorage.setItem("ifs-beta:"+k,v)');
@@ -34,6 +38,7 @@ const endOfApp=s.lastIndexOf('})();\n</script>');
 if(endOfApp<0)throw Error('Missing main script seal');
 s=s.slice(0,endOfApp)+read('beta/camera.js')+'\n'+read('beta/onboarding.js')+'\n'+s.slice(endOfApp);
 s=s.replaceAll("const CACHE=PREFIX+'${release}'","const RELEASE='${release}'");
+s=require('./editor-build.cjs')(s,read);
 const worker=read('beta/worker-template.js').replace('__BETA_RELEASE__','v'+release);
 const files={'index.html':s,'manifest.webmanifest':JSON.stringify(manifest,null,2)+'\n','sw.js':worker};
 for(const [k,v] of Object.entries(files)){const dest=path.join(__dirname,k);if(process.argv.includes('--check')){if(fs.readFileSync(dest,'utf8')!==v)throw Error('Outdated '+k);}else fs.writeFileSync(dest,v);}

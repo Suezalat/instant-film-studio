@@ -3,12 +3,12 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.9"/>
+<meta name="ifs-release" content="v100.0.11-beta.10"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <!-- Start fetching the opening poses during HTML parsing, except in reduced motion. -->
 <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn0.webp">
 <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn4.webp">
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.9</title>
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.10</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -445,6 +445,28 @@ License: SIL-1.1
  padding:0!important;container-type:normal;overflow:hidden
 }
 
+/* One set of controls per task, with room for the first stamp row on phones. */
+#workflowScroll[data-tool76=more] :is(.guideHub75,#flowProject>h2,#projectBox,#flowMaintenance>h2,#flowMaintenance>.foldActions),
+#workflowScroll[data-tool76=batch] #batchAppearance62>h2,
+#workflowScroll[data-tool76=stamp] .choice46[data-choice46=stamp]>summary,
+#workflowScroll[data-tool76=stamp] .stampFlow83:is([data-view83=library],[data-view83=edit]) :is(.stampScope83,.stampStatus83) {display:none!important}
+#workflowScroll[data-tool76=more] :is(#flowProject,#flowMaintenance){padding:0 10px;margin:0}
+#workflowScroll[data-tool76=more] :is(#draftPanel,#workflowSettings){margin:5px 0;padding:0 11px;border:1px solid #3c3e44;border-radius:9px;background:#1b1d22}
+#workflowScroll[data-tool76=more] :is(#draftPanel,#workflowSettings)>summary{display:list-item;min-height:44px;box-sizing:border-box;padding:12px 0;color:#e4c6a7;font-size:14px;cursor:pointer}
+#workflowScroll[data-tool76=more] #flowMaintenance>.filmNote{margin:12px 0;font-size:12px}
+#workflowScroll .stampLibrary83 .stampTabs83{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
+#workflowScroll .stampLibrary83 .stampTabs83 button{min-width:0;font-size:13px;padding:5px 2px;min-height:44px}
+#workflowScroll .stampResults83{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#workflowScroll .stampResults83 button{padding:6px 2px;gap:2px;min-height:66px;font-size:12px;line-height:1.4}
+#workflowScroll .stampResults83 button canvas{width:64px;height:auto;max-width:100%;margin:0}
+#workflowScroll .stampFlow83{scroll-margin-top:62px}
+#workflowScroll .stampLibrary83 .travelSearch65{font-size:16px}
+#workflowScroll .stampLibrary83 .filmNote{margin:3px 0 6px}
+#workflowScroll[data-tool76=stamp] .choice46[data-choice46=stamp]{margin:0;padding:0;border:none}
+#workflowScroll[data-tool76=stamp] .choice46[data-choice46=stamp] .choiceBody46{padding:2px}
+#draftPanel .fileRecovery{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#draftPanel .fileRecovery>*{box-sizing:border-box;min-height:44px;flex:1 1 110px;min-width:0}
+#workflowScroll #multiToggle82[hidden]{display:none!important}
 </style>
 <meta name="theme-color" content="#14161b"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/><meta name="apple-mobile-web-app-title" content="拾光 Beta"/>
 <style>
@@ -822,7 +844,7 @@ body:has(#workflowScroll.empty75) .container{position:relative;z-index:2}
 <div class="title">拾光印社 Beta</div>
 <p class="lead">选照片、选胶片风格、写下回忆，快速制作可收藏或赠送的纪念照片。支持纪念印戳、LUT、600 PPI 默认高清输出和安全裁切。照片在本机处理。</p>
 <div class="appBar" aria-label="应用状态"><span id="appState" role="status">正在检查应用环境…</span><button id="appInstall" class="minor" type="button">安装说明</button><button id="appUpdate" class="minor" type="button" hidden>检查更新</button><button id="appActivate" class="minor" type="button" hidden>应用新版</button></div>
-<div class="appHelp" id="appHelp" hidden><strong>添加到主屏幕</strong><p>iPhone：使用 Safari 打开 HTTPS 版，点击分享 → 添加到主屏幕 → 打开为 Web App（如有该选项）→ 添加。Android / 桌面：使用浏览器的安装应用菜单。</p><p>首次联网访问，等待离线就绪，再尝试断网打开。缓存可能被系统清理。照片只在本机处理；关闭应用前请保存完整项目，原图与编辑进度不会自动保存。</p><p>本地 HTML 与不同网址的浏览器存储相互独立；迁移时请先导出旧项目、编号历史和原始 LUT/贴纸文件。</p></div>
+<div class="appHelp" id="appHelp" hidden><strong>添加到主屏幕</strong><p>iPhone：使用 Safari 打开 HTTPS 版，点击分享 → 添加到主屏幕 → 打开为 Web App（如有该选项）→ 添加。Android / 桌面：使用浏览器的安装应用菜单。</p><p>首次联网访问，等待离线就绪，再尝试断网打开。缓存可能被系统清理。照片只在本机处理；关闭应用前请保存草稿或备份到文件，原图与编辑进度不会自动保存。</p><p>本地 HTML 与不同网址的浏览器存储相互独立；迁移时请先导出旧项目、编号历史和原始 LUT/贴纸文件。</p></div>
 
 <section class="unifiedNav" id="unifiedNav"><label for="uPhoto">当前照片</label><div class="drow"><button class="minor" id="uPrev" type="button" aria-label="上一张">←</button><select class="select" id="uPhoto"></select><button class="minor" id="uNext" type="button" aria-label="下一张">→</button></div><div class="navBtns"><button class="primary" id="frontImport" type="button">＋ 导入照片</button><button class="minor" id="uQuick" type="button">快速调色</button><button class="minor" id="uDetail" type="button">取景 / 边框 / 编号</button><button class="minor" id="uLut" type="button">LUT</button><button class="minor" id="uBatch" type="button">批量管理</button><button class="minor" id="uProject" type="button">项目</button><button class="primary" id="uExport" type="button">保存 / 导出</button></div><p class="sharedHint" id="uHint">照片、调色、边框、编号共用；数字装饰独立。打印机参数只作用于实体输出。</p></section>
 <details class="draftPanel" id="draftPanel"><summary>本机草稿与异常恢复</summary><p class="filmNote">可选开启，每30秒检查一次编辑变化；原图和编辑参数保存在此设备的 IndexedDB。草稿仅保留最近一次快照（上限128 MiB），不是长期备份。刷新后须手动恢复或删除旧草稿，避免覆盖。</p><label class="checkbox"><input type="checkbox" id="draftEnabled"> 启用本机自动草稿</label><div class="miniBtns"><button class="minor" id="draftSave" type="button">立即保存草稿</button><button class="minor" id="draftRestore" type="button" disabled>恢复草稿</button><button class="minor" id="draftDelete" type="button" disabled>删除草稿</button></div><p class="filmNote" id="draftStatus" role="status">检查本地存储…</p></details><div class="grid">
@@ -939,7 +961,7 @@ body:has(#workflowScroll.empty75) .container{position:relative;z-index:2}
 <div class="projectResults" id="duplicateResults" role="status">尚未扫描。相似度仅作提醒，程序不会自动删除相似照片。</div>
 </section>
 <section class="box projectBox" id="printJobBox">
-<div class="itemHead"><strong>05 / 打印批次记录</strong><span class="smallTag">PRINT LOG</span></div>
+<div class="itemHead"><strong>打印记录</strong><span class="smallTag">PRINT LOG</span></div>
 <p class="projectNotice">生成 PNG、ZIP、PDF 或打开打印页时记录一次任务；这不代表实体照片已经打印。可自行标记「待打印 / 已打印 / 需重印」，记录重印原因。保存在本机并写入完整项目包。</p>
 <div class="miniBtns" style="margin-top:10px"><button class="minor" id="exportJobs" type="button">导出批次记录 JSON</button><button class="minor" id="clearJobs" type="button">清空本机批次记录</button></div>
 <div class="projectResults" id="printJobList">暂无打印批次。</div>
@@ -1310,9 +1332,61 @@ const PLACE_ALIASES67={"wall":"北京 河北 长城","palace":"北京","temple":
 for(const [name,ids] of Object.entries(REGION_GROUPS67))for(const id of ids){const v=TRAVEL_STAMPS64['cn_'+id];v.aliases=[v.group,PLACE_ALIASES67[id]].join(' ');v.group=name;}
 for(const [name,ids] of Object.entries(GEO_GROUPS67))for(const id of ids){const v=TRAVEL_STAMPS64['geo_'+id];v.aliases=v.subgroup||'';v.subgroup=name;v.group='通用旅行';}
 for(const v of Object.values(TRAVEL_STAMPS64))if(v.template){v.group='自定义';v.subgroup='';v.aliases='自定义文字印戳 '+v.name;v.name=v.name.replace(/^自定义/,'')+'模板';}
+// Keep the old IDs and icon families intact for saved edits. Paths use the same
+// 24 x 16 coordinate system as the original frame stamps.
+const lifeStamps = [
+ ['meal','美食','DINING','早餐 午餐 晚餐 夜宵 聚餐 餐厅 吃饭 早午餐 探店','M2 4H22Q21 12 15 13H9Q3 12 2 4Z M8 15H16 M9 1L8 2 M13 1L12 2 M17 1L16 2'],
+ ['love','恋爱','LOVE','约会 情侣 纪念日 爱心 婚礼 结婚 七夕','M12 15C9 13 2 9 2 5C2 0 9 0 12 5C15 0 22 0 22 5C22 9 15 13 12 15Z'],
+ ['family','家人','FAMILY','家庭 全家福 宝宝 亲子 孩子 团圆 回家','M1 8L12 1L23 8 M4 6V15H20V6 M12 13C5 9 10 6 12 9C14 6 19 9 12 13Z'],
+ ['cake','生日','BIRTHDAY','蛋糕 纪念日 庆祝 周岁 生日快乐 派对','M4 7H20V15H4Z M4 10Q6 13 8 10Q10 13 12 10Q14 13 16 10Q18 13 20 10 M8 7V4 M12 7V4 M16 7V4 M8 2V1 M12 2V1 M16 2V1'],
+ ['pet','萌宠','PAWS','宠物 猫 狗 猫咪 小狗 毛孩子','M6 12Q12 1 18 12Q19 16 15 15Q12 14 9 15Q5 16 6 12Z M3 5a2 2.5 0 1 0 .1 0 M9 1a2 2.5 0 1 0 .1 0 M15 1a2 2.5 0 1 0 .1 0 M21 5a2 2.5 0 1 0 .1 0'],
+ ['sunset','落日','SUNSET','夕阳 日落 晚霞 黄昏 傍晚 海边','M1 10H23 M6 10A6 6 0 0 1 18 10 M12 1V2 M4 3L6 5 M20 3L18 5 M5 13H19 M9 15H15'],
+ ['celebrate','庆祝','CHEERS','聚会 毕业 节日 跨年 派对 新年 婚礼 纪念日','M12 1L13.8 6.2H19L14.8 9.5L16.3 15L12 11.8L7.7 15L9.2 9.5L5 6.2H10.2Z M2 2L4 4 M22 2L20 4 M1 11L4 10 M23 11L20 10']
+];
+for (const [id,name,en,aliases,path] of lifeStamps) {
+ TRAVEL_STAMPS64['geo_'+id]={name,text:name,en,aliases,path,group:'生活与旅行',subgroup:'日常与纪念'};
+}
+for (const [id,label,words] of [
+ ['camera','日常随拍','拍照 自拍 人像 摄影 记录 随手拍'],['friends','好友合影','朋友 合照 聚会 相聚 闺蜜 聚餐'],
+ ['coffee','咖啡','下午茶 奶茶 饮品 甜点 甜品 探店'],['night','夜景','夜晚 夜市 夜游 灯光'],
+ ['sunrise','日出','清晨 早晨 朝霞 晨光'],['city','城市漫步','街拍 散步 逛街 citywalk']
+]) {
+ const v=TRAVEL_STAMPS64['geo_'+id];
+ v.aliases=[v.aliases,v.name,words].join(' ');
+ v.name=label;
+}
+const sceneGroups={
+ '日常与纪念':['camera','meal','coffee','friends','family','love','cake','pet','celebrate'],
+ '出游与街拍':['city','weekend','oldtown','hike','camp','museum','hotspring'],
+ '光影与风景':['sunset','night',...GEO_GROUPS67['自然风光']],
+ '交通出行':GEO_GROUPS67['交通出行'],
+ '行程记录':GEO_GROUPS67['行程记录'].filter(id=>id!=='friends'),
+ '地点与方位':GEO_GROUPS67['地点与方位']
+};
+const sceneGroupFor=new Map(Object.entries(sceneGroups).flatMap(([group,ids])=>ids.map(id=>['geo_'+id,group])));
+for(const [key,label] of sceneGroupFor)TRAVEL_STAMPS64[key].aliases+=' '+label;
+// Camera-local wall clock only. No import time, device clock, location or pixel analysis.
+function sceneOrder(takenAt){
+ const parts=/^(\d{4})[:.-](\d{2})[:.-](\d{2})[ T]([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?$/.exec(String(takenAt||'').trim());
+ const base=['camera','friends','meal','coffee','family','love','city','sunset','cake','pet','night','sea','mountain','celebrate','weekend'];
+ if(!parts)return base;
+ const [,year,month,day,hour]=parts.map(Number);
+ const date=new Date(Date.UTC(year,month-1,day));
+ if(year<1||date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return base;
+ const first=hour<5?['night','friends','meal']:
+  hour<9?['sunrise','coffee','meal']:
+  hour<11?['camera','city','coffee']:
+  hour<14?['meal','friends','coffee']:
+  hour<17?['coffee','camera','city']:
+  hour<19?['sunset','friends','meal']:
+  hour<22?['meal','night','friends']:['night','friends','celebrate'];
+ const outing=[0,6].includes(date.getUTCDay())?['weekend','family','love']:[];
+ return [...new Set([...first,...outing,...base])].slice(0,15);
+}
 const STAMP_SECTIONS67=[
- {name:'通用旅行',match:(k,v)=>k.startsWith('geo_'),groups:Object.keys(GEO_GROUPS67),group:v=>v.subgroup},
- {name:'自定义',match:(k,v)=>k.startsWith('custom_'),groups:[],group:()=>''}
+ {name:'推荐',groups:[],recommended:true,match:()=>false},
+ {name:'分类',groups:Object.keys(sceneGroups),match:k=>sceneGroupFor.has(k),group:v=>sceneGroupFor.get(keyFor68(v))},
+ {name:'自定义',groups:[],match:k=>k.startsWith('custom_')}
 ];
 // V84: named places are searchable only; keep all old IDs for saved projects.
 const LANDMARK_ALIASES84={palace:'故宫 故宫博物院 紫禁城 北京故宫 Forbidden City Palace Museum',wall:'万里长城 八达岭 慕田峪 Great Wall',temple:'天坛 祈年殿 Temple of Heaven',summer:'颐和园 昆明湖 Summer Palace',westlake:'西湖 杭州西湖 West Lake',shanghai:'东方明珠 外滩 上海地标 Oriental Pearl',terracotta:'兵马俑 秦始皇陵 秦兵马俑 Terracotta Army',xian:'大雁塔 西安古城',dunhuang:'莫高窟 敦煌莫高窟 Mogao Caves',lhasa:'布达拉宫 Potala Palace',everest:'珠穆朗玛峰 珠峰 Everest',gulangyu:'鼓浪屿 日光岩 Gulangyu',tulou:'福建土楼 永定土楼 南靖土楼',wuyi:'武夷山 九曲溪 Wuyi Mountain',taimu:'太姥山',chengdu:'成都 大熊猫 熊猫',hk:'香港 维多利亚港 维港 Hong Kong',macau:'澳门 大三巴 大三巴牌坊 Macao Macau'};
@@ -1556,7 +1630,7 @@ function mergeLuts(a,b){const m=new Map();for(const x of [...a,...b])if(!m.has(x
 function favoriteDB(){return new Promise((resolve,reject)=>{const q=indexedDB.open('IFS_BETA_LUT_Favorites',1);q.onupgradeneeded=()=>q.result.createObjectStore('luts',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
 async function persistFavorite(lut,on){const db=await favoriteDB();try{await new Promise((resolve,reject)=>{const tx=db.transaction('luts','readwrite'),store=tx.objectStore('luts');if(on)store.put({...lut,favorite:true});else store.delete(lut.id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
 async function loadFavorites(){try{const db=await favoriteDB();let rows;try{rows=await new Promise((resolve,reject)=>{const q=db.transaction('luts').objectStore('luts').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}finally{db.close();}loadedLuts=mergeLuts(loadedLuts,rows.map(restoreLut).filter(Boolean));refreshLutLibrary();}catch(e){$('#lutFavoriteStatus').textContent='本机收藏存储不可用；可通过完整项目包保存 LUT。';}}
-async function toggleFavorite(lut){const on=!lut.favorite;try{await persistFavorite(lut,on);lut.favorite=on;$('#lutFavoriteStatus').textContent=on?'已收藏到本机浏览器。':'已取消收藏。';refreshLutLibrary();}catch(e){$('#lutFavoriteStatus').textContent='本机收藏保存失败；请保存完整项目包。';}}
+async function toggleFavorite(lut){const on=!lut.favorite;try{await persistFavorite(lut,on);lut.favorite=on;$('#lutFavoriteStatus').textContent=on?'已收藏到本机浏览器。':'已取消收藏。';refreshLutLibrary();}catch(e){$('#lutFavoriteStatus').textContent='本机收藏保存失败；请使用「备份到文件」。';}}
 function lutThumbBase(){const c=document.createElement('canvas');c.width=180;c.height=120;const t=c.getContext('2d',{willReadFrequently:true});const rs=currentLayout?pageRecords(pageIndex):[],r=$('#lutPreviewSource').value==='sample'?null:(typeof selectedPreviewRecord!=='undefined'&&selectedPreviewRecord?.img?selectedPreviewRecord:rs.find(x=>x?.img));if(r?.img){const im=r.img,sc=Math.max(180/im.naturalWidth,120/im.naturalHeight);t.drawImage(im,(180-im.naturalWidth*sc)/2,(120-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc);}else{const colors=['#d6b0a1','#97b8c3','#7c9460','#dfb565','#425b91','#ae5478','#202020','#808080','#e9e9e9'];colors.forEach((v,i)=>{t.fillStyle=v;t.fillRect(i%3*60,Math.floor(i/3)*40,60,40);});}return c;}
 function refreshLutLibrary(){const box=$('#lutLibrary');if(!box)return;box.replaceChildren();refreshLutSelects();const list=loadedLuts.filter(x=>!$('#lutFavoritesOnly').checked||x.favorite).sort((a,b)=>Number(b.favorite)-Number(a.favorite));if(!list.length){box.textContent='暂无 LUT。';return;}const base=lutThumbBase();const original=document.createElement('div');original.className='lutPreviewCard';original.textContent='原图 / 色板';original.appendChild(base);box.appendChild(original);for(const lut of list){const card=document.createElement('div');card.className='lutPreviewCard';const title=document.createElement('strong');title.textContent=lut.name+' · '+lut.size+'³';const c=document.createElement('canvas');c.width=base.width;c.height=base.height;c.getContext('2d').drawImage(base,0,0);applyLutPixels(c,lut,Number($('#batchLutStrength').value)/100);const buttons=document.createElement('div');buttons.className='miniBtns';const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='minor';b.textContent=label;b.onclick=fn;buttons.appendChild(b);};add(lut.favorite?'★ 已收藏':'☆ 收藏',()=>toggleFavorite(lut));add('选择',()=>{$('#batchLutSelect').value=lut.id;msg('已选择 '+lut.name+'，点击套用 LUT 应用于整批。');});add('移除',()=>removeLut(lut.id));card.append(title,c,buttons);box.appendChild(card);}}
 
@@ -2935,7 +3009,7 @@ function hydrateRecord(metadata,file,img,url){const r=makeRecord(metadata.slot);
 }
 async function decodeProjectPhoto(file){const url=URL.createObjectURL(file),img=new Image();try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('图片解码失败：'+file.name));img.src=url;});return{img,url};}catch(e){URL.revokeObjectURL(url);throw e;}}
 async function importProject(file){if(isProjectWorking||exportInProgress||isBatchImporting)return msg('请先完成当前操作。');
- if(records.some(r=>r.file)&&!confirm('导入完整项目将替换当前工作区照片与编辑设置。请先保存当前项目，确定继续？'))return;
+ if(records.some(r=>r.file)&&!confirm('导入完整项目将替换当前工作区照片与编辑设置。请先备份当前编辑，确定继续？'))return;
  isProjectWorking=true;const temp=[];
  try{
   if(file.size>950*1024*1024)throw new Error('项目超过950MB，请在电脑上拆分批次。');
@@ -3354,7 +3428,7 @@ function initAppShell(){
  function check(manual=false){
   if(!registration||checking||(!manual&&(document.hidden||!navigator.onLine||performance.now()-lastCheck<30000)))return;
   checking=true;lastCheck=performance.now();
-  return registration.update().then(()=>{render();if(manual)status.textContent=target()?'Beta 新版已准备，保存项目后可应用。':'已检查；有 Beta 新版时会自动提示。';})
+  return registration.update().then(()=>{render();if(manual)status.textContent=target()?'Beta 新版已准备，保存草稿后可应用。':'已检查；有 Beta 新版时会自动提示。';})
   .catch(()=>{if(manual)status.textContent='检查更新失败，请联网后重试。';}).finally(()=>{checking=false;});
  }
  function watchWorker(worker){
@@ -3374,7 +3448,7 @@ function initAppShell(){
  }
  function applyUpdate(){
   if(!target()||applying||archiveBusy())return;
-  if(records.some(r=>r.file)&&!confirm('应用 Beta 新版会重新加载。未保存的编辑将丢失，请先保存完整项目。确认继续？'))return;
+  if(records.some(r=>r.file)&&!confirm('应用 Beta 新版会重新加载。未保存的编辑将丢失，请先在「更多 → 本机草稿」保存草稿或备份到文件。确认继续？'))return;
   if(!registration?.waiting){location.reload();return;}
   applying=true;render();
   try{registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});}catch{applying=false;render();return;}
@@ -3422,10 +3496,10 @@ function draftStatus(s){$('#draftStatus').textContent=s;}
 function draftOpen(){return new Promise((resolve,reject)=>{const req=indexedDB.open('IFS_BETA_Local_Draft',1);req.onupgradeneeded=()=>req.result.createObjectStore('snapshots');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('数据库被其他窗口占用'));});}
 function draftOp(mode,op){return new Promise((resolve,reject)=>{const tx=draftDB.transaction('snapshots',mode);let req;try{req=op(tx.objectStore('snapshots'));}catch(e){reject(e);return;}tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error||Error('数据库事务失败'));tx.onabort=()=>reject(tx.error||Error('数据库事务中断'));});}
 function draftButtons(){const busy=draftWorking||!draftReady;$('#draftEnabled').disabled=busy;$('#draftSave').disabled=busy||draftPaused;$('#draftRestore').disabled=busy||!draftExisting;$('#draftDelete').disabled=busy||!draftExisting;}
-function draftSnapshot(){const list=records.map((r,slot)=>({r,slot})).filter(x=>x.r.file);if(!list.length||list.some(x=>!x.r.img))return null;let bytes=0;const photos=[],files=[];for(let i=0;i<list.length;i++){const {r,slot}=list[i];bytes+=r.file.size;if(bytes>DRAFT_LIMIT)throw Error('原图超过128 MiB，请保存完整项目或拆分批次。');const md={slot,fileName:r.file.name,fileType:r.file.type,fileSize:r.file.size,lastModified:r.file.lastModified,imageEntry:`photos/${String(i+1).padStart(4,'0')}.bin`};for(const f of PROJECT_SERIAL_FIELDS)md[f]=r[f];photos.push(md);files.push(r.file);}const manifest={kind:'InstantFilmStudioProject',version:projectVersion(),complete:true,name:$('#projectName').value.trim()||'本机草稿',settings:projectSettings(),photos,printJobs:[],ledger:{schema:5,highWater:0,entries:[]}};const json=JSON.stringify(manifest);if(new TextEncoder().encode(json).length+bytes>DRAFT_LIMIT)throw Error('草稿含编辑数据超过128 MiB，请保存完整项目。');return {json,files,bytes,count:photos.length,time:Date.now(),mode:false,selected:records.indexOf(selectedPreviewRecord)};}
-async function draftSave(manual=false){if(!draftReady||draftWorking||draftPaused||archiveBusy()||(!manual&&!$('#draftEnabled').checked))return;draftWorking=true;draftButtons();try{const snap=draftSnapshot();if(!snap){if(manual)draftStatus('没有已解码的照片；旧草稿保留。');return;}const sig=snap.json+'|'+snap.mode+'|'+snap.selected;if(sig===draftLast&&!manual)return;await draftOp('readwrite',st=>st.put(snap,'latest'));draftExisting=true;draftLast=sig;draftStatus(`草稿已保存：${snap.count} 张 · ${new Date(snap.time).toLocaleString()} · 仅本机`);}catch(e){draftStatus('草稿未保存：'+e.message+'；请保存完整项目。');}finally{draftWorking=false;draftButtons();}}
+function draftSnapshot(){const list=records.map((r,slot)=>({r,slot})).filter(x=>x.r.file);if(!list.length||list.some(x=>!x.r.img))return null;let bytes=0;const photos=[],files=[];for(let i=0;i<list.length;i++){const {r,slot}=list[i];bytes+=r.file.size;if(bytes>DRAFT_LIMIT)throw Error('原图超过128 MiB，请改用「备份到文件」或拆分批次。');const md={slot,fileName:r.file.name,fileType:r.file.type,fileSize:r.file.size,lastModified:r.file.lastModified,imageEntry:`photos/${String(i+1).padStart(4,'0')}.bin`};for(const f of PROJECT_SERIAL_FIELDS)md[f]=r[f];photos.push(md);files.push(r.file);}const manifest={kind:'InstantFilmStudioProject',version:projectVersion(),complete:true,name:$('#projectName').value.trim()||'本机草稿',settings:projectSettings(),photos,printJobs:[],ledger:{schema:5,highWater:0,entries:[]}};const json=JSON.stringify(manifest);if(new TextEncoder().encode(json).length+bytes>DRAFT_LIMIT)throw Error('草稿含编辑数据超过128 MiB，请改用「备份到文件」。');return {json,files,bytes,count:photos.length,time:Date.now(),mode:false,selected:records.indexOf(selectedPreviewRecord)};}
+async function draftSave(manual=false){if(!draftReady||draftWorking||draftPaused||archiveBusy()||(!manual&&!$('#draftEnabled').checked))return;draftWorking=true;draftButtons();try{const snap=draftSnapshot();if(!snap){if(manual)draftStatus('没有已解码的照片；旧草稿保留。');return;}const sig=snap.json+'|'+snap.mode+'|'+snap.selected;if(sig===draftLast&&!manual)return;await draftOp('readwrite',st=>st.put(snap,'latest'));draftExisting=true;draftLast=sig;draftStatus(`草稿已保存：${snap.count} 张 · ${new Date(snap.time).toLocaleString()} · 仅本机`);}catch(e){draftStatus('草稿未保存：'+e.message+'；请改用「备份到文件」。');}finally{draftWorking=false;draftButtons();}}
 async function draftRestore(){if(!draftReady||draftWorking||archiveBusy())return;draftWorking=true;draftButtons();const locked=$$('button,input,select').map(el=>[el,el.disabled]);locked.forEach(([el])=>el.disabled=true);let unlocked=false;exportInProgress=true;try{const snap=await draftOp('readonly',st=>st.get('latest'));if(!snap)throw Error('草稿不存在');const m=JSON.parse(snap.json);if(!Array.isArray(snap.files)||snap.files.length!==m.photos.length)throw Error('草稿结构损坏');const files=[{name:'project.json',data:te.encode(snap.json)}];for(let i=0;i<snap.files.length;i++){files.push({name:m.photos[i].imageEntry,data:new Uint8Array(await snap.files[i].arrayBuffer())});}const pack=zipUncompressed(files);exportInProgress=false;locked.forEach(([el,v])=>el.disabled=v);unlocked=true;const ok=await importProject(pack);if(!ok){draftStatus('未恢复；旧草稿保留。');return;}draftPaused=false;draftLast='';if(records[snap.selected]?.img)choosePreviewPhoto(records[snap.selected]);draftStatus(snap.mode?'已恢复旧数字项目的原图与编辑数据；当前仅提供实体打印。':'已恢复草稿，原有正式归档历史未被草稿修改。');}catch(e){draftStatus('恢复失败：'+e.message+'；旧草稿保留。');}finally{if(!unlocked){exportInProgress=false;locked.forEach(([el,v])=>el.disabled=v);}draftWorking=false;draftButtons();}}
-async function initDraft(){draftButtons();try{draftDB=await draftOpen();const snap=await draftOp('readonly',st=>st.get('latest'));draftReady=true;draftExisting=!!snap;draftPaused=!!snap;try{$('#draftEnabled').checked=testStorage86.getItem('ifs_draft_enabled')==='1';}catch(e){}draftStatus(snap?`发现旧草稿：${snap.count} 张 · ${new Date(snap.time).toLocaleString()}。请恢复或删除后再保存新草稿。`:'暂无草稿。可开启自动保存，也可手动保存。');if(snap)$('#draftPanel').open=true;}catch(e){draftStatus('此浏览器无法使用草稿数据库；请使用完整项目保存。');}draftButtons();$('#draftEnabled').onchange=()=>{try{testStorage86.setItem('ifs_draft_enabled',$('#draftEnabled').checked?'1':'0');}catch(e){}if($('#draftEnabled').checked){if(draftPaused)draftStatus('请先恢复或删除已有草稿。');else draftSave(true);}};$('#draftSave').onclick=()=>draftSave(true);$('#draftRestore').onclick=draftRestore;$('#draftDelete').onclick=async()=>{if(!draftReady||draftWorking||archiveBusy()||!confirm('删除本机草稿？不会删除相册原图或当前工作区。'))return;draftWorking=true;draftButtons();try{await draftOp('readwrite',st=>st.delete('latest'));draftExisting=false;draftPaused=false;draftLast='';$('#draftEnabled').checked=false;try{testStorage86.setItem('ifs_draft_enabled','0');}catch(e){}draftStatus('草稿已删除；自动草稿已关闭。');}catch(e){draftStatus('删除失败：'+e.message);}finally{draftWorking=false;draftButtons();}};setInterval(()=>{if(!document.hidden)draftSave();},30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});}
+async function initDraft(){draftButtons();try{draftDB=await draftOpen();const snap=await draftOp('readonly',st=>st.get('latest'));draftReady=true;draftExisting=!!snap;draftPaused=!!snap;try{$('#draftEnabled').checked=testStorage86.getItem('ifs_draft_enabled')==='1';}catch(e){}draftStatus(snap?`发现旧草稿：${snap.count} 张 · ${new Date(snap.time).toLocaleString()}。请恢复或删除后再保存新草稿。`:'暂无草稿。可开启自动保存，也可手动保存。');if(snap)$('#draftPanel').open=true;}catch(e){draftStatus('此浏览器无法使用草稿数据库；请改用「备份到文件」。');}draftButtons();$('#draftEnabled').onchange=()=>{try{testStorage86.setItem('ifs_draft_enabled',$('#draftEnabled').checked?'1':'0');}catch(e){}if($('#draftEnabled').checked){if(draftPaused)draftStatus('请先恢复或删除已有草稿。');else draftSave(true);}};$('#draftSave').onclick=()=>draftSave(true);$('#draftRestore').onclick=draftRestore;$('#draftDelete').onclick=async()=>{if(!draftReady||draftWorking||archiveBusy()||!confirm('删除本机草稿？不会删除相册原图或当前工作区。'))return;draftWorking=true;draftButtons();try{await draftOp('readwrite',st=>st.delete('latest'));draftExisting=false;draftPaused=false;draftLast='';$('#draftEnabled').checked=false;try{testStorage86.setItem('ifs_draft_enabled','0');}catch(e){}draftStatus('草稿已删除；自动草稿已关闭。');}catch(e){draftStatus('删除失败：'+e.message);}finally{draftWorking=false;draftButtons();}};setInterval(()=>{if(!document.hidden)draftSave();},30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave();});}
 
 // V48: the same editable photo and frame preview are available before output-specific controls.
 let sharedViewAuto=true,sharedViewAngle=0,sharedViewZoom=100,sharedLast=null,sharedLastDeg=null;
@@ -3495,7 +3569,7 @@ function initWorkflow44(){
  const filmPanel=$('#filmButtons').closest('section.box'),paperPanel=$('#paperType').closest('section.box'),batchPanel=$('#batchInput').closest('section.box'),outputPanel=$('#outputPpi').closest('section.box'),crop=$('#cropMarks').closest('label'),actions=$('.actionGrid'),help=$('#outputHelp');
  const batchSubs=['#batchRotate90','#captionSettings','#frameStyleBox','#filmBox'].map(s=>$(s).closest('div.box'));
  const shortcuts=document.createElement('nav');shortcuts.className='workflowShortcuts';shortcuts.setAttribute('aria-label','制作步骤');for(const [g,name] of [[edit,'编辑'],[paper,'相纸'],[batch,'批量'],[output,'输出'],[project,'项目']]){const b=document.createElement('button');b.type='button';b.className='minor';b.textContent=name;b.onclick=()=>quickJump(g);shortcuts.append(b);}
- root.append(shortcuts);panel.append(edit,paper,batch,output,project,maintenance);edit.append(top);paper.append(filmPanel,paperPanel);batch.append($('#archiveGlobal'),batchPanel,...batchSubs);output.append(preview);const phys=document.createElement('div');phys.id='physicalOutput';phys.append(outputPanel,crop,$('#printPreflight97'),actions,help);output.append(phys);head.append($('#message'),$('#removalNotice'));project.append($('#projectBox'),$('#draftPanel'),$('#printJobBox'));maintenance.append($('#calibrationBox'));
+ root.append(shortcuts);panel.append(edit,paper,batch,output,project,maintenance);edit.append(top);paper.append(filmPanel,paperPanel);batch.append($('#archiveGlobal'),batchPanel,...batchSubs);output.append(preview);const phys=document.createElement('div');phys.id='physicalOutput';phys.append(outputPanel,crop,$('#printPreflight97'),actions,help);output.append(phys);head.append($('#message'),$('#removalNotice'));project.append($('#projectBox'),$('#draftPanel'),$('#printJobBox'));$('#projectBox').hidden=true;maintenance.append($('#calibrationBox'));
  const settings=document.createElement('details');settings.id='workflowSettings';settings.innerHTML='<summary>应用安装与更新</summary>';settings.append($('.appBar'),$('#appHelp'),$('#releaseSources85'));maintenance.append(settings,$('.foldActions'));
  // Remove only empty wrappers; keep all legacy controls and their handlers.
  const old=panel.querySelector(':scope > .secHead');if(old)old.hidden=true;for(const n of [...panel.children])if(n.tagName==='SECTION'&&n.classList.contains('box')&&!n.querySelector('input,button,select,textarea,canvas'))n.hidden=true;
@@ -3572,7 +3646,13 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.9 · 公测 · 本机照片处理';maintenance.prepend(appInfo);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';appInfo.after(license72);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.10 · 公测 · 本机照片处理';maintenance.append(appInfo);
+ const restore=$('#projectImport').closest('label'),backup=$('#saveProject');
+ restore.firstChild.textContent='从备份恢复';backup.textContent='备份到文件';
+ const backupActions=document.createElement('div');backupActions.className='miniBtns fileRecovery';
+ backupActions.append(backup,restore);
+ const backupStatus=$('#projectStatus');backupStatus.textContent='备份包含原图与编辑设置，可跨设备恢复。';
+ $('#draftPanel').append(backupActions,backupStatus);const license72=document.createElement('p');license72.className='filmNote';license72.innerHTML='本地字体模式：不请求网络字体。保留原字体选项及系统回退；可在「离线与字体」导入合法本地字体文件。应用不附带字体二进制文件。';$('#workflowSettings').append(license72);
  const labelMap={appearance:'相纸与外观',color:'胶片与色彩',organize:'整理当前照片',output:'排版与输出',project:'项目与备份'};
  const items=[['appearance','外观'],['color','胶片'],['organize','整理'],['output','输出'],['project','项目']];
  const lut=$('#lutUpload').closest('.box');lut.id='lutPanel47';
@@ -3862,7 +3942,7 @@ function initStamp63(){
  const stampSelect=$('#batchNumberReplacement'),stampLine=stampSelect.closest('.line2'),stampButtons=$('#applyNumberBadgeBatch').closest('.miniBtns'),stampNote=$('#numberBadgeStatus');
  const heading=stampLine.previousElementSibling.previousElementSibling.previousElementSibling; // legacy heading/note group
  const body=stampLine.parentElement;const before=[stampLine.previousElementSibling,stampLine.previousElementSibling?.previousElementSibling,heading,heading?.previousElementSibling];before.forEach(hide);
- const stampBox=document.createElement('div');stampBox.className='box';stampBox.id='stampBatch63';stampBox.innerHTML='<div class="itemHead"><strong>相框印戳</strong></div><p class="filmNote">图案与地名组成纪念章，可编辑主标题、副标题及字体。</p>';
+ const stampBox=document.createElement('div');stampBox.className='box';stampBox.id='stampBatch63';stampBox.innerHTML='<div class="itemHead"><strong>相框印戳</strong></div><p class="filmNote">选一个图案，按需填写纪念文字。</p>';
  stampSelect.innerHTML=stampOptions64(archiveReplacementDefault);
  stampSelect.closest('div').querySelector('label').textContent='印戳样式';stampSelect.value=archiveReplacementDefault;
  stampBox.append(stampLine,stampButtons,stampNote);$('#batchAppearance62').append(stampBox);
@@ -3901,12 +3981,14 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  const note=el('p','filmNote stampScope83',single?'修改即时应用于当前照片。':'点击底部应用按钮后才会修改整批照片。');
  const warning=el('div','stampWarning83');warning.hidden=true;const warningText=el('p','filmNote');const frameLink=btn('选择有边框的相框',()=>{if(typeof canvasOpen82==='function')canvasOpen82('frame');});warning.append(warningText,frameLink);
  const library=el('section','stampLibrary83'),editor=el('section','stampEditor83'),libBar=el('div','stampRow83'),libTitle=el('strong','','选择印戳'),back=btn('返回编辑',()=>show('edit'));libBar.append(libTitle,back);
- const query=el('input','textInput travelSearch65');query.type='search';query.placeholder='搜索地点、图案，如故宫、西湖';query.setAttribute('aria-label','搜索印戳地点、城市或图案');
+ const query=el('input','textInput travelSearch65');query.type='search';query.placeholder='搜索美食、合影、故宫等';query.setAttribute('aria-label','搜索场景、图案或地标');
  const sections=el('div','stampTabs83');sections.setAttribute('role','group');sections.setAttribute('aria-label','印戳大类');
  const sub=el('select','select');sub.setAttribute('aria-label','印戳子类');
  const results=el('div','travelGrid65 stampResults83'),resultNote=el('p','filmNote');
  const noStamp=btn('不使用印戳',()=>choose('none'));noStamp.classList.add('travelNone65');
- const searchHint=el('p','filmNote stampSearchHint84','具体地标通过搜索查找，例如故宫、西湖、长城。');library.append(libBar,query,searchHint,sections,sub,resultNote,results,noStamp);
+ let searching=false;
+ const searchButton=btn('搜索',()=>{searching=!searching;query.value='';renderLibrary();if(searching)query.focus();});
+ library.append(libBar,sections,query,sub,resultNote,results,noStamp);
  const editorBar=el('div','stampRow83'),editName=el('strong'),change=btn('更换印戳',()=>show('library',true)),remove=btn('移除',()=>choose('none'));editorBar.append(editName,change,remove);
  const preview=el('canvas','stampActual83');preview.width=360;preview.height=100;preview.setAttribute('aria-label','实际相框文字区域预览');
  const previewLabel=el('p','filmNote','相框底部效果（与实际排版一致）');
@@ -3939,7 +4021,7 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  function updateStatus(){
   const v=TRAVEL_STAMPS64[chosen];
   status.textContent=v?(single?'当前印戳：':'待应用：')+(fixed68(v)?v.name:(cfg.title.trim()||v.name)):'未使用印戳';
-  back.hidden=!v;
+  back.hidden=libBar.hidden=!v;noStamp.hidden=!v&&single;
   const f=filmForPreview(),borderless=f&&f.photoY+f.imgH>=f.h-.05;
   warning.hidden=!(borderless&&single);
   warningText.textContent='当前相框无底部留白，印戳无法显示。可先选择有边框的相框。';
@@ -3974,7 +4056,15 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  function syncEditor(){syncFields();if(view==='edit'){syncIcons();drawPreview();}}
  function show(next,locate=false){
   if(next==='edit'&&!TRAVEL_STAMPS64[chosen])next='library';view=next;library.hidden=view!=='library';editor.hidden=view!=='edit';root.dataset.view83=view;
-  if(view==='library'){if(locate){query.value='';const v=TRAVEL_STAMPS64[chosen];if(chosen.startsWith('cn_')&&v){query.value=v.name;}else{const i=STAMP_SECTIONS67.findIndex(x=>x.match(chosen,v));if(i>=0){sectionIndex=i;const section=STAMP_SECTIONS67[i];subgroup=section.groups.length?section.group(v):'';}}}renderLibrary();}
+  if(view==='library'){if(locate){
+    query.value='';searching=false;sectionIndex=0;subgroup='';
+    const v=TRAVEL_STAMPS64[chosen];
+    if(chosen.startsWith('cn_')&&v){searching=true;query.value=v.name;}
+    else if(v&&!sceneOrder(single?bound?.takenAt:null).some(id=>'geo_'+id===chosen)){
+     const i=STAMP_SECTIONS67.findIndex(x=>x.match(chosen,v));
+     if(i>=0){sectionIndex=i;subgroup=STAMP_SECTIONS67[i].group?.(v)||'';}
+    }
+   }renderLibrary();}
   else{syncEditor();}
   updateStatus();
  }
@@ -3998,17 +4088,33 @@ function attachTravelPicker65(host,{select=null,mode='batch',outer=null}={}){
  title.addEventListener('input',update);subtitle.addEventListener('input',update);size.addEventListener('input',update);layout.addEventListener('change',update);font.addEventListener('change',update);weight.addEventListener('change',update);
 
  const allEntries=Object.entries(TRAVEL_STAMPS64).filter(([k])=>!MERGED68[k]);
- const tabButtons=STAMP_SECTIONS67.map((section,i)=>{const b=btn(section.name,()=>{sectionIndex=i;subgroup=section.groups[0]||'';query.value='';renderLibrary();});sections.append(b);return b;});
+ const tabButtons=STAMP_SECTIONS67.map((section,i)=>{
+  const b=btn(section.name,()=>{searching=false;sectionIndex=i;subgroup=section.groups[0]||'';query.value='';renderLibrary();});
+  sections.append(b);return b;
+ });
+ sections.append(searchButton);
  function renderLibrary(){
-  if(view!=='library')return;const q=normalizeStampQuery84(query.value),section=STAMP_SECTIONS67[sectionIndex];
-  sections.hidden=!!q;sub.hidden=!!q||!section.groups.length;searchHint.hidden=!!q;
-  for(let i=0;i<tabButtons.length;i++)tabButtons[i].setAttribute('aria-pressed',String(i===sectionIndex));
-  if(!q&&section.groups.length){const groups=['',...section.groups];if(!groups.includes(subgroup))subgroup='';sub.replaceChildren(...groups.map(k=>new Option(k||'全部'+section.name,k)));sub.value=subgroup;}
-  const entries=q?searchStampEntries84(allEntries,q):allEntries.filter(([k,v])=>!k.startsWith('cn_')&&section.match(k,v)&&(!subgroup||section.group(v)===subgroup));
-  resultNote.textContent=entries.length?(q?'搜索结果 · ':'')+entries.length+' 款，点击选择':'未找到相关印戳。可尝试城市名、景点别名，或清空搜索后使用自定义模板。';
+  if(view!=='library')return;
+  const q=normalizeStampQuery84(query.value),section=STAMP_SECTIONS67[sectionIndex];
+  query.hidden=!searching;sub.hidden=searching||!section.groups.length;
+  searchButton.setAttribute('aria-pressed',String(searching));
+  tabButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!searching&&i===sectionIndex)));
+  if(!sub.hidden){
+   const groups=['',...section.groups];if(!groups.includes(subgroup))subgroup='';
+   sub.replaceChildren(...groups.map(k=>new Option(k||'全部场景',k)));sub.value=subgroup;
+  }
+  let entries;
+  if(searching)entries=searchStampEntries84(allEntries,q);
+  else if(section.recommended)entries=sceneOrder(single?bound?.takenAt:null).map(id=>['geo_'+id,TRAVEL_STAMPS64['geo_'+id]]);
+  else if(section.groups.length){
+   const ids=subgroup?sceneGroups[subgroup]:Object.values(sceneGroups).flat();
+   entries=ids.map(id=>'geo_'+id).filter(k=>!MERGED68[k]).map(k=>[k,TRAVEL_STAMPS64[k]]);
+  }else entries=allEntries.filter(([key,v])=>section.match(key,v));
+  resultNote.hidden=!searching;
+  resultNote.textContent=!q?'可搜场景或地标，如生日、西湖、长城。':entries.length?'搜索结果 · '+entries.length+' 款':'没有找到，试试其他关键词或自定义。';
   results.replaceChildren();for(const [key,v] of entries){const b=btn('',()=>choose(key),'minor');b.dataset.stamp65=key;b.setAttribute('aria-label',v.name);b.setAttribute('aria-pressed',String(key===chosen));const c=el('canvas');c.width=108;c.height=60;const p=c.getContext('2d');p.save();p.translate(18,6);p.scale(3,3);p.strokeStyle='#e4c8a8';p.lineWidth=.8;p.lineJoin='round';p.lineCap='round';p.stroke(new Path2D(v.path));p.restore();b.append(c,el('span','',v.name));results.append(b);}
  }
- query.addEventListener('input',renderLibrary);sub.addEventListener('change',()=>{subgroup=sub.value;renderLibrary();});
+ query.addEventListener('input',()=>{searching=true;renderLibrary();});sub.addEventListener('change',()=>{subgroup=sub.value;renderLibrary();});
  if(select)select.addEventListener('stamprestore66',()=>{const n=normalizePick68(select.value||'none',single?currentRecord()?.stamp66:batchStamp66);chosen=TRAVEL_STAMPS64[n.key]?n.key:'none';cfg=n.cfg;select.value=chosen;if(mode==='batch')pendingStamp66=cleanStamp66(cfg);show(chosen==='none'?'library':'edit');});
  function refreshPicker(){
   if(outer&&!outer.open)return;
@@ -4064,7 +4170,7 @@ function initGuide75(){
  const tabs=Object.fromEntries(Object.entries(labels).map(([k,v])=>[k,nav.querySelector('button[aria-label="'+v+'"]')]));
  if(!head||!scroll||Object.values(tabs).some(x=>!x))return;
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
- const more=make('button','minor more75','更多');more.type='button';more.setAttribute('aria-label','更多：照片管理、项目和设置');more.onclick=()=>tabs.project.click();nav.append(more);
+ const more=make('button','minor more75','更多');more.type='button';more.setAttribute('aria-label','更多：草稿、打印与设置');more.onclick=()=>tabs.project.click();nav.append(more);
  tabs.organize.classList.add('secondary75');tabs.project.classList.add('secondary75');
  $('#frontImport').textContent='添加照片';
  const start=make('section','guideStart75');start.setAttribute('aria-label','开始制作');
@@ -4123,17 +4229,17 @@ function initGuide75(){
  const choice=k=>$('.currentPhotoSlot [data-choice46="'+k+'"]');
  function task(name,detail,action){const b=make('button','guideTask75');b.type='button';const arrow=make('span','guideArrow75','›');arrow.setAttribute('aria-hidden','true');b.append(make('strong','',name),make('span','guideTaskHint75',detail),arrow);b.onclick=action;grid.append(b);}
  const batch=$('#batchAppearance62');if(batch){const h=batch.querySelector('h2'),fold=make('details','batchFold75');fold.id='batchFold75';fold.append(make('summary','','批量修改 · 应用到多张照片'));for(const child of [...batch.children])if(child!==h)fold.append(child);batch.append(fold);h.textContent='多张照片统一设置';}
- const renames={frame:'当前照片相框样式',border:'当前照片边框颜色',caption:'相框标题、日期与纪念文字',font:'统一字体（含印戳）',crop:'裁切与镜像',stamp:'旅行印戳',orientation:'旋转与取景','photo-manage':'替换或移除照片'};
+ const renames={frame:'当前照片相框样式',border:'当前照片边框颜色',caption:'相框标题、日期与纪念文字',font:'统一字体（含印戳）',crop:'裁切与镜像',stamp:'相框印戳',orientation:'旋转与取景','photo-manage':'替换或移除照片'};
  function renameChoices(){for(const [k,v] of Object.entries(renames))for(const e of document.querySelectorAll('[data-choice46="'+k+'"]>summary>strong'))if(e.textContent!==v)e.textContent=v;}
  const oldBuild=buildSlots;buildSlots=function(){oldBuild();renameChoices();};
- const stageText={appearance:['相框与文字','编辑当前照片；多张统一设置请使用批量修改。'],color:['胶片滤镜','先选择喜欢的胶片效果，需要时再微调亮度和颜色。'],output:['保存成品','确认上方预览，选择所需输出方式。'],organize:['照片管理','调整照片顺序、替换照片、管理批次。'],project:['更多工具','照片管理、项目备份和应用设置。']};
+ const stageText={appearance:['相框与文字','编辑当前照片；多张统一设置请使用批量修改。'],color:['胶片滤镜','先选择喜欢的胶片效果，需要时再微调亮度和颜色。'],output:['保存成品','确认上方预览，选择所需输出方式。'],organize:['照片管理','调整照片顺序、替换照片、管理批次。'],project:['更多工具','照片管理、打印与应用设置。']};
  let last='';
  function refresh(){
   const k=scroll.dataset.step47||'appearance',has=records.some(r=>r.img);
   for(const [id,txt] of Object.entries({appearance:'相框',color:'滤镜',output:'打印'}))if(tabs[id].textContent!==txt)tabs[id].textContent=txt;
   if(nav.lastElementChild!==more)nav.append(more);
   more.setAttribute('aria-pressed',String(k==='project'||k==='organize'));
-  const empty=!has&&k!=='project'&&k!=='organize';head.classList.toggle('empty75',!has);scroll.classList.toggle('empty75',empty);start.hidden=!empty;hub.hidden=empty;
+  const empty=!has&&k!=='project'&&k!=='organize';head.classList.toggle('empty75',!has);scroll.classList.toggle('empty75',empty);start.hidden=!empty;hub.hidden=empty||k==='project';
   const key=k+'|'+has;if(key===last)return;last=key;
   if(has){if(k==='output'&&head.dataset.view!=='paper')$('#workflowViewToggle').click();else if(['appearance','color'].includes(k)&&head.dataset.view==='paper')$('#workflowViewToggle').click();}
   title.textContent=stageText[k][0];desc.textContent=stageText[k][1];grid.replaceChildren();
@@ -4154,10 +4260,7 @@ function initGuide75(){
    task('打印 / 保存 PDF','打印整批照片',()=>go(k,'#printBtn'));
    task('下载图片文件','当前页或整批图片',()=>go(k,'#pngBtn'));
   }else if(k==='project'){
-   task('照片管理','排序、重复检查及替换照片',()=>go('organize','#flowBatch'));
-   task('保存 / 打开项目','保留原图与编辑内容',()=>go(k,'#projectBox'));
-   task('本机草稿','恢复最近一次编辑快照',()=>go(k,'#draftPanel'));
-   task('应用设置','更新、安装、打印校准',()=>go(k,'#flowMaintenance'));
+   // More already contains the live controls.
   }else if(k==='organize'){
    task('返回更多工具','项目与应用设置',()=>go('project','#flowProject'));task('添加照片','继续加入当前批次',()=>$('#frontImport').click());
   }
@@ -4266,7 +4369,7 @@ function initCanvasUX82(){
  extras.append(next,help);
  $('.context76').append(extras);
  $('.context76').after(hint);
- const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字，下一步可统一相框与印戳字体。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再编辑相框标题、日期与纪念文字，最后统一字体。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'照片管理、项目保存、批量操作及设置。',all:'完整工具保留原来的功能分类。'};
+ const hints={crop:'拖动照片调整位置；放大后可移动更多。',frame:'选择喜欢的相框样式，再选择纸色与尺寸。',filter:'选择滤镜立即预览，强度和基础调色可按需微调。',text:'分别编辑相框标题、日期和纪念文字，下一步可统一相框与印戳字体。',frameText:'相框标题、日期、纪念文字独立编辑。',stamp:'先选择图案与印戳文字，再编辑相框标题、日期与纪念文字，最后统一字体。',font:'统一相框标题、日期、纪念文字和印戳字体；选择后保留面板以便比较。',stampSticker:'当前照片没有相框印戳区，可添加独立旅行印戳贴纸。',layout:'先选择模板和比例，再调整背景与相框。',pen:'在照片上直接手写，撤销可恢复上一笔。',sticker:'选择贴纸后直接拖动，选中后可调整大小。',output:'确认照片与输出尺寸后保存或打印。',batch:'此处修改多张照片，请先确认范围。',more:'草稿、打印校准与应用设置。',all:'完整工具保留原来的功能分类。'};
  function contextState(){const k=scroll.dataset.tool76||'idle';if(extras.dataset.lastTool!==k){extras.dataset.lastTool=k;hint.hidden=true;help.setAttribute('aria-expanded','false');}extras.hidden=['idle','copy','more','output','all'].includes(k)||!root.classList.contains('hasPhoto76');const target=nextPrintTool106(k);next.hidden=!target;next.disabled=archiveBusy();next.textContent=target?({text:'文字 →',font:'字体 →',output:'打印 →'})[target]:'';hint.textContent=hints[k]||'';help.hidden=!hints[k];if(extras.hidden)hint.hidden=true;}
  // Both banks show the selected photo's actual print band, including the stamp.
  function visualSelect(el,kind){
@@ -4325,7 +4428,8 @@ function initCanvasUX82(){
  const all=button('全选目标',()=>{targetMode107='selected';for(const r of records)if(r.img&&r!==source107)selected.add(r);refreshMulti();}),none=button('取消全选',()=>{targetMode107='selected';selected.clear();refreshMulti();});
  const apply=button('应用效果',applySelected,'primary'),finish=button('取消 / 返回',()=>setMulti(false)),note=node('p','filmNote','保留目标照片原图、裁切构图、方向、拍摄日期及拍摄参数。仅覆盖已勾选效果。');
  targetActions.append(allTarget,manualTarget);selectActions.append(all,none);footer.append(apply,finish);panel.append(heading,status,effectHead,effectActions,effectGrid,targetHead,targetActions,selectActions,targetHint,note,footer);scroll.querySelector('.context76').after(panel);
- const multiBtn=button('复制照片效果',()=>setMulti(!multi));multiBtn.id='multiToggle82';$('.moreTools76').prepend(multiBtn);
+ const multiBtn=button('复制照片效果',()=>setMulti(!multi));multiBtn.id='multiToggle82';multiBtn.hidden=true;panel.append(multiBtn);
+ const settings=button('整批统一设置',()=>open('batch'));heading.after(settings);
  function setMulti(on,leave=true,defaults=[]){
   if(on){if(archiveBusy()||!selectedPreviewRecord?.img||records.filter(r=>r.img).length<2){msg('请先导入至少两张照片。');return;}source107=selectedPreviewRecord;
    selected.clear();
@@ -4570,7 +4674,7 @@ function initCanvasEditor76(){
  const dock=create('nav','canvasDock76');dock.setAttribute('aria-label','照片编辑工具');root.insertBefore(dock,nav);
  const context=create('header','context76'),contextName=create('strong'),scope=create('span','scope76'),close=btn('完成','minor closeTool',()=>open('idle'));
  context.append(contextName,scope,close);scroll.prepend(context);
- const moreTools=create('div','moreTools76');moreTools.hidden=true;const batchEntry=btn('整批独立设置','minor',()=>open('batch')),allEntry=btn('完整编辑工具','minor',()=>open('all'));moreTools.append(batchEntry,allEntry);context.after(moreTools);
+ const moreTools=create('div','moreTools76');moreTools.hidden=true;context.after(moreTools);
  const toolNames={copy:'批量复制效果',crop:'构图',frame:'相框',filter:'滤镜',text:'文字',frameText:'相框日期与文字',stamp:'印戳',font:'字体',stampSticker:'旅行印戳贴纸',layout:'版式',pen:'涂鸦',sticker:'贴纸',batch:'批量修改',more:'更多',output:'排版打印',all:'全部工具'};
  const icons={crop:'<path d="M7 3v14h14M3 7h14v14"/>',frame:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="10"/><path d="M8 18h8"/>',filter:'<circle cx="12" cy="7" r="4"/><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/>',text:'<path d="M5 5h14M12 5v14M8 19h8"/>',stamp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m5 16 4-6 4 6m2-5h4m-4 4h4"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-8 0v10"/>',pen:'<path d="m5 19 3-8L18 2l4 4-10 10-7 3Zm3-8 4 5M15 5l4 4"/>',sticker:'<path d="M6 3h12a3 3 0 0 1 3 3v8l-7 7H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm8 18v-7h7"/><path d="M8 9h.01M15 9h.01M8 13q3 4 6 0"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
  icons.font='<path d="M3 19 9 5l6 14M5.2 14h7.6M16 10h5m-2.5 0v9"/>';
@@ -4665,7 +4769,7 @@ function initCanvasEditor76(){
   if(lastSelection!==selection){
    lastSelection=selection;
    if(selectedButton)revealThumbnail(strip,selectedButton);
-   requestAnimationFrame(()=>{if(active==='frame'||!compactUI104())openGroups();});
+   requestAnimationFrame(()=>{if(active==='stamp')scroll.scrollTop=0;if(active==='frame'||active==='stamp'||!compactUI104())openGroups();});
   }
  }
  // A click in the physical metadata band is a direct editing shortcut. Inverse preview rotation accounts for landscape photos.
@@ -4846,7 +4950,7 @@ function initPrintFirst92(){
  if(!root||!head||!scroll||!nav)return;
  root.dataset.printOnly92='true';
  const dock=$('.canvasDock76'),multi=$('.multiPanel82'),toggleMulti=$('#multiToggle82');
- if(dock&&multi&&toggleMulti){const b=document.createElement('button');b.type='button';b.className='canvasTool76';b.dataset.tool76='multi';b.setAttribute('aria-label','批量复制照片效果');b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 19h11a2 2 0 0 0 2-2V8M6 9l3 3 5-5"/></svg><span>批量</span>';b.onclick=()=>{if(!archiveBusy())toggleMulti.click();};dock.insertBefore(b,dock.querySelector('[data-tool76=more]'));const sync=()=>{b.hidden=records.filter(r=>r.img).length<2;b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(!multi.hidden));};new MutationObserver(sync).observe(multi,{attributes:true,attributeFilter:['hidden']});const original=syncUnified;syncUnified=function(){original();sync();};sync();}
+ if(dock&&multi&&toggleMulti){const b=document.createElement('button');b.type='button';b.className='canvasTool76';b.dataset.tool76='multi';b.setAttribute('aria-label','批量');b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 19h11a2 2 0 0 0 2-2V8M6 9l3 3 5-5"/></svg><span>批量</span>';b.onclick=()=>{if(!archiveBusy()){if(scroll.dataset.tool76==='batch')canvasOpen82('idle');else toggleMulti.click();}};dock.insertBefore(b,dock.querySelector('[data-tool76=more]'));const sync=()=>{b.hidden=records.filter(r=>r.img).length<2;b.disabled=archiveBusy();b.setAttribute('aria-pressed',String(!multi.hidden||scroll.dataset.tool76==='batch'));};new MutationObserver(sync).observe(scroll,{attributes:true,attributeFilter:['data-tool76']});new MutationObserver(sync).observe(multi,{attributes:true,attributeFilter:['hidden']});const original=syncUnified;syncUnified=function(){original();sync();};sync();}
 
  const style=document.createElement('style');
  style.textContent=`
@@ -4871,7 +4975,9 @@ initPrintFirst92();
 function initFlow105(){
  const fold=$('#batchFold75'),stamp=$('#stampBatch63'),font=$('#batchFontStyle'),frame=$('#frameStyleBox'),caption=$('#captionSettings'),rotate=$('#batchRotate90')?.closest('div.box');
  if(fold&&stamp&&font&&frame&&caption&&rotate){
-  const copy=document.createElement('button');copy.type='button';copy.className='primary';copy.textContent='复制当前照片的效果';copy.onclick=()=>$('#multiToggle82')?.click();fold.prepend(copy);
+  const copy=document.createElement('button');copy.type='button';copy.className='primary';copy.textContent='从当前照片复制效果';copy.onclick=()=>$('#multiToggle82')?.click();fold.prepend(copy);
+  const order=$('#sortPhotos')?.closest('.box');
+  if(order){order.querySelector('summary strong').textContent='排序与查重';copy.after(order);}
   const panel=document.createElement('div');panel.className='box';panel.id='batchFont105';panel.innerHTML='<div class="itemHead"><strong>统一字体</strong></div><p class="filmNote">选择印戳后统一调整字体，不改变边框、内容或日期。仅应用至已导入照片。</p>';
   panel.append(font.closest('div'));const actions=document.createElement('div');actions.className='miniBtns';const apply=document.createElement('button'),reset=document.createElement('button');apply.type=reset.type='button';apply.className='primary';reset.className='minor';apply.textContent='应用字体到全部照片';reset.textContent='恢复跟随版式';actions.append(apply,reset);panel.append(actions);
   function setFont(key){if(archiveBusy())return;const loaded=records.filter(r=>r.img);if(!loaded.length)return msg('请先导入照片。');for(const r of loaded)r.fontStyle=key;buildSlots();draw();stamp.dispatchEvent(new Event('stampfontrefresh71'));msg('已更新 '+loaded.length+' 张照片的统一字体，其他设置保持不变。');}

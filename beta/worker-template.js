@@ -6,7 +6,7 @@ const ROOT=new URL('./',self.registration.scope).href;
 const url=p=>new URL(p,ROOT).href;
 const INDEX=url('index.html'),MANIFEST=url('manifest.webmanifest'),FEEDBACK=url('feedback.html');
 const ASSETS=[INDEX,MANIFEST,url('icon-180.png'),url('icon-192.png'),url('icon-512.png'),url('icon-maskable.png'),FEEDBACK];
-const CAMERA=['turn0','turn7','turn14','turn21','front','press33','press51'].map(key=>url('camera-v2/'+key+'.webp'));
+const CAMERA=['turn0','turn4','turn8','turn12','turn16','turn20','turn24','front','press33','press51'].map(key=>url('camera-v3/'+key+'.webp'));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{
@@ -16,7 +16,14 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
    manifest.version!==RELEASE.slice(1)||manifest.id!=='./'||manifest.scope!=='./'||manifest.start_url!=='./')throw Error('Beta shell version mismatch');
  }catch(e){await caches.delete(CACHE);throw e;}
  // Decorative assets never prevent offline access to the editor.
- try{await cache.addAll(CAMERA.map(asset=>new Request(asset,{cache:'reload'})));}catch{}
+ // Camera paths are versioned. Reuse loaded sheets without a second download.
+ // A future change of artwork must use a new camera directory.
+ await Promise.all(CAMERA.map(async asset=>{
+  try{
+   const res=await fetch(asset,{cache:'force-cache',credentials:'include'});
+   if(res.ok&&res.headers.get('content-type')?.startsWith('image/webp'))await cache.put(asset,res);
+  }catch{}
+ }));
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
