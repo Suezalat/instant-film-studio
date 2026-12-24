@@ -12,6 +12,10 @@ module.exports = function editor(source,read){
   edit(s.slice(start,end),to);
  }
  s=s.replace('</style>',()=>read('beta/editor.css')+'</style>');
+ // IFS-COLOR-001 R1: Beta-only opt-in film IDs, no old project migration.
+ edit('const toneTables=new Map();',read('beta/color-r1.js')+'\nconst toneTables=new Map();');
+ edit('function applyPrintTone(bytes,id,mix){','function applyPrintTone(bytes,id,mix){if(Object.hasOwn(ifsColorTables,id)){ifsColorApply(bytes,id,mix);return;}');
+
  // Keep project import/export and local storage intact. The editor now shows
  // the actual draft, print and settings controls without a second shortcut hub.
  edit("更多：照片管理、项目和设置","更多：草稿、打印与设置");
