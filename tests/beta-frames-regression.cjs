@@ -7,7 +7,7 @@ const {inflateSync}=require('node:zlib');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const {studio,photo}=require('./studio-dom.cjs');
 
-const keys=['wish','wish-red','cheer','cheer-red'];
+const keys=['wish','wish-red','cheer','cheer-red','ride','click'];
 const dir=path.join(__dirname,'../beta');
 const selector=k=>'[data-art27="'+k+'"]';
 const tool=k=>'.canvasDock76 [data-tool76="'+k+'"]';
@@ -54,7 +54,7 @@ function redFraction(c){
  return n/(c.width*c.height);
 }
 
-test('2027: four mobile swatches, immediate export waits for real artwork, PNG = PDF on a rotated Mini',async()=>{
+test('2027: six mobile swatches, immediate export waits for real artwork, PNG = PDF on a rotated Mini',async()=>{
  const {$,all,api,bytes}=await setup();
  assert.deepEqual(all('[data-art27]').map(e=>e.dataset.art27),keys);
  assert.equal(api.selected.artFrame,'');
@@ -72,7 +72,7 @@ test('2027: four mobile swatches, immediate export waits for real artwork, PNG =
   for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}
   assert.ok(rgb.equals(pdf),key);
  }
- assert.equal(distinct.size,4);
+ assert.equal(distinct.size,keys.length);
  $('.artHead27 button').click();
  assert.equal(api.selected.artFrame,'');assert.equal(api.filmOf(api.selected).imgH,62);
  assert.ok(redFraction($('#sharedPhotoCanvas'))<.001);
@@ -100,10 +100,10 @@ test('2027: artwork respects card geometry and the two red frames stay closed on
   }
  }
 });
-test('2027: select, preserve caption, batch, undo, redo, project and draft recovery',async()=>{
+for(const key of ['cheer-red','ride'])test('2027: select, preserve caption, batch, undo, redo, project and draft recovery - '+key,async()=>{
  const {$,all,api,flush,downloads,drafts}=await setup(375,2);
  const [a,b]=api.records;
- $(selector('cheer-red')).click();await flush();
+ $(selector(key)).click();await flush();
  assert.equal(b.artFrame,'');assert.equal(api.filmOf(a).imgW,54);
  const toggle=$('.artInset27 input');toggle.checked=true;toggle.onchange();await flush();
  assert.equal(api.filmOf(a).imgW,46);assert.equal(api.filmOf(a).imgH,62);
@@ -113,20 +113,20 @@ test('2027: select, preserve caption, batch, undo, redo, project and draft recov
  frame.checked=true;frame.onchange();
  all('.multiPanel82 button').find(e=>e.textContent==='全部其他照片').click();
  $('.batchFooter107 .primary').click();await flush();
- assert.equal(b.artFrame,'cheer-red');assert.equal(b.artInset,true);
+ assert.equal(b.artFrame,key);assert.equal(b.artInset,true);
  all('.photoThumb76')[1].click();await flush();
  const history=all('.canvasActions76 button');
  history[0].click();await flush();assert.equal(b.artFrame,'');assert.equal(b.artInset,false);
- history[1].click();await flush();assert.equal(b.artFrame,'cheer-red');
+ history[1].click();await flush();assert.equal(b.artFrame,key);
  await $('#draftSave').onclick();await flush();
- assert.equal(JSON.parse(drafts.get('latest').json).photos[1].artFrame,'cheer-red');
+ assert.equal(JSON.parse(drafts.get('latest').json).photos[1].artFrame,key);
  await api.exportProject(true);await flush();
  const backup=downloads.pop().blob;
  assert.ok(backup.size<100000,'no embedded copies of full resolution artwork');
  assert.equal(await api.importProject(backup),true);
- await flush();assert.equal(api.records[1].artFrame,'cheer-red');assert.ok(api.records[0].artInset);
+ await flush();assert.equal(api.records[1].artFrame,key);assert.ok(api.records[0].artInset);
  await $('#draftRestore').onclick();await flush();
- assert.equal(api.records[1].artFrame,'cheer-red');assert.equal(api.records[1].artInset,true);
+ assert.equal(api.records[1].artFrame,key);assert.equal(api.records[1].artInset,true);
 });
 test('2027: unavailable art stops export and a retry can recover',async()=>{
  const app=await setup(320);
@@ -154,8 +154,42 @@ test('2027: optional art cache tolerates a failed download and reuses a recovere
   caches:{open:async()=>cache},fetch,URL,Request,Response
  });
  await new Promise(resolve=>handlers.install({waitUntil:resolve}));
- assert.equal(store.size,3);
+ assert.equal(store.size,keys.length-1);
  const read=k=>new Promise(resolve=>handlers.fetch({request:new Request(scope+'frames-2027/'+k+'.webp'),respondWith:resolve}));
- fail=false;await read('wish');assert.equal(store.size,4);fail=true;
+ fail=false;await read('wish');assert.equal(store.size,keys.length);fail=true;
  for(const k of keys)assert.equal(await (await read(k)).text(),'OK');
+});
+
+test('2027: cream layouts keep an open photo, solid edges and intact lettering on wide and square stock',async()=>{
+ const source=readFileSync(path.join(dir,'frame-art.js'),'utf8');
+ const {fitArt27}=vm.runInNewContext(source.replace('__FRAME_KEYS__',JSON.stringify(keys))+'\n;({fitArt27})');
+ for(const key of ['ride','click']){
+  const image=await loadImage(path.join(dir,'frames-2027',key+'.webp'));
+  for(const [w,h] of [[720,860],[800,800],[1080,850],[990,620]]){
+   const canvas=createCanvas(w,h),g=canvas.getContext('2d');
+   fitArt27(g,image,key,w,h);
+   const data=pixels(canvas),alpha=(x,y)=>data[4*(x+y*w)+3];
+   for(let x=2;x<w-2;x+=5){
+    assert.ok(alpha(x,3)>240&&alpha(x,h-4)>240,key+' top/bottom');
+   }
+   for(let y=2;y<h-2;y+=5){
+    assert.ok(alpha(3,y)>240&&alpha(w-4,y)>240,key+' sides');
+   }
+   for(let x=w*.10;x<w*.90;x+=10)for(let y=h*.20;y<h*.70;y+=10){
+    assert.ok(alpha(Math.round(x),Math.round(y))<10,key+' opening');
+   }
+   // Match centered lettering at native aspect ratio, excluding the relocated outer red rim.
+   const expected=createCanvas(w,h);
+   expected.getContext('2d').drawImage(image,(w-h*2/3)/2,0,h*2/3,h);
+   const ref=pixels(expected);
+   let ink=0,missing=0;
+   for(let y=Math.ceil(.80*h);y<.98*h;y++)for(let x=Math.ceil(w/2-.32*h);x<w/2+.32*h;x++){
+    const i=4*(x+y*w);
+    if(ref[i]>160&&ref[i+1]<80&&ref[i+3]>230){
+     ink++;if(data[i+1]>120||data[i+3]<200)missing++;
+    }
+   }
+   assert.ok(ink>300&&missing/ink<.02,key+' lettering at '+w+'x'+h);
+  }
+ }
 });

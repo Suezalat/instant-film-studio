@@ -5,8 +5,8 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const source=require('../scripts/production-channel.cjs').removeHold(read('index.html'));
 const sha=crypto.createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');
 if(sha!=='f3d5f5ccce62181c5903e64ba8e077016d21330b')throw Error('Beta requires pinned V100.0.11 shell');
-const release='100.0.11-beta.14';
-const artKeys=['wish','wish-red','cheer','cheer-red'];
+const release='100.0.11-beta.15';
+const artKeys=['wish','wish-red','cheer','cheer-red','ride','click'];
 for(const key of artKeys)fs.accessSync(path.join(__dirname,'frames-2027',key+'.webp'));
 let s=source;
 function replace(a,b){if(!s.includes(a))throw Error('Missing '+a);s=s.replaceAll(a,b);}
