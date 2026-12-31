@@ -122,6 +122,34 @@ module.exports = function editor(source,read){
  block(' copy.onclick=()=>{\n  if(!archiveBusy()&&bound===selectedPreviewRecord)', ' const old=renderSharedEditor;', '');
  edit(" return (keys=['frame','border'])=>setMulti(true,true,keys);\n",'');
  edit('const copyFrameEffects=initCanvasUX82();','initCanvasUX82();');
+ // Keep the pinned formal shell untouched. Only the active Beta has artwork.
+ edit('function filmOf(r){return FILMS[sizeKeyOf(r)];}',read('beta/frame-art.js')+
+  '\nfunction filmOf(r){return artFilm27(r,FILMS[sizeKeyOf(r)]);}');
+ edit('function makeRecord(i){return {slot:i,',"function makeRecord(i){return {slot:i,artFrame:'',artInset:false,");
+ for(const field of ['printKeys82','PROJECT_SERIAL_FIELDS']){
+  edit(field+"=['printSize',",field+"=['artFrame','artInset','printSize',");
+ }
+ edit("label:'相框样式',fields:['frameStyle']","label:'相框样式',fields:['frameStyle','artFrame','artInset']");
+ edit('r.autoRotate=metadata.autoRotate===true;',`r.autoRotate=metadata.autoRotate===true;
+ r.artFrame=artKeys27.includes(metadata.artFrame)?metadata.artFrame:'';
+ r.artInset=!!r.artFrame&&metadata.artInset===true;`);
+ edit(' // Preserve full-bleed photo area:',` if(rec?.img&&rec.artFrame)drawArt27(rec,ph,cardMode);
+ // Preserve full-bleed photo area:`);
+ // PNG, ZIP, PDF (including proof) and browser print must all wait for artwork.
+ edit('await prepareFonts72(records);const b=await pageBlob', 'await preparePrintAssets27(pageRecords(pageIndex));const b=await pageBlob');
+ edit('await prepareFonts72(records);const files=', 'await preparePrintAssets27(records);const files=');
+ edit('await prepareFonts72(single?', 'await preparePrintAssets27(single?');
+ edit('await prepareFonts72(records);const L=currentLayout,pgs=', 'await preparePrintAssets27(records);const L=currentLayout,pgs=');
+ edit('panel.append(status,sizes,warning,styleTitle,bank,desc,colorTitle,colors);',`panel.append(status);
+ const syncArt=initArt27(n,panel);
+ panel.append(sizes,warning,styleTitle,bank,desc,colorTitle,colors);`);
+ edit('if(!active){bound=null;lastKey=null;return;}','if(!active){syncArt(null,true);bound=null;lastKey=null;return;}');
+ edit('noBand=f.photoY+f.imgH>=f.h-.05,busy=archiveBusy();',`noBand=f.photoY+f.imgH>=f.h-.05,busy=archiveBusy();
+  syncArt(bound,busy);`);
+ edit("warning.hidden=!noBand;warning.textContent=noBand?'当前为无边框相纸，实际成品不显示相框文字或边框。可在上方换成有留白的尺寸。':'';",
+  "warning.hidden=!noBand;warning.textContent=bound?.artFrame&&key!=='zink20'?'跨年相框已铺满成品，原有日期和印戳已暂时隐藏。':'ZINK 无日期栏，可直接使用跨年相框。';");
+ edit("if(!L)return '无边框相纸不印文字和印戳。可在相框中更换相纸规格。';",`if(!L)return r.artFrame&&sizeKeyOf(r)!=='zink20'?'请在「相框」中勾选「保留相纸留白、日期与印戳」以显示底栏。':'无边框相纸不印文字和印戳。可在相框中更换相纸规格。';`);
+ edit("?' · 无边框，不印日期栏':native?", "?(r.artFrame?' · 跨年相框，不印日期栏':' · 无边框，不印日期栏'):native?");
  // IFS-STAMP-012: exact variant search, intent ranking, unified 6-category
  // recommendations, and decoupled legacy icon resolution.
  block('function searchStampEntries84(entries,value){','// V68:',`function searchStampEntries84(entries,value){

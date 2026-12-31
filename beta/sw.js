@@ -1,5 +1,5 @@
 // Beta-only PWA: validate a complete new shell and wait for explicit application.
-const RELEASE='v100.0.11-beta.12';
+const RELEASE='v100.0.11-beta.14';
 const PREFIX='ifs-beta-shell:'+self.registration.scope+':';
 const CACHE=PREFIX+RELEASE;
 const ROOT=new URL('./',self.registration.scope).href;
@@ -7,6 +7,7 @@ const url=p=>new URL(p,ROOT).href;
 const INDEX=url('index.html'),MANIFEST=url('manifest.webmanifest'),FEEDBACK=url('feedback.html');
 const ASSETS=[INDEX,MANIFEST,url('icon-180.png'),url('icon-192.png'),url('icon-512.png'),url('icon-maskable.png'),FEEDBACK];
 const CAMERA=['turn0','turn4','turn8','turn12','turn16','turn20','turn24','front','press33','press51'].map(key=>url('camera-v3/'+key+'.webp'));
+const FRAMES=["wish","wish-red","cheer","cheer-red"].map(key=>url('frames-2027/'+key+'.webp'));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{
@@ -18,7 +19,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  // Decorative assets never prevent offline access to the editor.
  // Camera paths are versioned. Reuse loaded sheets without a second download.
  // A future change of artwork must use a new camera directory.
- await Promise.all(CAMERA.map(async asset=>{
+ await Promise.all([...CAMERA,...FRAMES].map(async asset=>{
   try{
    const res=await fetch(asset,{cache:'force-cache',credentials:'include'});
    if(res.ok&&res.headers.get('content-type')?.startsWith('image/webp'))await cache.put(asset,res);
@@ -42,6 +43,17 @@ self.addEventListener('fetch',event=>{
  }
  if(req.mode==='navigate'&&canonical===FEEDBACK){
   event.respondWith((async()=>{try{return await fetch(req,{cache:'no-store'});}catch{return await (await caches.open(CACHE)).match(FEEDBACK)||Response.error();}})());return;
+ }
+ if(FRAMES.includes(canonical)){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE),hit=await cache.match(canonical);
+   if(hit)return hit;
+   const res=await fetch(req);
+   if(res.ok&&res.headers.get('content-type')?.startsWith('image/webp')){
+    try{await cache.put(canonical,res.clone());}catch{}
+   }
+   return res;
+  })());return;
  }
  if(ASSETS.includes(canonical)||CAMERA.includes(canonical))event.respondWith((async()=>await (await caches.open(CACHE)).match(canonical)||fetch(req))());
 });
