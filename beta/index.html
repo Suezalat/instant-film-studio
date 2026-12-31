@@ -3,12 +3,12 @@
 <html lang="zh-CN" data-pwa="yes">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
-<meta name="ifs-release" content="v100.0.11-beta.14"/>
+<meta name="ifs-release" content="v100.0.11-beta.15"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <!-- Start fetching the opening poses during HTML parsing, except in reduced motion. -->
 <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn0.webp">
 <link rel="preload" as="image" media="(prefers-reduced-motion: no-preference)" href="./camera-v3/turn4.webp">
-<title>拾光印社 Beta | Beta 公测 100.0.11-beta.14</title>
+<title>拾光印社 Beta | Beta 公测 100.0.11-beta.15</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; manifest-src 'self'; frame-src 'self' blob:">
 <style>
 :root{color-scheme:dark;background:#0a0b0e;color:#f2eee8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
@@ -483,12 +483,12 @@ License: SIL-1.1
 /* Keep shared appearance controls inside the batch workspace. */
 #workflowScroll:not([data-tool76=batch]) #batchAppearance62{display:none!important}
 
-/* Four 2027 overlays, kept together on phone screens. */
+/* 2027 overlays: two rows of three, including narrow phones. */
 #frameEditor110 .art27{margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #3c3e44}
 #frameEditor110 .artHead27{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:6px}
 #frameEditor110 .artHead27 h3{margin:0;letter-spacing:.04em}
 #frameEditor110 .artHead27 button{min-height:44px;padding:4px 10px;background:none;border:0;font-size:13px;color:#e9c19b}
-#frameEditor110 .artBank27{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#frameEditor110 .artBank27{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #frameEditor110 .artChoice27{
  display:flex;align-items:center;flex-direction:column;gap:3px;min-width:0;padding:5px 2px;
  border-radius:9px;background:#22252a;color:#f2eee8;border:1px solid #45484e;
@@ -498,7 +498,8 @@ License: SIL-1.1
 #frameEditor110 .artChoice27 small{font-size:11px;color:#cfc3b7}
 #frameEditor110 .artInset27{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px;cursor:pointer}
 #frameEditor110 .artInset27 input{width:17px;height:17px}
-@media(max-width:329px){#frameEditor110 .artBank27{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#frameEditor110 .artChoice27[aria-pressed=true]{border-color:#efc49c;background:#493a30}
+@media(max-width:600px){#frameEditor110 .artChoice27 img{width:min(100%,40px)}}
 </style>
 <meta name="theme-color" content="#14161b"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/><meta name="apple-mobile-web-app-title" content="拾光 Beta"/>
 <style>
@@ -1246,9 +1247,11 @@ function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function film(){ return FILMS[filmKey]; }
 function sizeKeyOf(r){return Object.hasOwn(FILMS,r?.printSize)?r.printSize:filmKey;}
 // Local assets only. A project stores an allowlisted key, never a URL or image bytes.
-const artKeys27=["wish","wish-red","cheer","cheer-red"];
+const artKeys27=["wish","wish-red","cheer","cheer-red","ride","click"];
 const artCache27=new Map();
 function artName27(key){
+ if(key==='ride')return '去撒野！ · 米色';
+ if(key==='click')return '新年开拍！ · 米色';
  return (key.startsWith('wish')?'新年快乐':'快乐万岁')+' · '+(key.endsWith('-red')?'红框':'无框');
 }
 function artURL27(key){return './frames-2027/'+key+'.webp';}
@@ -1305,9 +1308,60 @@ function drawArt27(r,ph,mode){
   fitArt27(ctx,image,key,w,h);
  }finally{ctx.restore();}
 }
+// Both cream designs have continuous lettering across the entire footer.
+// On wider paper keep each header and footer intact, extending the paper
+// behind them and moving the narrow side illustrations to the new edges.
+function wideCream27(g,image,key,w,h){
+ const ride=key==='ride';
+ const [rail,top,bottom,trim]=ride?[85,167,1130,12]:[71,176,1203,8];
+ const scale=h/1536, width=w/scale, offset=(width-1024)/2;
+ g.save();
+ g.scale(scale,scale);
+ g.fillStyle=ride?'#feebbe':'#feefc7';
+ g.fillRect(0,0,width,top);
+ g.fillRect(0,bottom,width,1536-bottom);
+ g.fillRect(0,top-1,rail,bottom-top+2);
+ g.fillRect(width-rail,top-1,rail,bottom-top+2);
+ // Leave the corner tape with its illustration, not duplicated on the rail.
+ const side=(x,dx,y,end)=>g.drawImage(image,x,y,rail,end-y,dx,y,rail,end-y);
+ side(0,0,ride?top:225,ride?1180:1200);
+ side(1024-rail,width-rail,ride?250:230,ride?bottom:1200);
+ g.translate(offset,0);
+ const piece=(x,y,r,b)=>g.drawImage(image,x,y,r-x,b-y,x,y,r-x,b-y);
+ piece(trim,trim,1024-trim,top);
+ piece(ride?55:trim,bottom,1024-trim,ride?1180:1536-trim);
+ if(ride)piece(trim,1180,1024-trim,1536-trim);
+ if(ride)piece(747,1100,900,bottom);
+ // Trace the small tape overhang past the top of the transparent window.
+ g.save();
+ g.beginPath();
+ const tape=ride?[[838,167],[1002,167],[981,244],[838,184]]:
+                  [[54,176],[162,176],[162,183],[87,219]];
+ for(const [x,y] of tape)g.lineTo(x,y);
+ g.closePath();g.clip();
+ piece(0,top,1024,250);
+ g.restore();
+ if(!ride){
+  // The last firework trail arcs just below the header.
+  g.save();
+  g.beginPath();
+  g.moveTo(966,top);g.lineTo(974,top);
+  g.quadraticCurveTo(985,198,980,226);
+  g.lineTo(976,226);g.quadraticCurveTo(976,198,966,top);
+  g.clip();piece(964,top,985,227);
+  g.restore();
+ }
+ g.translate(-offset,0);
+ g.strokeStyle=ride?'#d74222':'#cf331b';
+ g.lineWidth=3.5;
+ const inset=ride?7:5;
+ g.strokeRect(inset,inset,width-2*inset,1536-2*inset);
+ g.restore();
+}
 function fitArt27(g,image,key,w,h){
  // Mini / ZINK. Keep every stroke and all four edges.
  if(w<=h*.76){g.drawImage(image,0,0,w,h);return;}
+ if(key==='ride'||key==='click')return wideCream27(g,image,key,w,h);
  // Wider prints need more empty space, not stretched lettering. Split through
  // transparent gaps in these four 1024 x 1536 designs. Anchor the two groups
  // diagonally, extending only the plain edge paint on the bordered pair.
@@ -3834,7 +3888,7 @@ initWorkflow46();
 function initWorkflow47(){
  const head=$('#pinnedPreview'),scroll=$('#workflowScroll'),nav=$('.workflowShortcuts'),edit=$('#flowEdit'),film=$('#filmPriority46'),batch=$('#flowBatch'),paper=$('#flowFilm'),out=$('#flowOutput'),project=$('#flowProject'),maintenance=$('#flowMaintenance');
  const brand=head.querySelector('.workflowBar strong');brand.textContent='拾光印社 Beta';brand.classList.add('releaseBrand');const feedback=document.createElement('button');feedback.id='betaFeedback';feedback.type='button';feedback.className='minor';feedback.textContent='意见反馈';feedback.style.cssText='min-height:44px;flex-shrink:0';feedback.onclick=()=>window.open('./feedback.html','_blank','noopener,noreferrer');brand.after(feedback);
- const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.14 · 公测 · 本机照片处理';maintenance.append(appInfo);
+ const appInfo=document.createElement('p');appInfo.className='filmNote';appInfo.textContent='拾光印社 Beta · 版本 100.0.11-beta.15 · 公测 · 本机照片处理';maintenance.append(appInfo);
  const restore=$('#projectImport').closest('label'),backup=$('#saveProject');
  restore.firstChild.textContent='从备份恢复';backup.textContent='备份到文件';
  const backupActions=document.createElement('div');backupActions.className='miniBtns fileRecovery';

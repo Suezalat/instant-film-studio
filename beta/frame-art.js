@@ -2,6 +2,8 @@
 const artKeys27=__FRAME_KEYS__;
 const artCache27=new Map();
 function artName27(key){
+ if(key==='ride')return '去撒野！ · 米色';
+ if(key==='click')return '新年开拍！ · 米色';
  return (key.startsWith('wish')?'新年快乐':'快乐万岁')+' · '+(key.endsWith('-red')?'红框':'无框');
 }
 function artURL27(key){return './frames-2027/'+key+'.webp';}
@@ -58,9 +60,60 @@ function drawArt27(r,ph,mode){
   fitArt27(ctx,image,key,w,h);
  }finally{ctx.restore();}
 }
+// Both cream designs have continuous lettering across the entire footer.
+// On wider paper keep each header and footer intact, extending the paper
+// behind them and moving the narrow side illustrations to the new edges.
+function wideCream27(g,image,key,w,h){
+ const ride=key==='ride';
+ const [rail,top,bottom,trim]=ride?[85,167,1130,12]:[71,176,1203,8];
+ const scale=h/1536, width=w/scale, offset=(width-1024)/2;
+ g.save();
+ g.scale(scale,scale);
+ g.fillStyle=ride?'#feebbe':'#feefc7';
+ g.fillRect(0,0,width,top);
+ g.fillRect(0,bottom,width,1536-bottom);
+ g.fillRect(0,top-1,rail,bottom-top+2);
+ g.fillRect(width-rail,top-1,rail,bottom-top+2);
+ // Leave the corner tape with its illustration, not duplicated on the rail.
+ const side=(x,dx,y,end)=>g.drawImage(image,x,y,rail,end-y,dx,y,rail,end-y);
+ side(0,0,ride?top:225,ride?1180:1200);
+ side(1024-rail,width-rail,ride?250:230,ride?bottom:1200);
+ g.translate(offset,0);
+ const piece=(x,y,r,b)=>g.drawImage(image,x,y,r-x,b-y,x,y,r-x,b-y);
+ piece(trim,trim,1024-trim,top);
+ piece(ride?55:trim,bottom,1024-trim,ride?1180:1536-trim);
+ if(ride)piece(trim,1180,1024-trim,1536-trim);
+ if(ride)piece(747,1100,900,bottom);
+ // Trace the small tape overhang past the top of the transparent window.
+ g.save();
+ g.beginPath();
+ const tape=ride?[[838,167],[1002,167],[981,244],[838,184]]:
+                  [[54,176],[162,176],[162,183],[87,219]];
+ for(const [x,y] of tape)g.lineTo(x,y);
+ g.closePath();g.clip();
+ piece(0,top,1024,250);
+ g.restore();
+ if(!ride){
+  // The last firework trail arcs just below the header.
+  g.save();
+  g.beginPath();
+  g.moveTo(966,top);g.lineTo(974,top);
+  g.quadraticCurveTo(985,198,980,226);
+  g.lineTo(976,226);g.quadraticCurveTo(976,198,966,top);
+  g.clip();piece(964,top,985,227);
+  g.restore();
+ }
+ g.translate(-offset,0);
+ g.strokeStyle=ride?'#d74222':'#cf331b';
+ g.lineWidth=3.5;
+ const inset=ride?7:5;
+ g.strokeRect(inset,inset,width-2*inset,1536-2*inset);
+ g.restore();
+}
 function fitArt27(g,image,key,w,h){
  // Mini / ZINK. Keep every stroke and all four edges.
  if(w<=h*.76){g.drawImage(image,0,0,w,h);return;}
+ if(key==='ride'||key==='click')return wideCream27(g,image,key,w,h);
  // Wider prints need more empty space, not stretched lettering. Split through
  // transparent gaps in these four 1024 x 1536 designs. Anchor the two groups
  // diagonally, extending only the plain edge paint on the bordered pair.
