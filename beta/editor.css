@@ -23,3 +23,20 @@
 
 /* Keep shared appearance controls inside the batch workspace. */
 #workflowScroll:not([data-tool76=batch]) #batchAppearance62{display:none!important}
+
+/* Four 2027 overlays, kept together on phone screens. */
+#frameEditor110 .art27{margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #3c3e44}
+#frameEditor110 .artHead27{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:6px}
+#frameEditor110 .artHead27 h3{margin:0;letter-spacing:.04em}
+#frameEditor110 .artHead27 button{min-height:44px;padding:4px 10px;background:none;border:0;font-size:13px;color:#e9c19b}
+#frameEditor110 .artBank27{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#frameEditor110 .artChoice27{
+ display:flex;align-items:center;flex-direction:column;gap:3px;min-width:0;padding:5px 2px;
+ border-radius:9px;background:#22252a;color:#f2eee8;border:1px solid #45484e;
+ font:inherit;font-size:12px;line-height:1.35;cursor:pointer;white-space:normal
+}
+#frameEditor110 .artChoice27 img{display:block;width:min(100%,56px);height:auto;aspect-ratio:2/3;background:#e9e2d7;border-radius:2px}
+#frameEditor110 .artChoice27 small{font-size:11px;color:#cfc3b7}
+#frameEditor110 .artInset27{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px;cursor:pointer}
+#frameEditor110 .artInset27 input{width:17px;height:17px}
+@media(max-width:329px){#frameEditor110 .artBank27{grid-template-columns:repeat(2,minmax(0,1fr))}}
